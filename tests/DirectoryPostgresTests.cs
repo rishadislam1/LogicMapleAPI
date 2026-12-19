@@ -82,12 +82,15 @@ public sealed partial class DirectoryPostgresTests
             host.UseTestServer());
         app.Use(next => context =>
         {
-            context.User = new ClaimsPrincipal(new ClaimsIdentity(
-                [new Claim("permission", "directory.countries.manage")], "Test"));
+            if (context.Request.Path.StartsWithSegments("/v1/countries")) context.User = new ClaimsPrincipal(new ClaimsIdentity(
+                [new Claim(ClaimTypes.Role, "data-steward"), new Claim("amr", "mfa")], "Test"));
             return next(context);
         });
         await app.StartAsync();
         using var client = app.GetTestClient();
+        var csrf = await client.GetAsync("/v1/auth/csrf");
+        client.DefaultRequestHeaders.Add("Cookie", System.Linq.Enumerable.First(csrf.Headers.GetValues("Set-Cookie")).Split(';')[0]);
+        client.DefaultRequestHeaders.Add("X-CSRF", (await csrf.Content.ReadFromJsonAsync<LogicMaple.Modules.Accounts.Application.Csrf>())!.Token);
         const string url = "/v1/countries";
         var create = new CreateCountry("xa", "Example", "উদাহরণ");
         var publish = new ReviseCountry("Example", "উদাহরণ", "Published", 1);

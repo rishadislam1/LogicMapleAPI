@@ -7,8 +7,8 @@ namespace LogicMaple.Api;
 
 internal sealed class CountryAccess(IHttpContextAccessor accessor) : ICountryAccess
 {
-    public bool CanManage => accessor.HttpContext?.User.Identities.Any(identity =>
-        identity.IsAuthenticated && identity.HasClaim("permission", "directory.countries.manage")) == true;
+    public bool CanManage => accessor.HttpContext is { } ctx &&
+        LogicMaple.Modules.Accounts.Application.Access.CanManageDirectory(ctx.User);
 }
 
 internal static class CountryEndpoints

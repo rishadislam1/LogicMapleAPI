@@ -1,0 +1,44 @@
+using System.Security.Claims;
+
+namespace LogicMaple.Modules.Accounts.Application;
+
+public static class Access
+{
+    public static readonly string[] Members = ["student", "buyer", "client"];
+    public static readonly string[] Staff = ["author", "instructor", "reviewer", "moderator", "data-steward",
+        "finance", "support", "administrator", "owner", "product-manager", "project-manager", "developer"];
+
+    public static bool HasRole(ClaimsPrincipal user, string role) =>
+        user.Identity?.IsAuthenticated == true && user.IsInRole(role) &&
+        (Members.Contains(role) || (Staff.Contains(role) && user.HasClaim("amr", "mfa")));
+
+    public static bool Owns(ClaimsPrincipal user, Guid id) =>
+        user.Identity?.IsAuthenticated == true && user.HasClaim(ClaimTypes.NameIdentifier, id.ToString());
+
+    public static bool CanManageDirectory(ClaimsPrincipal user) =>
+        HasRole(user, "data-steward") || HasRole(user, "administrator") || HasRole(user, "owner");
+}
+
+public enum ScopeKind { Product, Project }
+public sealed record Scope(ScopeKind Kind, Guid Id);
+public interface IScopedAccess
+{
+    Task<bool> AllowsAsync(ClaimsPrincipal principal, Scope scope, string role, CancellationToken token);
+}
+public interface IAccountMail
+{
+    Task SendAsync(string address, string purpose, string code, CancellationToken token);
+}
+
+public sealed record Registration(string Email, string Password);
+public sealed record Address(string Email);
+public sealed record Verify(string Email, string Token);
+public sealed record Reset(string Email, string Token, string Password);
+public sealed record Login(string Email, string Password, string? Code, bool Recovery = false);
+public sealed record Reauthenticate(string Password, string? Code);
+public sealed record Preferences(string DisplayName, bool Analytics, bool Ai);
+public sealed record SessionInfo(Guid Id, DateTimeOffset Started, DateTimeOffset Expires, bool Current);
+public sealed record Profile(Guid Id, string Email, string DisplayName, bool Analytics, bool Ai, bool Mfa,
+    string[] Roles, SessionInfo[] Sessions);
+public sealed record AccountReply(string Status, string? Key = null, string[]? RecoveryCodes = null);
+public sealed record Csrf(string Token);

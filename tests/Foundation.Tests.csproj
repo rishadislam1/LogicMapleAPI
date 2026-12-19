@@ -7,6 +7,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Otp.NET" Version="1.4.1" />
     <ProjectReference Include="../Worker/Worker.csproj" />
     <ProjectReference Include="../Modules/Contracts/LogicMaple.Contracts.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />

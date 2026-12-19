@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="Modules/Accounts/Application/Accounts.Application.csproj" />
+  <Project Path="Modules/Accounts/Infrastructure/Accounts.Infrastructure.csproj" />
   <Project Path="Modules/Contracts/LogicMaple.Contracts.csproj" />
   <Project Path="Modules/Directory/Domain/Directory.Domain.csproj" />
   <Project Path="Modules/Directory/Application/Directory.Application.csproj" />

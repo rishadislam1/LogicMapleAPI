@@ -1,3 +1,4 @@
+using LogicMaple.Modules.Accounts.Infrastructure;
 using LogicMaple.Modules.Directory.Application;
 using LogicMaple.Modules.Directory.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -16,6 +17,17 @@ public static class Program
             await using var scope = host.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<DirectoryDb>();
             await db.Database.MigrateAsync();
+            await scope.ServiceProvider.GetRequiredService<AccountsDb>().Database.MigrateAsync();
+            return;
+        }
+        if (args is ["--bootstrap-owner"])
+        {
+            await using var app = CreateApp([]);
+            var host = new NpgsqlConnectionStringBuilder(app.Configuration.GetConnectionString("Postgres")).Host;
+            if (!app.Environment.IsDevelopment() || host is not ("localhost" or "127.0.0.1" or "::1" or "postgres"))
+                throw new InvalidOperationException("Local development only");
+            await using var scope = app.Services.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<AccountService>().Bootstrap(app.Configuration["Bootstrap:Email"] ?? throw new InvalidOperationException());
             return;
         }
         await CreateApp(args).RunAsync();
@@ -24,8 +36,9 @@ public static class Program
     public static WebApplication CreateApp(string[] args, Action<IWebHostBuilder>? configureHost = null)
     {
         var builder = WebApplication.CreateBuilder(args);
-        configureHost?.Invoke(builder.WebHost);
+
         var connection = builder.Configuration.GetConnectionString("Postgres");
+        builder.Services.AddAccounts(connection);
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ICountryAccess, CountryAccess>();
@@ -48,7 +61,9 @@ public static class Program
             document.Info.Version = "v1";
             return Task.CompletedTask;
         }));
+        configureHost?.Invoke(builder.WebHost);
         var app = builder.Build();
+        app.MapAccounts();
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();
