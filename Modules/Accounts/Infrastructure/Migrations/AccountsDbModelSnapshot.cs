@@ -23,6 +23,44 @@ namespace Accounts.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.AccountEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("Published")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("At")
+                        .HasFilter("\"Published\" IS NULL");
+
+                    b.HasIndex("MemberId");
+
+                    b.ToTable("Events", "accounts");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.Audit", b =>
                 {
                     b.Property<Guid>("Id")
@@ -379,6 +417,15 @@ namespace Accounts.Infrastructure.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", "accounts");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.AccountEvent", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Accounts.Infrastructure.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.Grant", b =>

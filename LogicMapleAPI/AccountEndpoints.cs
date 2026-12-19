@@ -62,17 +62,9 @@ internal static class AccountEndpoints
             o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = 403; return Task.CompletedTask; };
             o.Events.OnValidatePrincipal = async c =>
             {
-                var db = c.HttpContext.RequestServices.GetRequiredService<AccountsDb>();
                 var id = Guid.Parse(c.Principal!.FindFirstValue("sid")!);
-                var session = await db.Sessions.SingleOrDefaultAsync(s => s.Id == id && s.Expires > DateTimeOffset.UtcNow, c.HttpContext.RequestAborted);
-                if (session == null) { c.RejectPrincipal(); return; }
-                var identity = (ClaimsIdentity)c.Principal!.Identity!;
-                identity.AddClaim(new(ClaimTypes.NameIdentifier, session.MemberId.ToString()));
-                if (session.Mfa) identity.AddClaim(new("amr", "mfa"));
-                var users = c.HttpContext.RequestServices.GetRequiredService<UserManager<Member>>();
-                var m = await users.FindByIdAsync(session.MemberId.ToString());
-                foreach (var role in await users.GetRolesAsync(m!))
-                    if (session.Mfa || Access.Members.Contains(role)) identity.AddClaim(new(ClaimTypes.Role, role));
+                if (!await Hydrate((ClaimsIdentity)c.Principal!.Identity!, id, c.HttpContext.RequestServices, c.HttpContext.RequestAborted))
+                    c.RejectPrincipal();
             };
         });
         services.AddScoped<IAuthorizationHandler, ScopeHandler>();
@@ -97,6 +89,23 @@ internal static class AccountEndpoints
         });
     }
 
+    // Shared by cookie validation and live socket revalidation so both apply the same session and MFA rules.
+    internal static async Task<bool> Hydrate(ClaimsIdentity identity, Guid sid, IServiceProvider services, CancellationToken ct)
+    {
+        var db = services.GetRequiredService<AccountsDb>();
+        var session = await db.Sessions.AsNoTracking().SingleOrDefaultAsync(s => s.Id == sid && s.Expires > DateTimeOffset.UtcNow, ct);
+        if (session == null) return false;
+        identity.AddClaim(new(ClaimTypes.NameIdentifier, session.MemberId.ToString()));
+        if (session.Mfa) identity.AddClaim(new("amr", "mfa"));
+        var users = services.GetRequiredService<UserManager<Member>>();
+        var m = await users.FindByIdAsync(session.MemberId.ToString());
+        if (m == null) return false;
+        foreach (var role in await users.GetRolesAsync(m))
+            if (session.Mfa || Access.Members.Contains(role)) identity.AddClaim(new(ClaimTypes.Role, role));
+        return true;
+    }
+
+    internal const string SignedInHint = "lm-signed-in";
     private static Guid Sid(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue("sid")!);
     public static void MapAccounts(this WebApplication app)
     {
@@ -156,12 +165,17 @@ internal static class AccountEndpoints
         {
             var (status, ticket) = await a.Authenticate(input, ct);
             if (ticket != null)
+            {
                 await c.SignInAsync("account", new ClaimsPrincipal(new ClaimsIdentity([new Claim("sid", ticket.Id.ToString())], "account")),
                     new AuthenticationProperties { ExpiresUtc = ticket.Expires });
+                // Readable hint only. It lets the browser skip live-update probes for visitors and grants nothing.
+                c.Response.Cookies.Append(SignedInHint, "1", new CookieOptions
+                { Secure = true, HttpOnly = false, SameSite = SameSiteMode.Lax, Path = "/", Expires = ticket.Expires });
+            }
             return new AccountReply(status);
         });
         var self = g.MapGroup("").RequireAuthorization();
-        self.MapPost("/logout", async (HttpContext c, AccountsDb db, CancellationToken ct) =>
+        self.MapPost("/logout", async (HttpContext c, AccountsDb db, RealtimeSignals signals, CancellationToken ct) =>
         {
             var id = Sid(c.User);
             var actor = Guid.Parse(c.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -171,6 +185,8 @@ internal static class AccountEndpoints
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
             await c.SignOutAsync("account");
+            c.Response.Cookies.Delete(SignedInHint, new CookieOptions { Secure = true, Path = "/" });
+            await signals.RevokeAsync(new(null, id));
             return new AccountReply("ok");
         });
         self.MapGet("/me", async (ClaimsPrincipal user, UserManager<Member> users, AccountService a, CancellationToken ct) =>
@@ -198,13 +214,20 @@ internal static class AccountEndpoints
             await db.SaveChangesAsync(ct);
             return Results.NoContent();
         });
-        self.MapDelete("/sessions/{id:guid}", async (Guid id, ClaimsPrincipal user, AccountsDb db, CancellationToken ct) =>
+        self.MapDelete("/sessions/{id:guid}", async (Guid id, ClaimsPrincipal user, AccountsDb db, RealtimeSignals signals, CancellationToken ct) =>
         {
             var owner = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            return await db.Sessions.Where(s => s.Id == id && s.MemberId == owner).ExecuteDeleteAsync(ct) == 1
-                ? Results.NoContent() : Results.NotFound();
+            if (await db.Sessions.Where(s => s.Id == id && s.MemberId == owner).ExecuteDeleteAsync(ct) != 1) return Results.NotFound();
+            await signals.RevokeAsync(new(null, id));
+            return Results.NoContent();
         });
-        self.MapPost("/mfa", async (Reauthenticate input, ClaimsPrincipal user, AccountService a, UserManager<Member> users, CancellationToken ct) =>
-            await a.Setup((await users.GetUserAsync(user))!, input, ct));
+        self.MapPost("/mfa", async (Reauthenticate input, ClaimsPrincipal user, AccountService a, UserManager<Member> users,
+            RealtimeSignals signals, CancellationToken ct) =>
+        {
+            var m = (await users.GetUserAsync(user))!;
+            var reply = await a.Setup(m, input, ct);
+            if (reply.Status == "enabled") await signals.RevokeAsync(new(m.Id, null));
+            return reply;
+        });
     }
 }

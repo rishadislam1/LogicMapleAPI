@@ -55,10 +55,11 @@ public static class AdminPolicy
     {
         if (!Access.Staff.Any(role => Access.HasRole(user, role))) return [];
         if (Access.HasRole(user, "owner"))
-            return ["dashboard", "users", "staff", "roles", "invitations", "permissions", "sessions", "history", "audit", "flags", "settings"];
+            return ["dashboard", "users", "staff", "roles", "invitations", "permissions", "sessions", "history", "audit", "flags", "settings", "jobs"];
         if (Access.HasRole(user, "administrator"))
-            return ["dashboard", "users", "staff", "permissions", "sessions", "history", "audit", "flags", "settings"];
-        if (Access.HasRole(user, "reviewer")) return ["dashboard", "permissions", "history", "audit"];
-        return ["dashboard", "permissions"];
+            return ["dashboard", "users", "staff", "permissions", "sessions", "history", "audit", "flags", "settings", "jobs"];
+        string[] extra = Access.HasRole(user, "data-steward") ? ["jobs"] : [];
+        if (Access.HasRole(user, "reviewer")) return ["dashboard", "permissions", "history", "audit", .. extra];
+        return ["dashboard", "permissions", .. extra];
     }
 }

@@ -109,6 +109,9 @@ public sealed class Administration(AccountsDb db, UserManager<Member> users, Rol
             (required is "roles" or "invitations" || !await Members("administrator").ContainsAsync(actor, ct))) return 403;
         var target = input.Id;
         string before = "none", after = "none";
+        AccountEvent? outgoing = null;
+        AccountEvent Event(Guid member, string kind, string detail, Guid? session = null) =>
+            new() { Id = Guid.NewGuid(), MemberId = member, Kind = kind, Detail = detail, SessionId = session, At = Now };
         var value = input.Value.Trim();
         if (input.Action is "notice" or "banner")
         {
@@ -127,6 +130,7 @@ public sealed class Administration(AccountsDb db, UserManager<Member> users, Rol
             before = "active";
             after = "revoked";
             db.Sessions.Remove(session);
+            outgoing = Event(session.MemberId, "session-ended", "", session.Id);
         }
         else
         {
@@ -150,6 +154,7 @@ public sealed class Administration(AccountsDb db, UserManager<Member> users, Rol
                 await db.Invitations.Where(i => i.MemberId == target && i.Role == value).ExecuteDeleteAsync(ct);
                 db.Invitations.Add(new(Guid.NewGuid(), target, actor, value, Now.AddDays(7)));
                 after = "pending " + value;
+                outgoing = Event(target, "invited", value);
             }
             else if (input.Action != "cancel")
             {
@@ -169,6 +174,7 @@ public sealed class Administration(AccountsDb db, UserManager<Member> users, Rol
                 }
                 await db.Invitations.Where(i => i.MemberId == target && i.Role == value).ExecuteDeleteAsync(ct);
                 await db.Sessions.Where(s => s.MemberId == target).ExecuteDeleteAsync(ct);
+                outgoing = Event(target, "role-changed", value);
             }
         }
         if (input.Action == "notice")
@@ -177,6 +183,7 @@ public sealed class Administration(AccountsDb db, UserManager<Member> users, Rol
             after = $"{after.Length} characters";
         }
         db.Changes.Add(new(Guid.NewGuid(), actor, target, input.Action, before, after, Now));
+        if (outgoing != null) db.Events.Add(outgoing);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return 204;

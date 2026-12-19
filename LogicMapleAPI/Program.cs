@@ -1,4 +1,5 @@
 using LogicMaple.Modules.Media.Infrastructure;
+using LogicMaple.Modules.Notifications.Infrastructure;
 using LogicMaple.Modules.Accounts.Infrastructure;
 using LogicMaple.Modules.Directory.Application;
 using LogicMaple.Modules.Directory.Infrastructure;
@@ -20,6 +21,7 @@ public static class Program
             await db.Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<AccountsDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<MediaDb>().Database.MigrateAsync();
+            await scope.ServiceProvider.GetRequiredService<NotificationsDb>().Database.MigrateAsync();
             return;
         }
         if (args is ["--cleanup-media"])
@@ -50,6 +52,7 @@ public static class Program
         var connection = builder.Configuration.GetConnectionString("Postgres");
         builder.Services.AddAccounts(connection);
         builder.Services.AddMedia(connection);
+        builder.Services.AddRealtime(builder.Configuration, connection);
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ICountryAccess, CountryAccess>();
@@ -76,6 +79,7 @@ public static class Program
         var app = builder.Build();
         app.MapAccounts();
         app.MapMedia();
+        app.MapRealtime();
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();

@@ -26,8 +26,10 @@ jobs:
           password=$(openssl rand -hex 24)
           echo "::add-mask::$password"
           db=$(docker run -d --rm -e POSTGRES_PASSWORD="$password" -p 127.0.0.1::5432 postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325)
-          trap 'docker stop "$db"' EXIT
+          cache=$(docker run -d --rm -p 127.0.0.1::6379 redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe)
+          trap 'docker stop "$db" "$cache"' EXIT
           port=$(docker port "$db" 5432/tcp | cut -d: -f2)
+          export REALTIME_TEST_REDIS="127.0.0.1:$(docker port "$cache" 6379/tcp | cut -d: -f2)"
           for i in {1..30}; do
             if docker exec "$db" pg_isready -h 127.0.0.1 -U postgres; then break; fi
             sleep 1

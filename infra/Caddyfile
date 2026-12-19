@@ -3,8 +3,14 @@ localhost {
 	handle_path /api/* {
 		reverse_proxy api:8080
 	}
+	# SignalR: Caddy upgrades WebSockets automatically. Keep sockets open across config reloads
+	# and pin long-polling fallbacks to one upstream when more API instances are added.
 	handle /hubs/* {
-		reverse_proxy api:8080
+		reverse_proxy api:8080 {
+			lb_policy cookie lm_hub
+			flush_interval -1
+			stream_close_delay 5m
+		}
 	}
 	handle {
 		reverse_proxy web:3000

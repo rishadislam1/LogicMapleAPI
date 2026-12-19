@@ -27,6 +27,10 @@ test "$(status ready)" = 200
 test "$(status v1/countries)" = 200
 test "$(status 'v1/countries?limit=0')" = 400
 test "$(rows)" = 0
+# The proxy forwards SignalR negotiation to the API, which refuses anonymous sockets.
+hub=$(curl -sS --max-time 7 --cacert "$ca" -o /dev/null -w '%{http_code}' -X POST \
+  "https://localhost:$HTTPS_PORT/hubs/notifications/negotiate?negotiateVersion=1")
+test "$hub" = 401
 dc exec -T redis redis-cli ping | grep -q PONG
 countries() {
   curl -fsS --max-time 7 --cacert "$ca" "https://localhost:$HTTPS_PORT/api/v1/countries"

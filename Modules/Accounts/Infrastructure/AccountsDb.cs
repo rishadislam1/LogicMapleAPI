@@ -24,6 +24,17 @@ public sealed class Option
     public required string Value { get; set; }
 }
 public sealed record Audit(Guid Id, Guid MemberId, string Action, DateTimeOffset At);
+// Transactional outbox for other modules. Published is set by the relay after delivery.
+public sealed class AccountEvent
+{
+    public Guid Id { get; init; }
+    public Guid MemberId { get; init; }
+    public required string Kind { get; init; }
+    public required string Detail { get; init; }
+    public Guid? SessionId { get; init; }
+    public DateTimeOffset At { get; init; }
+    public DateTimeOffset? Published { get; set; }
+}
 
 public sealed class AccountsDb(DbContextOptions<AccountsDb> options)
     : IdentityDbContext<Member, IdentityRole<Guid>, Guid>(options)
@@ -34,6 +45,7 @@ public sealed class AccountsDb(DbContextOptions<AccountsDb> options)
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<Grant> Grants => Set<Grant>();
     public DbSet<Audit> AuditTrail => Set<Audit>();
+    public DbSet<AccountEvent> Events => Set<AccountEvent>();
 
     public static void Configure(DbContextOptionsBuilder options, string connection) =>
         options.UseNpgsql(connection, pg => pg.MigrationsHistoryTable("__EFMigrationsHistory", "accounts"));
@@ -54,6 +66,10 @@ public sealed class AccountsDb(DbContextOptions<AccountsDb> options)
         model.Entity<Grant>().Property(g => g.Role).HasMaxLength(48);
         model.Entity<Audit>().HasIndex(a => new { a.MemberId, a.At });
         model.Entity<Audit>().Property(a => a.Action).HasMaxLength(128);
+        model.Entity<AccountEvent>().HasIndex(e => e.At).HasFilter("\"Published\" IS NULL");
+        model.Entity<AccountEvent>().Property(e => e.Kind).HasMaxLength(32);
+        model.Entity<AccountEvent>().Property(e => e.Detail).HasMaxLength(48);
+        model.Entity<AccountEvent>().HasOne<Member>().WithMany().HasForeignKey(e => e.MemberId);
         model.Entity<Audit>().HasIndex(a => a.Action).IsUnique().HasFilter("\"Action\" = 'bootstrap-owner'");
     }
 }
