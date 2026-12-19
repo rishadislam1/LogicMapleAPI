@@ -28,6 +28,53 @@ test "$(status v1/countries)" = 200
 test "$(status 'v1/countries?limit=0')" = 400
 test "$(rows)" = 0
 dc exec -T redis redis-cli ping | grep -q PONG
+countries() {
+  curl -fsS --max-time 7 --cacert "$ca" "https://localhost:$HTTPS_PORT/api/v1/countries"
+}
+sql() {
+  dc exec -T postgres psql -X -v ON_ERROR_STOP=1 -U logicmaple -d logicmaple_dev -At "$@"
+}
+cache_key() {
+  local generation
+  generation=$(sql -c "SELECT replace(generation::text, '-', '') FROM directory.page_epoch")
+  echo "logicmaple:directory:v1:published:$generation::20"
+}
+warm_cache() {
+  local key ttl
+  key=$(cache_key)
+  for i in {1..20}; do
+    countries >/dev/null
+    ttl=$(dc exec -T redis redis-cli TTL "$key")
+    if (( ttl > 0 && ttl <= 75 )); then return 0; fi
+    sleep 1
+  done
+  return 1
+}
+warm_cache
+before=$(dc exec -T redis redis-cli info stats | sed -n 's/^keyspace_hits:\([0-9]*\).*/\1/p')
+countries | grep -q '"items":\[\]'
+after=$(dc exec -T redis redis-cli info stats | sed -n 's/^keyspace_hits:\([0-9]*\).*/\1/p')
+(( after > before ))
+dc stop redis
+test "$(status v1/countries)" = 200
+sql <<'SQL'
+BEGIN;
+INSERT INTO directory.countries ("Id","Code","English","Bangla","State","Revision","UpdatedUtc")
+VALUES (gen_random_uuid(),'XA','Synthetic','পরীক্ষা','Published',1,now());
+INSERT INTO directory.country_changes ("CountryId","Revision","State","OccurredUtc")
+SELECT "Id","Revision","State","UpdatedUtc" FROM directory.countries WHERE "Code"='XA';
+COMMIT;
+SQL
+countries | grep -q '"code":"XA"'
+for i in {1..20}; do
+  if [[ $(sql -c 'SELECT count(*) FROM directory.outbox WHERE completed_at IS NOT NULL') == 1 ]]; then break; fi
+  sleep 1
+done
+test "$(sql -c 'SELECT applied_count FROM directory.country_projection')" = 1
+test "$(sql -c 'SELECT count(*) FROM directory.outbox WHERE completed_at IS NOT NULL')" = 1
+dc start redis
+warm_cache
+countries | grep -q '"code":"XA"'
 # Anonymous access must fail specifically with an authorization error.
 denial=$(dc exec -T proxy wget -S -O- http://storage:8333/logicmaple-private/ 2>&1 || true)
 grep -q '403' <<< "$denial"

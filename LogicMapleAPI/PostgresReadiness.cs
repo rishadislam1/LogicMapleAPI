@@ -14,7 +14,7 @@ internal sealed class PostgresReadiness(NpgsqlDataSource? database = null) : IHe
         try
         {
             await using var command = database.CreateCommand(
-                "SELECT 1 FROM local_ops.probe, directory.countries, directory.country_changes LIMIT 0");
+                "SELECT 1 FROM local_ops.probe, directory.countries, directory.country_changes, directory.page_epoch LIMIT 0");
             command.CommandTimeout = 2;
             await command.ExecuteNonQueryAsync(cancellationToken);
             return HealthCheckResult.Healthy();

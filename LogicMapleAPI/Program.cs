@@ -30,6 +30,8 @@ public static class Program
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ICountryAccess, CountryAccess>();
         builder.Services.AddScoped<ICountryStore, CountryStore>();
+        builder.Services.AddSingleton(_ => new PageRedis(builder.Configuration.GetConnectionString("Redis")));
+        builder.Services.AddScoped<ICountryPageCache, CountryPageCache>();
         builder.Services.AddScoped<Countries>();
         builder.Services.AddDbContext<DirectoryDb>(options =>
         {

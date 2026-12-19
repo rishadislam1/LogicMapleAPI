@@ -69,11 +69,22 @@ services:
     healthcheck:
       <<: *health
       test: [CMD, /mailpit, readyz]
+  worker:
+    build:
+      context: .
+      target: worker
+    depends_on:
+      migrate-directory: {condition: service_completed_successfully}
+    stop_grace_period: 20s
+    environment:
+      Jobs__Parallelism: ${JOB_PARALLELISM:-4}
+      ConnectionStrings__Postgres: Host=postgres;Database=logicmaple_dev;Username=logicmaple;Password=${DB_PASSWORD:?required};Timeout=2;Command Timeout=5
   api:
     build: .
     depends_on:
       migrate-directory: {condition: service_completed_successfully}
     environment:
+      ConnectionStrings__Redis: redis:6379
       ConnectionStrings__Postgres: Host=postgres;Database=logicmaple_dev;Username=logicmaple;Password=${DB_PASSWORD:?required};Timeout=2;Command Timeout=2
     healthcheck:
       <<: *health

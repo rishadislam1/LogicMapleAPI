@@ -28,16 +28,25 @@ public interface ICountryStore
     Task SaveAsync(Country country, CancellationToken token);
 }
 
-public sealed class Countries(ICountryStore store, ICountryAccess access, TimeProvider clock)
+public interface ICountryPageCache
+{
+    Task<CountryPage> GetAsync(string? cursor, int limit, Func<CancellationToken, Task<CountryPage>> load,
+        CancellationToken token);
+}
+
+public sealed class Countries(ICountryStore store, ICountryAccess access, TimeProvider clock, ICountryPageCache cache)
 {
     public async Task<CountryPage> ListAsync(string? after, int limit, CancellationToken token)
     {
         if (limit is < 1 or > 100)
             throw new CountryFailure(Failure.Invalid);
         var cursor = after is null ? null : Country.NormalizeCode(after);
-        var rows = await store.PublishedAsync(cursor, limit + 1, token);
-        var page = rows.Take(limit).Select(CountryView.From).ToArray();
-        return new(page, rows.Count > limit ? page[^1].Code : null);
+        return await cache.GetAsync(cursor, limit, async cancellation =>
+        {
+            var rows = await store.PublishedAsync(cursor, limit + 1, cancellation);
+            var page = rows.Take(limit).Select(CountryView.From).ToArray();
+            return new CountryPage(page, rows.Count > limit ? page[^1].Code : null);
+        }, token);
     }
 
     public async Task<CountryView> CreateAsync(CreateCountry input, CancellationToken token)

@@ -1,5 +1,7 @@
 # LogicMaple local services
 
+The default profile includes a separate .NET worker. See [durable jobs and Redis](jobs.md) for scheduling, replay, cache behavior, monitoring and rollback.
+
 Use Docker Compose v2 or newer with Linux containers and Node 24. Run from the API repository. For the full stack put the web repository beside this one under the exact folder name `logicMapple`. No other parent files are required.
 
 ```sh

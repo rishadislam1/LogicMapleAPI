@@ -1,5 +1,8 @@
 **
 !Directory.Build.props
+!Worker/*.cs
+!Worker/Worker.csproj
+!Worker/packages.lock.json
 !Modules/**/*.cs
 !Modules/**/*.csproj
 !Modules/**/packages.lock.json

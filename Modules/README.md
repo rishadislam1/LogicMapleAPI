@@ -10,7 +10,7 @@ The immutable unique code accepts two ASCII letters, trimmed and uppercased. Thi
 
 GET /v1/countries returns only published rows in code order. Use limit 1–100 (default 20) and the previous next code as the exclusive after cursor. POST creates a draft. PUT /v1/countries/{code} supplies both names, the expected revision and the target state. Both writes require an authenticated identity with the permission claim directory.countries.manage. Without a trusted authentication provider the host denies writes. No header, demo account or public bootstrap grants access. The integration test supplies a principal only inside TestServer.
 
-Each command uses one scoped DirectoryDb. CountryStore checks revision with optimistic concurrency before inserting CountryChanged records in the same PostgreSQL transaction. The event key is country ID plus revision. A failed event insert rolls back the aggregate. The local event journal has no external consumers. Other modules must not read these tables directly.
+Each command uses one scoped DirectoryDb. CountryStore checks revision with optimistic concurrency before inserting CountryChanged records in the same PostgreSQL transaction. The event key is country ID plus revision. A failed event insert rolls back the aggregate. The [Directory worker](../infra/jobs.md) consumes the module's transactional outbox. Other modules must not read these tables directly.
 
 ## Migrations and verification
 

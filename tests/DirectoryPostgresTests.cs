@@ -15,7 +15,7 @@ using Xunit;
 
 namespace LogicMaple.Tests;
 
-public sealed class DirectoryPostgresTests
+public sealed partial class DirectoryPostgresTests
 {
     private sealed class PostgreSqlFact : FactAttribute
     {
@@ -26,8 +26,7 @@ public sealed class DirectoryPostgresTests
         }
     }
 
-    [PostgreSqlFact]
-    public async Task EmptyDatabaseThroughRollback()
+    private static async Task WithDatabaseAsync(Func<DirectoryDb, string, Task> verify)
     {
         var settings = new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("DIRECTORY_TEST_POSTGRES"))
         {
@@ -44,21 +43,7 @@ public sealed class DirectoryPostgresTests
             var options = new DbContextOptionsBuilder<DirectoryDb>();
             DirectoryDb.Configure(options, settings.ConnectionString);
             await using var db = new DirectoryDb(options.Options);
-            Assert.Empty(await db.Database.GetAppliedMigrationsAsync());
-            Assert.False(db.Database.HasPendingModelChanges());
-            await db.Database.MigrateAsync();
-            await db.Database.MigrateAsync();
-            Assert.Single(await db.Database.GetAppliedMigrationsAsync());
-            await ExerciseApi(settings.ConnectionString);
-            await RaceSaves(options.Options);
-            Assert.Equal(5, await db.Changes.CountAsync());
-            Assert.Equal("Winner", (await db.Countries.SingleAsync(c => c.Code == "XA")).English);
-            await db.Database.GetService<IMigrator>().MigrateAsync("0");
-            Assert.Empty(await db.Database.GetAppliedMigrationsAsync());
-            Assert.False(await db.Database.SqlQueryRaw<bool>(
-                "SELECT EXISTS(SELECT FROM information_schema.tables WHERE table_schema='directory' AND table_name IN ('countries','country_changes')) AS \"Value\"").SingleAsync());
-            await db.Database.MigrateAsync();
-            Assert.Empty(await db.Countries.ToListAsync());
+            await verify(db, settings.ConnectionString);
         }
         finally
         {
@@ -67,9 +52,33 @@ public sealed class DirectoryPostgresTests
         }
     }
 
+    [PostgreSqlFact]
+    public Task EmptyDatabaseThroughRollback() => WithDatabaseAsync(async (db, connection) =>
+    {
+        Assert.Empty(await db.Database.GetAppliedMigrationsAsync());
+        Assert.False(db.Database.HasPendingModelChanges());
+        await db.Database.MigrateAsync();
+        await db.Database.MigrateAsync();
+        Assert.Equal(2, System.Linq.Enumerable.Count(await db.Database.GetAppliedMigrationsAsync()));
+        await ExerciseApi(connection);
+        var options = new DbContextOptionsBuilder<DirectoryDb>();
+        DirectoryDb.Configure(options, connection);
+        await RaceSaves(options.Options);
+        Assert.Equal(5, await db.Changes.CountAsync());
+        Assert.Equal(5, await db.Database.SqlQueryRaw<int>("SELECT count(*)::int AS \"Value\" FROM directory.outbox").SingleAsync());
+        Assert.Equal("Winner", (await db.Countries.SingleAsync(c => c.Code == "XA")).English);
+        await db.Database.GetService<IMigrator>().MigrateAsync("0");
+        Assert.Empty(await db.Database.GetAppliedMigrationsAsync());
+        Assert.False(await db.Database.SqlQueryRaw<bool>(
+            "SELECT EXISTS(SELECT FROM information_schema.tables WHERE table_schema='directory' AND table_name IN ('countries','country_changes')) AS \"Value\"").SingleAsync());
+        await db.Database.MigrateAsync();
+        Assert.Empty(await db.Countries.ToListAsync());
+    });
+
     private static async Task ExerciseApi(string connection)
     {
-        await using var app = Api.Program.CreateApp(["--ConnectionStrings:Postgres", connection], host =>
+        await using var app = Api.Program.CreateApp(["--ConnectionStrings:Postgres", connection,
+            "--ConnectionStrings:Redis", "127.0.0.1:1"], host =>
             host.UseTestServer());
         app.Use(next => context =>
         {
