@@ -25,6 +25,13 @@ services:
     volumes: [./infra:/infra:ro]
     entrypoint: [psql, -X, -v, ON_ERROR_STOP=1, -h, postgres, -U, logicmaple, -d, logicmaple_dev]
     command: [-f, /infra/001.sql]
+  migrate-directory:
+    build: .
+    command: [--migrate-directory]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Database=logicmaple_dev;Username=logicmaple;Password=${DB_PASSWORD:?required}
   fixtures:
     <<: *db
     profiles: [tools]
@@ -65,7 +72,7 @@ services:
   api:
     build: .
     depends_on:
-      migrate: {condition: service_completed_successfully}
+      migrate-directory: {condition: service_completed_successfully}
     environment:
       ConnectionStrings__Postgres: Host=postgres;Database=logicmaple_dev;Username=logicmaple;Password=${DB_PASSWORD:?required};Timeout=2;Command Timeout=2
     healthcheck:

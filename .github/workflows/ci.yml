@@ -21,5 +21,17 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet restore LogicMapleAPI.slnx --locked-mode
       - run: dotnet build LogicMapleAPI.slnx --no-restore
-      - run: dotnet test LogicMapleAPI.slnx --no-build
+      - name: Test against disposable PostgreSQL
+        run: |
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          db=$(docker run -d --rm -e POSTGRES_PASSWORD="$password" -p 127.0.0.1::5432 postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325)
+          trap 'docker stop "$db"' EXIT
+          port=$(docker port "$db" 5432/tcp | cut -d: -f2)
+          for i in {1..30}; do
+            if docker exec "$db" pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          export DIRECTORY_TEST_POSTGRES="Host=127.0.0.1;Port=$port;Database=postgres;Username=postgres;Password=$password"
+          dotnet test LogicMapleAPI.slnx --no-build
       - run: bash infra/check.sh

@@ -22,7 +22,7 @@ curl --cacert ./local-ca.crt https://localhost:8443/api/ready
 
 Only the proxy and Mailpit UI (http://127.0.0.1:8025) publish loopback ports. Inside Compose use mail:1025 for capture only, redis:6379 for the append-only cache and storage:8333 for the private logicmaple-private bucket (key ID logicmaple-local). No mail relay. The API receives ConnectionStrings__Postgres via Compose. Never map storage directly through the proxy.
 
-The separate migrate job applies infra/001.sql transactionally on postgres:5432 before API startup. It creates only local_ops.probe. Reruns are safe. To reverse the schema change after stopping the API, run the following only on a disposable local database after reviewing the row. No cascade.
+The separate migrate job applies infra/001.sql transactionally on postgres:5432 before API startup. It creates only local_ops.probe. The migrate-directory job then applies the [Directory migrations](../Modules/README.md). Readiness requires both migrations. Reruns are safe. To reverse the probe change after stopping the API, run the following only on a disposable local database after reviewing the row. No cascade.
 
 ```sh
 docker compose exec postgres psql -U logicmaple -d logicmaple_dev -v ON_ERROR_STOP=1 -c "BEGIN; DROP TABLE local_ops.probe; DROP SCHEMA local_ops; COMMIT;"

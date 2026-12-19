@@ -24,6 +24,8 @@ rows() {
   dc exec -T postgres psql -U logicmaple -d logicmaple_dev -Atc "SELECT count(*) FROM local_ops.probe WHERE label='synthetic'"
 }
 test "$(status ready)" = 200
+test "$(status v1/countries)" = 200
+test "$(status 'v1/countries?limit=0')" = 400
 test "$(rows)" = 0
 dc exec -T redis redis-cli ping | grep -q PONG
 # Anonymous access must fail specifically with an authorization error.
@@ -35,6 +37,7 @@ dc run --rm --no-deps fixtures seed
 test "$(rows)" = 1
 dc stop postgres
 test "$(status ready)" = 503
+test "$(status v1/countries)" = 503
 test "$(status health)" = 200
 dc start postgres
 for i in {1..30}; do

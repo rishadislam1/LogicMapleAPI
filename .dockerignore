@@ -1,5 +1,10 @@
 **
 !Directory.Build.props
+!Modules/**/*.cs
+!Modules/**/*.csproj
+!Modules/**/packages.lock.json
+Modules/**/bin/
+Modules/**/obj/
 !LogicMapleAPI/
 !LogicMapleAPI/*.cs
 !LogicMapleAPI/*.csproj

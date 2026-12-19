@@ -1,4 +1,8 @@
 <Solution>
+  <Project Path="Modules/Contracts/LogicMaple.Contracts.csproj" />
+  <Project Path="Modules/Directory/Domain/Directory.Domain.csproj" />
+  <Project Path="Modules/Directory/Application/Directory.Application.csproj" />
+  <Project Path="Modules/Directory/Infrastructure/Directory.Infrastructure.csproj" />
   <Project Path="tests/Foundation.Tests.csproj" />
   <Project Path="LogicMapleAPI/LogicMapleAPI.csproj" />
   <Project Path="Worker/Worker.csproj" />

@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "LogicMaple",
+  "identity": "LogicMaple.Module",
+  "name": "LogicMaple bounded context",
+  "shortName": "logicmaple-module",
+  "sourceName": "SampleContext",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  }
+}
