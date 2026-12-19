@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Npgsql;
+
 namespace LogicMaple.Api;
 
 public static class Program
@@ -8,12 +11,18 @@ public static class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         configureHost?.Invoke(builder.WebHost);
-        builder.Services.AddHealthChecks();
+        var connection = builder.Configuration.GetConnectionString("Postgres");
+        if (!string.IsNullOrWhiteSpace(connection))
+            builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connection));
+        builder.Services.AddHealthChecks()
+            .AddCheck<PostgresReadiness>("postgres", timeout: TimeSpan.FromSeconds(4));
         builder.Services.AddOpenApi();
         var app = builder.Build();
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();
-        app.MapHealthChecks("/health").WithMetadata(new HttpMethodMetadata(["GET"]));
+        app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false })
+            .WithMetadata(new HttpMethodMetadata(["GET"]));
+        app.MapHealthChecks("/ready").WithMetadata(new HttpMethodMetadata(["GET"]));
         return app;
     }
 }

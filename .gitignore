@@ -1,1 +1,11 @@
 .vs
+bin/
+obj/
+*.user
+TestResults/
+.env
+.env.*
+!.env.example
+*.key
+*.pfx
+local-ca.crt

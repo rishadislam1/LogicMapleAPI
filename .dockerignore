@@ -1,0 +1,10 @@
+**
+!Directory.Build.props
+!LogicMapleAPI/
+!LogicMapleAPI/*.cs
+!LogicMapleAPI/*.csproj
+!LogicMapleAPI/*.json
+!LogicMapleAPI/Controllers/
+!LogicMapleAPI/Controllers/*.cs
+LogicMapleAPI/**/bin/
+LogicMapleAPI/**/obj/

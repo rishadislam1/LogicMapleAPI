@@ -1,0 +1,94 @@
+name: logicmaple
+x-health: &health
+  interval: 4s
+  timeout: 3s
+  retries: 25
+x-db: &db
+  image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+services:
+  postgres:
+    <<: *db
+    environment:
+      POSTGRES_USER: logicmaple
+      POSTGRES_DB: logicmaple_dev
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?generate local credentials}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      <<: *health
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, logicmaple, -d, logicmaple_dev]
+  migrate:
+    <<: *db
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:?required}
+    volumes: [./infra:/infra:ro]
+    entrypoint: [psql, -X, -v, ON_ERROR_STOP=1, -h, postgres, -U, logicmaple, -d, logicmaple_dev]
+    command: [-f, /infra/001.sql]
+  fixtures:
+    <<: *db
+    profiles: [tools]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:?required}
+      APP_ENV: ${APP_ENV:-unset}
+    volumes: [./infra:/infra:ro]
+    entrypoint: [sh, /infra/fixture.sh]
+  redis:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: [redis-server, --appendonly, "yes"]
+    volumes: [cache:/data]
+    healthcheck:
+      <<: *health
+      test: [CMD, redis-cli, ping]
+  storage:
+    image: chrislusf/seaweedfs@sha256:f26673b1a6c7545d8b68f70513ebe07b71d2c5d1173357039e5b679bcb5ea168
+    command: [mini, -dir=/data]
+    environment:
+      AWS_ACCESS_KEY_ID: logicmaple-local
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET:?required}
+      S3_BUCKET: logicmaple-private
+    volumes: [objects:/data]
+    healthcheck:
+      <<: *health
+      test: [CMD-SHELL, "test \"$$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8333/logicmaple-private/)\" = 403"]
+  mail:
+    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
+    environment:
+      MP_DATABASE: /data/mail.db
+    volumes: [mail:/data]
+    ports: ["127.0.0.1:${MAIL_PORT:-8025}:8025"]
+    healthcheck:
+      <<: *health
+      test: [CMD, /mailpit, readyz]
+  api:
+    build: .
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Database=logicmaple_dev;Username=logicmaple;Password=${DB_PASSWORD:?required};Timeout=2;Command Timeout=2
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -qO-, http://127.0.0.1:8080/ready]
+  web:
+    profiles: [full]
+    build: ../logicMapple
+    healthcheck:
+      <<: *health
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]
+  proxy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    depends_on:
+      api: {condition: service_healthy}
+    volumes: [./infra/Caddyfile:/etc/caddy/Caddyfile:ro, certificates:/data]
+    ports: ["127.0.0.1:${HTTPS_PORT:-8443}:443"]
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -qO-, http://127.0.0.1:8081/ready]
+volumes:
+  pg:
+  cache:
+  objects:
+  mail:
+  certificates:
