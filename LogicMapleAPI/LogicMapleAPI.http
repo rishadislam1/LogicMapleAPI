@@ -1,0 +1,11 @@
+@LogicMapleAPI_HostAddress = http://localhost:5200
+
+GET {{LogicMapleAPI_HostAddress}}/openapi/v1.json
+Accept: */*
+
+###
+
+GET {{LogicMapleAPI_HostAddress}}/health
+Accept: */*
+
+###

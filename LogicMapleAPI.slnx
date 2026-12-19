@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../tests/Foundation.Tests.csproj" />
+  <Project Path="LogicMapleAPI/LogicMapleAPI.csproj" />
+  <Project Path="Worker/Worker.csproj" />
+</Solution>
