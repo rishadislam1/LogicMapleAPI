@@ -1,3 +1,4 @@
+using LogicMaple.Modules.Media.Infrastructure;
 using LogicMaple.Modules.Accounts.Infrastructure;
 using LogicMaple.Modules.Directory.Application;
 using LogicMaple.Modules.Directory.Infrastructure;
@@ -18,6 +19,15 @@ public static class Program
             var db = scope.ServiceProvider.GetRequiredService<DirectoryDb>();
             await db.Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<AccountsDb>().Database.MigrateAsync();
+            await scope.ServiceProvider.GetRequiredService<MediaDb>().Database.MigrateAsync();
+            return;
+        }
+        if (args is ["--cleanup-media"])
+        {
+            await using var app = CreateApp([]);
+            await using var scope = app.Services.CreateAsyncScope();
+            var count = await scope.ServiceProvider.GetRequiredService<AssetLibrary>().Cleanup(CancellationToken.None);
+            app.Logger.LogInformation("Removed {Count} orphan uploads", count);
             return;
         }
         if (args is ["--bootstrap-owner"])
@@ -39,6 +49,7 @@ public static class Program
 
         var connection = builder.Configuration.GetConnectionString("Postgres");
         builder.Services.AddAccounts(connection);
+        builder.Services.AddMedia(connection);
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ICountryAccess, CountryAccess>();
@@ -64,6 +75,7 @@ public static class Program
         configureHost?.Invoke(builder.WebHost);
         var app = builder.Build();
         app.MapAccounts();
+        app.MapMedia();
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();

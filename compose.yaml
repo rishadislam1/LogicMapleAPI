@@ -60,6 +60,10 @@ services:
     healthcheck:
       <<: *health
       test: [CMD-SHELL, "test \"$$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8333/logicmaple-private/)\" = 403"]
+  scanner:
+    image: clamav/clamav@sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd
+    profiles: [full, scan]
+    volumes: [signatures:/var/lib/clamav]
   mail:
     image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
     environment:
@@ -84,6 +88,7 @@ services:
     depends_on:
       migrate-directory: {condition: service_completed_successfully}
     environment:
+      Media__ClamHost: scanner
       Accounts__Mailpit: 'true'
       ConnectionStrings__Redis: redis:6379
       ConnectionStrings__Postgres: Host=postgres;Database=logicmaple_dev;Username=logicmaple;Password=${DB_PASSWORD:?required};Timeout=2;Command Timeout=2
@@ -106,6 +111,7 @@ services:
       <<: *health
       test: [CMD, wget, -qO-, http://127.0.0.1:8081/ready]
 volumes:
+  signatures:
   pg:
   cache:
   objects:
