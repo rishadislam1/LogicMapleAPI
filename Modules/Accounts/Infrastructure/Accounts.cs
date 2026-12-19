@@ -108,6 +108,7 @@ public sealed class AccountService(AccountsDb db, UserManager<Member> users, Rol
         m.AccessFailedCount = 0;
         var ticket = new Session(Guid.NewGuid(), m.Id, Now, Now.AddHours(8), m.TwoFactorEnabled);
         db.Sessions.Add(ticket);
+        db.Changes.Add(new(Guid.NewGuid(), m.Id, m.Id, "login", "signed out", ticket.Mfa ? "MFA" : "signed in", Now));
         Check(await users.UpdateAsync(m));
         await tx.CommitAsync(ct);
         return ("ok", ticket);

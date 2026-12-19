@@ -16,11 +16,21 @@ public sealed class Member : IdentityUser<Guid>
 
 public sealed record Session(Guid Id, Guid MemberId, DateTimeOffset Started, DateTimeOffset Expires, bool Mfa);
 public sealed record Grant(Guid MemberId, ScopeKind Kind, Guid ResourceId, string Role);
+public sealed record Invitation(Guid Id, Guid MemberId, Guid Issuer, string Role, DateTimeOffset Expires);
+public sealed record Change(Guid Id, Guid Actor, Guid Target, string Action, string Before, string After, DateTimeOffset At);
+public sealed class Option
+{
+    public required string Key { get; init; }
+    public required string Value { get; set; }
+}
 public sealed record Audit(Guid Id, Guid MemberId, string Action, DateTimeOffset At);
 
 public sealed class AccountsDb(DbContextOptions<AccountsDb> options)
     : IdentityDbContext<Member, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<Invitation> Invitations => Set<Invitation>();
+    public DbSet<Change> Changes => Set<Change>();
+    public DbSet<Option> Options => Set<Option>();
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<Grant> Grants => Set<Grant>();
     public DbSet<Audit> AuditTrail => Set<Audit>();
@@ -32,6 +42,9 @@ public sealed class AccountsDb(DbContextOptions<AccountsDb> options)
     {
         base.OnModelCreating(model);
         model.HasDefaultSchema("accounts");
+        model.Entity<Option>().HasKey(o => o.Key);
+        model.Entity<Change>().HasIndex(c => c.At);
+        model.Entity<Invitation>().HasIndex(i => new { i.MemberId, i.Role }).IsUnique();
         model.Entity<Member>().HasIndex(m => m.NormalizedEmail).IsUnique();
         model.Entity<Member>().Property(m => m.DisplayName).HasMaxLength(80);
         model.Entity<Session>().HasIndex(s => new { s.MemberId, s.Expires });

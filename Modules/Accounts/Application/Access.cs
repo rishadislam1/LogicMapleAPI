@@ -5,7 +5,7 @@ namespace LogicMaple.Modules.Accounts.Application;
 public static class Access
 {
     public static readonly string[] Members = ["student", "buyer", "client"];
-    public static readonly string[] Staff = ["author", "instructor", "reviewer", "moderator", "data-steward",
+    public static readonly string[] Staff = ["editor", "author", "instructor", "reviewer", "moderator", "data-steward",
         "finance", "support", "administrator", "owner", "product-manager", "project-manager", "developer"];
 
     public static bool HasRole(ClaimsPrincipal user, string role) =>
@@ -42,3 +42,23 @@ public sealed record Profile(Guid Id, string Email, string DisplayName, bool Ana
     string[] Roles, SessionInfo[] Sessions);
 public sealed record AccountReply(string Status, string? Key = null, string[]? RecoveryCodes = null);
 public sealed record Csrf(string Token);
+
+public sealed record SiteNotice(string Message);
+public sealed record AdminChange(string Action, Guid Id, string Value);
+public sealed record AdminRow(Guid Id, string Label, string Detail);
+public sealed record Workspace(string[] Sections, string[] Roles, int Users, int Sessions, int Invitations,
+    string Notice, bool ShowNotice, AdminRow[] Rows, bool More);
+
+public static class AdminPolicy
+{
+    public static string[] Sections(ClaimsPrincipal user)
+    {
+        if (!Access.Staff.Any(role => Access.HasRole(user, role))) return [];
+        if (Access.HasRole(user, "owner"))
+            return ["dashboard", "users", "staff", "roles", "invitations", "permissions", "sessions", "history", "audit", "flags", "settings"];
+        if (Access.HasRole(user, "administrator"))
+            return ["dashboard", "users", "staff", "permissions", "sessions", "history", "audit", "flags", "settings"];
+        if (Access.HasRole(user, "reviewer")) return ["dashboard", "permissions", "history", "audit"];
+        return ["dashboard", "permissions"];
+    }
+}

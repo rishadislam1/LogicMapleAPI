@@ -42,6 +42,7 @@ internal static class AccountEndpoints
     {
         services.AddDbContext<AccountsDb>(o => { if (connection != null) AccountsDb.Configure(o, connection); });
         services.AddScoped<AccountService>();
+        services.AddScoped<Administration>();
         services.AddScoped<IScopedAccess>(s => s.GetRequiredService<AccountService>());
         services.AddScoped<IAccountMail, LocalMail>();
         services.AddIdentityCore<Member>(o =>
@@ -119,6 +120,22 @@ internal static class AccountEndpoints
                 ctx.Response.StatusCode = ex is BadHttpRequestException ? 400 : 503;
             }
         });
+        app.MapGet("/v1/site", async (AccountsDb db, CancellationToken ct) =>
+            new SiteNotice(await db.Options.Where(o => o.Key == "notice" &&
+                db.Options.Any(flag => flag.Key == "banner" && flag.Value == "on"))
+                .Select(o => o.Value).SingleOrDefaultAsync(ct) ?? ""));
+        var admin = app.MapGroup("/v1/auth/admin").RequireAuthorization().RequireRateLimiting("account");
+        admin.MapGet("/inbox", (ClaimsPrincipal user, Administration service, CancellationToken ct) => service.Inbox(user, ct));
+        admin.MapGet("/workspace", async (string section, int page, string? query, ClaimsPrincipal user, Administration service, CancellationToken ct) =>
+            await service.Read(user, section, page, query, ct) is { } data ? Results.Ok(data) : Results.Forbid()).Produces<Workspace>();
+        admin.MapGet("/export", async (string section, int page, string? query, ClaimsPrincipal user, Administration service, CancellationToken ct) =>
+        {
+            if (section is not ("users" or "staff" or "audit" or "history")) return Results.Forbid();
+            var data = await service.Read(user, section, page, query, ct);
+            return data == null ? Results.Forbid() : Results.File(Administration.Csv(data.Rows), "text/csv", section + ".csv");
+        });
+        admin.MapPost("/change", async (AdminChange input, ClaimsPrincipal user, Administration service, CancellationToken ct) =>
+            Results.StatusCode(await service.Write(user, input, ct)));
         var g = app.MapGroup("/v1/auth").RequireRateLimiting("account");
         g.MapGet("/csrf", (HttpContext c, IAntiforgery csrf) => new Csrf(csrf.GetAndStoreTokens(c).RequestToken!));
         g.MapPost("/register", async (Registration input, AccountService a, CancellationToken ct) => new AccountReply(await a.Register(input, ct)));
@@ -147,7 +164,12 @@ internal static class AccountEndpoints
         self.MapPost("/logout", async (HttpContext c, AccountsDb db, CancellationToken ct) =>
         {
             var id = Sid(c.User);
+            var actor = Guid.Parse(c.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
             await db.Sessions.Where(s => s.Id == id).ExecuteDeleteAsync(ct);
+            db.Changes.Add(new(Guid.NewGuid(), actor, actor, "logout", "active", "signed out", DateTimeOffset.UtcNow));
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
             await c.SignOutAsync("account");
             return new AccountReply("ok");
         });

@@ -51,6 +51,40 @@ namespace Accounts.Infrastructure.Migrations
                     b.ToTable("AuditTrail", "accounts");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.Change", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("After")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Before")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Target")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("At");
+
+                    b.ToTable("Changes", "accounts");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.Grant", b =>
                 {
                     b.Property<Guid>("MemberId")
@@ -69,6 +103,33 @@ namespace Accounts.Infrastructure.Migrations
                     b.HasKey("MemberId", "Kind", "ResourceId", "Role");
 
                     b.ToTable("Grants", "accounts");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.Invitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Expires")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Issuer")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MemberId", "Role")
+                        .IsUnique();
+
+                    b.ToTable("Invitations", "accounts");
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.Member", b =>
@@ -149,6 +210,20 @@ namespace Accounts.Infrastructure.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", "accounts");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.Option", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("Options", "accounts");
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.Session", b =>
