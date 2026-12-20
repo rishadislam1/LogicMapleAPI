@@ -1,8 +1,24 @@
 using System.Security.Claims;
 using LogicMaple.Modules.Ingestion.Application;
 using LogicMaple.Modules.Ingestion.Infrastructure;
+using LogicMaple.Modules.Admissions.Infrastructure;
+using LogicMaple.Modules.Directory.Infrastructure;
 
 namespace LogicMaple.Api;
+
+internal sealed class SourceCatalogue(CatalogueStore directory, ProgrammeCatalogue programmes) : ISourceCatalogue
+{
+    public async Task<bool> DestinationExists(string destination, CancellationToken ct) =>
+        await directory.Destination(destination, true, ct) is { Coverage: not "archived" };
+
+    public async Task<InstitutionScope[]> Institutions(Guid[] ids, CancellationToken ct) =>
+        (await directory.InstitutionsForSources(ids, ct)).Select(row => new InstitutionScope(row.Id,
+            row.DestinationCode, row.Facts.Names.FirstOrDefault(n => n.Language == "en")?.Name
+                ?? row.Facts.Names[0].Name)).ToArray();
+
+    public async Task<ProgrammeScope[]> Programmes(Guid[] ids, CancellationToken ct) =>
+        (await programmes.PublishedScopes(ids, ct)).Select(p => new ProgrammeScope(p.Id, p.InstitutionId, p.Cycle, p.Revision)).ToArray();
+}
 
 internal static class SourceEndpoints
 {
@@ -10,6 +26,7 @@ internal static class SourceEndpoints
     {
         services.AddDbContext<IngestionDb>(o => { if (!string.IsNullOrWhiteSpace(connection)) IngestionDb.Configure(o, connection); });
         services.AddScoped<ISourceRegistry, SourceRegistry>();
+        services.AddScoped<ISourceCatalogue, SourceCatalogue>();
     }
 
     // Unsafe methods under /v1 already require the anti-forgery token.
@@ -25,8 +42,8 @@ internal static class SourceEndpoints
             await registry.ListAsync(user, state, query, page ?? 0, ct) is { } data ? Results.Ok(data) : Results.Forbid())
             .Produces<SourcePage>();
         sources.MapGet("/coverage", async (string? destination, string? category, int? cycle, int? page, ClaimsPrincipal user,
-            ISourceRegistry registry, CancellationToken ct) =>
-            await registry.CoverageAsync(user, destination, category, cycle, page ?? 0, ct) is { } data
+            Guid? institution, ISourceRegistry registry, CancellationToken ct) =>
+            await registry.CoverageAsync(user, destination, category, cycle, page ?? 0, ct, institution) is { } data
                 ? Results.Ok(data) : Results.Forbid()).Produces<CoveragePage>();
         sources.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, ISourceRegistry registry, CancellationToken ct) =>
         {

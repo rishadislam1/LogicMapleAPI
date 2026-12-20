@@ -1,0 +1,11 @@
+# Reviewed source evidence
+
+The existing `--migrate-directory` command applies the Ingestion migration using `ConnectionStrings__Postgres`. The registry uses the Directory catalogue to validate destinations and institutions. A source can be scoped to the destination or to one of its institutions. To narrow a field to an institution, use its Directory UUID. Scope changes need a new registry entry if the publisher's original source scope no longer applies.
+
+An MFA directory steward submits dataset terms and rights evidence. An independent MFA reviewer approves a revision with a review deadline. Approved permissions gate scheduling and collection. Pause, expiry or revocation prevents collection. A collector must call the existing refusal check before each fetch. No external collection runs as part of this change.
+
+In the source rights editor, link a published field to its evidence URL, SHA-256 digest, locator, reviewed date and approved rights revision. For a programme field, enter its public programme UUID and the published revision shown on the programme evidence page. The API checks its academic cycle and institution against the source terms and the Directory scope. Programme evidence appears alongside the programme editor's original citations. Linking evidence leaves the programme record intact.
+
+The coverage matrix supports destination, institution, category and cycle filters. Institution names resolve through Directory. Historical records remain inspectable after revocation or replacement. A source contributes to live field counts only while its current rights revision matches the field record. Programme evidence also needs the programme revision to remain published. The public programme evidence endpoint takes an explicit revision and returns up to 100 current links.
+
+Back up the Ingestion schema before rollback. Stop writers before reverting both code commits. On a disposable database use `dotnet tool run dotnet-ef database update 20261220005944_Sources --project Modules/Ingestion/Infrastructure` to remove the new programme-link columns and index. The original source register and evidence fields remain. Archive the programme-link metadata separately before downgrading a populated database.

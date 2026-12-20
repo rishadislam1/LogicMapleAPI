@@ -76,6 +76,21 @@ public sealed class ProgrammeCatalogue(AdmissionsDb db, IInstitutions institutio
         await db.Set<Revision>().AsNoTracking().Where(r => r.ProgrammeId == id && (before == null || r.Number < before))
             .OrderByDescending(r => r.Number).Select(r => r.Number).Take(25).ToArrayAsync(ct);
 
+    public async Task<PublishedProgrammeScope[]> PublishedScopes(Guid[] ids, CancellationToken ct)
+    {
+        if (ids.Length == 0) return [];
+        var scopes = await (from programme in db.Set<Programme>().AsNoTracking()
+                            where ids.Contains(programme.Id) && !programme.Archived && programme.Published != null
+                            join revision in db.Set<Revision>().AsNoTracking()
+                                on new { programme.Id, Number = programme.Published }
+                                equals new { Id = revision.ProgrammeId, Number = (int?)revision.Number }
+                            select new PublishedProgrammeScope(programme.Id, programme.Department.InstitutionId,
+                                revision.Year, revision.Number)).ToArrayAsync(ct);
+        var verified = (await institutions.Verified(scopes.Select(p => p.InstitutionId).Distinct().ToArray(), ct))
+            .Select(i => i.Id).ToHashSet();
+        return scopes.Where(p => verified.Contains(p.InstitutionId)).ToArray();
+    }
+
     public async Task<ProgrammeView?> Save(Guid? id, ProgrammeWrite input, bool publisher, Guid? actor, CancellationToken ct)
     {
         if (input.Action is not ("draft" or "publish" or "archive")) throw new InvalidProgramme("Unknown programme action.");

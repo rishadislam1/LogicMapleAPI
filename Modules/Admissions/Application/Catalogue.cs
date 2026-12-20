@@ -29,6 +29,7 @@ public sealed record ProgrammeRow(Guid Id, string Title, int Year, int Revision,
 public sealed record ProgrammePage(ProgrammeRow[] Items, Guid? Next);
 public sealed record ProgrammeView(ProgrammeRow Programme, ProgrammeDraft Draft, RoundDate[] Dates);
 public sealed record RoundDate(Guid Id, DateTimeOffset? CutoffUtc);
+public sealed record PublishedProgrammeScope(Guid Id, Guid InstitutionId, int Cycle, int Revision);
 public sealed record AdmissionsPermissions(bool Edit, bool Publish);
 public sealed class InvalidProgramme(string message) : Exception(message);
 public sealed class ProgrammeConflict(string message) : Exception(message);

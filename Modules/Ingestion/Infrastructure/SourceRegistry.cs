@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace LogicMaple.Modules.Ingestion.Infrastructure;
 
-public sealed class SourceRegistry(IngestionDb db, TimeProvider clock) : ISourceRegistry
+public sealed class SourceRegistry(IngestionDb db, TimeProvider clock, ISourceCatalogue catalogue) : ISourceRegistry
 {
     private const int PageSize = 25;
     private DateTimeOffset Now => clock.GetUtcNow();
@@ -58,12 +58,14 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock) : ISource
         var numbers = fields.Select(f => f.Revision).Distinct().ToArray();
         var attribution = (await db.Revisions.AsNoTracking().Where(r => r.SourceId == id && numbers.Contains(r.Number))
             .ToListAsync(ct)).ToDictionary(r => r.Number, r => r.Terms.Attribution);
-        var verified = source.Verified(Today);
+        var programmes = await ProgrammeIndex(fields, ct);
+        var today = Today;
         return new(Row(source),
             revisions.Select(r => new RevisionView(r.Number, r.Terms, r.SubmittedBy, r.At)).ToArray(),
             decisions.Select(d => new DecisionView(d.Action, d.Revision, d.Actor, d.Note, d.At)).ToArray(),
             fields.Select(f => new FieldView(f.Id, f.Revision, f.InstitutionId, f.Category, f.Cycle, f.Subject, f.Field,
-                f.Value, f.EvidenceUrl, f.EvidenceHash, f.Pointer, f.CheckedOn, f.At, attribution[f.Revision], verified)).ToArray(),
+                f.Value, f.EvidenceUrl, f.EvidenceHash, f.Pointer, f.CheckedOn, f.At, attribution[f.Revision],
+                Live(source, f, programmes, today), f.ProgrammeId, f.ProgrammeRevision)).ToArray(),
             SourceAccess.CanSubmit(user), SourceAccess.CanReview(user));
     }
 
@@ -72,6 +74,8 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock) : ISource
         if (!SourceAccess.CanSubmit(user)) return new(403);
         var source = Source.Register(Guid.NewGuid(), input.Code, input.Name, input.Publisher, input.Destination, input.InstitutionId);
         if (source == null || input.Terms?.Valid() != true) return new(400, "invalid");
+        if (!await catalogue.DestinationExists(source.Destination, ct)) return new(400, "unknown-destination");
+        if (!await InstitutionMatches(source.Destination, source.InstitutionId, ct)) return new(400, "institution-mismatch");
         if (await db.Sources.AnyAsync(s => s.Code == source.Code, ct)) return new(409, "duplicate-code");
         db.Sources.Add(source);
         AddRevision(source, input.Terms, Actor(user));
@@ -163,6 +167,18 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock) : ISource
         if (input.InstitutionId == Guid.Empty ||
             source.InstitutionId is { } own && input.InstitutionId is { } other && own != other)
             return new(400, "institution-mismatch");
+        var institution = input.InstitutionId ?? source.InstitutionId;
+        if (input.ProgrammeId.HasValue != input.ProgrammeRevision.HasValue) return new(400, "programme-mismatch");
+        if (input.ProgrammeId is { } programmeId)
+        {
+            var programme = (await catalogue.Programmes([programmeId], ct)).SingleOrDefault();
+            if (programme == null || programme.Revision != input.ProgrammeRevision || programme.Cycle != input.Cycle ||
+                institution is { } selected && selected != programme.InstitutionId ||
+                input.Category is not ("programmes" or "admissions" or "fees" or "deadlines"))
+                return new(409, "programme-mismatch");
+            institution = programme.InstitutionId;
+        }
+        if (!await InstitutionMatches(source.Destination, institution, ct)) return new(400, "institution-mismatch");
         if (!terms.Categories.Contains(input.Category) || !terms.Cycles.Contains(input.Cycle) || !terms.Fields.Contains(input.Field))
             return new(409, "outside-field-scope");
         if (!terms.Allows(input.EvidenceUrl)) return new(409, "evidence-url-not-allowed");
@@ -170,8 +186,9 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock) : ISource
             !SourceTerms.Text(input.Subject, 200) || !SourceTerms.Text(input.Value, 2000) ||
             input.CheckedOn > Today || input.CheckedOn < Today.AddYears(-10)) return new(400, "invalid");
         var field = new PublishedField(Guid.NewGuid(), id, source.ApprovedRevision!.Value,
-            input.InstitutionId ?? source.InstitutionId, input.Category, input.Cycle, input.Subject.Trim(), input.Field,
-            input.Value.Trim(), input.EvidenceUrl, input.EvidenceHash, input.Pointer.Trim(), input.CheckedOn, Actor(user), Now);
+            institution, input.Category, input.Cycle, input.Subject.Trim(), input.Field,
+            input.Value.Trim(), input.EvidenceUrl, input.EvidenceHash, input.Pointer.Trim(), input.CheckedOn, Actor(user), Now,
+            input.ProgrammeId, input.ProgrammeRevision);
         db.Fields.Add(field);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
@@ -179,7 +196,7 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock) : ISource
     }
 
     public async Task<CoveragePage?> CoverageAsync(ClaimsPrincipal user, string? destination, string? category, int? cycle,
-        int page, CancellationToken ct)
+        int page, CancellationToken ct, Guid? institution = null)
     {
         if (!SourceAccess.CanRead(user) || page is < 0 or > 100000 || destination?.Length > 2) return null;
         var today = Today;
@@ -194,39 +211,88 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock) : ISource
         // Declared scope comes from the approved revision, or the latest submission while unapproved.
         var revisions = (await db.Revisions.AsNoTracking().Where(r => ids.Contains(r.SourceId)).ToListAsync(ct))
             .Where(r => r.Number == (sources[r.SourceId].ApprovedRevision ?? sources[r.SourceId].LatestRevision));
-        var fields = (await db.Fields.AsNoTracking().Where(f => ids.Contains(f.SourceId)).ToListAsync(ct))
-            .GroupBy(f => (f.SourceId, f.InstitutionId, f.Category, f.Cycle, f.Subject, f.Field))
-            .Select(g => g.MaxBy(f => f.At)!);
+        var fieldQuery = db.Fields.AsNoTracking().Where(f => ids.Contains(f.SourceId));
+        if (!string.IsNullOrEmpty(category)) fieldQuery = fieldQuery.Where(f => f.Category == category);
+        if (cycle.HasValue) fieldQuery = fieldQuery.Where(f => f.Cycle == cycle);
+        if (institution.HasValue) fieldQuery = fieldQuery.Where(f => f.InstitutionId == institution);
+        var fields = Latest(await fieldQuery.ToArrayAsync(ct));
+        var programmes = await ProgrammeIndex(fields, ct);
 
         var declared = from revision in revisions
                        let source = sources[revision.SourceId]
                        from c in revision.Terms.Categories
                        from y in revision.Terms.Cycles
-                       select (Key: (source.Destination, Institution: source.InstitutionId, Category: c, Cycle: y), Source: source, Field: false);
+                       select (Key: (source.Destination, Institution: source.InstitutionId, Category: c, Cycle: y),
+                           Source: source, Field: false, Eligible: source.Verified(today));
         var published = from field in fields
                         let source = sources[field.SourceId]
-                        select (Key: (source.Destination, Institution: field.InstitutionId, field.Category, field.Cycle), Source: source, Field: true);
+                        select (Key: (source.Destination, Institution: field.InstitutionId, field.Category, field.Cycle),
+                            Source: source, Field: true, Eligible: Live(source, field, programmes, today));
         var cells = declared.Concat(published)
-            .Where(x => (string.IsNullOrEmpty(category) || x.Key.Category == category) && (cycle == null || x.Key.Cycle == cycle))
+            .Where(x => (string.IsNullOrEmpty(category) || x.Key.Category == category) &&
+                (cycle == null || x.Key.Cycle == cycle) && (!institution.HasValue || x.Key.Institution == institution))
             .GroupBy(x => x.Key)
             .Select(group =>
             {
                 var all = group.Select(x => x.Source).Distinct().ToArray();
-                var verified = all.Count(s => s.Verified(today));
+                var verified = group.Where(x => x.Eligible).Select(x => x.Source.Id).Distinct().Count();
                 var total = group.Count(x => x.Field);
-                var live = group.Count(x => x.Field && x.Source.Verified(today));
+                var live = group.Count(x => x.Field && x.Eligible);
                 var status = live > 0 ? "live"
                     : verified > 0 ? "no-data"
                     : all.All(s => s.State(today) == "revoked") ? "revoked"
                     : all.Any(s => s.Paused) ? "paused" : "unverified";
-                var (d, institution, c, y) = group.Key;
-                return new CoverageCell(d, institution, c, y, all.Length, verified, total, live, status);
+                var (d, institutionId, c, y) = group.Key;
+                return new CoverageCell(d, institutionId, c, y, all.Length, verified, total, live, status, null);
             })
             .OrderBy(c => c.Destination).ThenBy(c => c.InstitutionId).ThenBy(c => c.Category).ThenBy(c => c.Cycle)
             .ToArray();
-        return new(cells.Skip(page * 50).Take(50).ToArray(), cells.Length, cells.Count(c => c.Status == "live"),
+        var slice = cells.Skip(page * 50).Take(50).ToArray();
+        var names = (await catalogue.Institutions(slice.Where(c => c.InstitutionId.HasValue)
+            .Select(c => c.InstitutionId!.Value).Distinct().ToArray(), ct)).ToDictionary(i => i.Id, i => i.Name);
+        return new(slice.Select(cell => cell with { InstitutionName = cell.InstitutionId is { } id
+            ? names.GetValueOrDefault(id) : null }).ToArray(), cells.Length, cells.Count(c => c.Status == "live"),
             cells.Length > (page + 1) * 50);
     }
+
+    public async Task<ProgrammeEvidence[]> ProgrammeEvidenceAsync(Guid programmeId, int revision, CancellationToken ct)
+    {
+        var programme = (await catalogue.Programmes([programmeId], ct)).SingleOrDefault();
+        if (programme == null || programme.Revision != revision) return [];
+        var today = Today;
+        // A rights change hides historical evidence instead of reclassifying it.
+        var candidates = await (from f in db.Fields.AsNoTracking()
+                                join s in db.Sources.AsNoTracking() on f.SourceId equals s.Id
+                                where f.ProgrammeId == programmeId && f.ProgrammeRevision == programme.Revision &&
+                                    f.InstitutionId == programme.InstitutionId && f.Cycle == programme.Cycle &&
+                                    s.Permission == Permission.Granted && !s.Paused && s.ReviewBy >= today &&
+                                    s.ApprovedRevision == f.Revision
+                                orderby f.At descending, f.Id
+                                select f).Take(500).ToArrayAsync(ct);
+        var ids = candidates.Select(f => f.SourceId).Distinct().ToArray();
+        var revisions = (await db.Revisions.AsNoTracking().Where(r => ids.Contains(r.SourceId)).ToArrayAsync(ct))
+            .ToDictionary(r => (r.SourceId, r.Number), r => r.Terms.Attribution);
+        return Latest(candidates).OrderBy(f => f.Category).ThenBy(f => f.Field).ThenBy(f => f.Id).Take(100)
+            .Select(f => new ProgrammeEvidence(f.Id, f.Category, f.Field, f.Value, f.EvidenceUrl, f.EvidenceHash,
+                f.Pointer, f.CheckedOn, revisions[(f.SourceId, f.Revision)], f.Revision)).ToArray();
+    }
+
+    private async Task<bool> InstitutionMatches(string destination, Guid? id, CancellationToken ct) =>
+        id == null || (await catalogue.Institutions([id.Value], ct)).Any(i => i.Destination == destination);
+
+    private async Task<Dictionary<Guid, ProgrammeScope>> ProgrammeIndex(PublishedField[] fields, CancellationToken ct) =>
+        (await catalogue.Programmes(fields.Where(f => f.ProgrammeId.HasValue)
+            .Select(f => f.ProgrammeId!.Value).Distinct().ToArray(), ct)).ToDictionary(p => p.Id);
+
+    private static bool Live(Source source, PublishedField field, Dictionary<Guid, ProgrammeScope> programmes, DateOnly today) =>
+        source.Verified(today) && source.ApprovedRevision == field.Revision &&
+        (field.ProgrammeId is not { } id || programmes.TryGetValue(id, out var p) &&
+            p.Revision == field.ProgrammeRevision && p.InstitutionId == field.InstitutionId && p.Cycle == field.Cycle);
+
+    private static PublishedField[] Latest(PublishedField[] fields) => fields
+        .GroupBy(f => (f.SourceId, f.InstitutionId, f.Category, f.Cycle, Subject: f.ProgrammeId.HasValue ? "" : f.Subject,
+            f.Field, f.ProgrammeId))
+        .Select(group => group.OrderByDescending(f => f.At).ThenByDescending(f => f.Id).First()).ToArray();
 
     public async Task<string?> RefusalAsync(Guid id, string url, CancellationToken ct)
     {

@@ -7,6 +7,11 @@ using System.Threading.Tasks;
 using LogicMaple.Modules.Ingestion.Application;
 using LogicMaple.Modules.Ingestion.Domain;
 using LogicMaple.Modules.Ingestion.Infrastructure;
+using LogicMaple.Modules.Admissions.Application;
+using LogicMaple.Modules.Admissions.Domain;
+using LogicMaple.Modules.Admissions.Infrastructure;
+using LogicMaple.Modules.Directory.Domain;
+using LogicMaple.Modules.Directory.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -96,11 +101,29 @@ public sealed partial class DirectoryPostgresTests
     {
         await using var app = RealtimeApp(connection);
         await MigrateAll(app);
+        Guid institutionId;
+        Guid programmeId;
+        ProgrammeDraft programmeDraft;
+        Guid departmentId;
         await using (var scope = app.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<IngestionDb>();
             Assert.False(db.Database.HasPendingModelChanges());
             await db.Database.MigrateAsync();
+            await scope.ServiceProvider.GetRequiredService<AdmissionsDb>().Database.MigrateAsync();
+            await CatalogueStore.SeedAsync(scope.ServiceProvider.GetRequiredService<DirectoryDb>());
+            var catalogue = scope.ServiceProvider.GetRequiredService<CatalogueStore>();
+            var citation = new DirectoryEvidence("https://catalogue.example.test", new(2025,1,1), "Synthetic");
+            var destination = new DestinationFacts([new("en","Test destination")], "Test", "Test", "Test", [], [], [], citation);
+            await catalogue.SaveDestination("AL", new("AL","Synthetic destination","AL",destination,1,"verified"), true, null, default);
+            institutionId = (await catalogue.SaveInstitution(null, new("AL",new([new("en","Example University")],"Public",
+                [],[],[],[],citation),0,"verified"),true,null,default))!.Id;
+            var programmes = scope.ServiceProvider.GetRequiredService<ProgrammeCatalogue>();
+            departmentId = (await programmes.AddDepartment(new(institutionId,"Engineering"),default)).Id;
+            programmeDraft = new("Test programme",2026,DegreeLevel.Integrated,Modality.Hybrid,60,"en",
+                new(300,"ECTS"), new("061","Computing"), new(new Uri("https://catalogue.example.test"),new(2025,1,1)),
+                [],[new("non-eu","Non-EU")],[],[],[],[]);
+            programmeId = (await programmes.Save(null,new(departmentId,0,"publish",programmeDraft),true,null,default))!.Programme.Id;
         }
         await app.StartAsync();
         var ownerKey = await Member(app, "owner@example.test", "owner");
@@ -117,13 +140,16 @@ public sealed partial class DirectoryPostgresTests
         await student.SignIn("student@example.test");
 
         var terms = SourceRuleTests.Terms();
-        var submission = new NewSource("synthetic-register", "Synthetic register", "Publisher", "XA", null, terms);
+        var submission = new NewSource("synthetic-register", "Synthetic register", "Publisher", "AL", null, terms);
         Assert.Equal(HttpStatusCode.Unauthorized, (await new Visitor(app).Get("v1/sources")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await student.Get("v1/sources")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await student.Get("v1/sources/coverage")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await student.Post("v1/sources", submission)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await reviewer.Post("v1/sources", submission)).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await steward.Post("v1/sources", submission with { Destination = "xa" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await steward.Post("v1/sources", submission with { Destination = "al" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await steward.Post("v1/sources", submission with { Destination = "ZZ" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await steward.Post("v1/sources", submission with { InstitutionId = Guid.NewGuid() })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await steward.Post("v1/sources", submission with { Destination = "AT", InstitutionId = institutionId })).StatusCode);
         var created = await steward.Post("v1/sources", submission);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var id = (await created.Content.ReadFromJsonAsync<Outcome>())!.Id!.Value;
@@ -132,7 +158,7 @@ public sealed partial class DirectoryPostgresTests
 
         async Task<SourceDetail> Detail() => (await (await reviewer.Get(path)).Content.ReadFromJsonAsync<SourceDetail>())!;
         async Task<CoveragePage> Coverage() =>
-            (await (await reviewer.Get("v1/sources/coverage?destination=xa")).Content.ReadFromJsonAsync<CoveragePage>())!;
+            (await (await reviewer.Get("v1/sources/coverage?destination=al")).Content.ReadFromJsonAsync<CoveragePage>())!;
         async Task<HttpStatusCode> Decide(Visitor who, string action, int revision, DateOnly? by = null) =>
             (await who.Post(path + "/decisions", new Decision((await Detail()).Source.Version, action, revision, by, "Synthetic review"))).StatusCode;
         async Task<HttpStatusCode> Schedule() =>
@@ -219,6 +245,32 @@ public sealed partial class DirectoryPostgresTests
         var detail = await Detail();
         Assert.Equal(["Synthetic open licence", "Renewed licence"], detail.Revisions.OrderBy(r => r.Number).Select(r => r.Terms.Licence));
         Assert.Equal(1, Assert.Single(detail.Fields).Revision);
+        Assert.False(Assert.Single(detail.Fields).Live);
+        Assert.Equal(0, (await Coverage()).Live);
+        var linked = field with { ProgrammeId=programmeId, ProgrammeRevision=1 };
+        Assert.Equal(HttpStatusCode.Conflict,(await reviewer.Post(path + "/fields", linked with { ProgrammeRevision=2 })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,(await reviewer.Post(path + "/fields", field with { InstitutionId=Guid.NewGuid() })).StatusCode);
+        Assert.Equal(HttpStatusCode.Created,(await reviewer.Post(path + "/fields", linked)).StatusCode);
+        var scopedCoverage = (await (await reviewer.Get($"v1/sources/coverage?destination=AL&institution={institutionId}"))
+            .Content.ReadFromJsonAsync<CoveragePage>())!;
+        var cell = Assert.Single(scopedCoverage.Items);
+        Assert.Equal(("Example University", "live", 1),(cell.InstitutionName,cell.Status,cell.LiveFields));
+        async Task<ProgrammeEvidence[]> PublicEvidence(int revision = 1) => (await (await new Visitor(app).Get(
+            $"v1/admissions/programmes/{programmeId}/evidence?revision={revision}")).Content.ReadFromJsonAsync<ProgrammeEvidence[]>())!;
+        var publicField = Assert.Single(await PublicEvidence());
+        Assert.Equal((url, SourceRuleTests.Hash, 2),(publicField.Url,publicField.Hash,publicField.SourceRevision));
+        await using (var scope = app.Services.CreateAsyncScope())
+        {
+            var programmes = scope.ServiceProvider.GetRequiredService<ProgrammeCatalogue>();
+            await programmes.Save(programmeId,new(departmentId,1,"publish",programmeDraft with { Title="New revision" }),true,null,default);
+        }
+        Assert.Empty(await PublicEvidence());
+        Assert.Equal(0,(await Coverage()).Live);
+        Assert.Equal(HttpStatusCode.Created,(await reviewer.Post(path + "/fields", linked with { ProgrammeRevision=2 })).StatusCode);
+        Assert.Empty(await PublicEvidence());
+        Assert.Single(await PublicEvidence(2));
+        Assert.Equal(HttpStatusCode.NoContent, await Decide(reviewer,"revoke",2));
+        Assert.Empty(await PublicEvidence(2));
         await using var raw = new NpgsqlConnection(connection);
         await raw.OpenAsync();
         foreach (var statement in new[] { "UPDATE ingestion.\"Revisions\" SET \"At\"=now()",

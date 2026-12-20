@@ -10,7 +10,7 @@ public sealed record SourceRevision(Guid SourceId, int Number, SourceTerms Terms
 public sealed record SourceDecision(Guid Id, Guid SourceId, int Revision, string Action, Guid Actor, string Note, DateTimeOffset At);
 public sealed record PublishedField(Guid Id, Guid SourceId, int Revision, Guid? InstitutionId, string Category, int Cycle,
     string Subject, string Field, string Value, string EvidenceUrl, string EvidenceHash, string Pointer,
-    DateOnly CheckedOn, Guid PublishedBy, DateTimeOffset At);
+    DateOnly CheckedOn, Guid PublishedBy, DateTimeOffset At, Guid? ProgrammeId, int? ProgrammeRevision);
 
 public sealed class IngestionDb(DbContextOptions<IngestionDb> options) : DbContext(options)
 {
@@ -55,6 +55,9 @@ public sealed class IngestionDb(DbContextOptions<IngestionDb> options) : DbConte
         decision.HasOne<Source>().WithMany().HasForeignKey(d => d.SourceId).OnDelete(DeleteBehavior.Restrict);
 
         var field = model.Entity<PublishedField>();
+        field.ToTable("Fields", table => table.HasCheckConstraint("ck_programme_evidence_scope",
+            """ ("ProgrammeId" IS NULL AND "ProgrammeRevision" IS NULL) OR ("ProgrammeId" IS NOT NULL AND "ProgrammeRevision" IS NOT NULL AND "ProgrammeRevision" > 0 AND "InstitutionId" IS NOT NULL) """));
+        field.HasIndex(f => new { f.ProgrammeId, f.ProgrammeRevision });
         field.Property(f => f.Category).HasMaxLength(32);
         field.Property(f => f.Subject).HasMaxLength(200);
         field.Property(f => f.Field).HasMaxLength(64);

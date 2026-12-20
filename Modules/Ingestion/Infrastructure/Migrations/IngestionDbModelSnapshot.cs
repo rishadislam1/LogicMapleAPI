@@ -141,6 +141,12 @@ namespace Ingestion.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<Guid?>("ProgrammeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("ProgrammeRevision")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("PublishedBy")
                         .HasColumnType("uuid");
 
@@ -162,11 +168,16 @@ namespace Ingestion.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ProgrammeId", "ProgrammeRevision");
+
                     b.HasIndex("SourceId", "Revision");
 
                     b.HasIndex("SourceId", "Subject", "Field", "Cycle", "At");
 
-                    b.ToTable("Fields", "ingestion");
+                    b.ToTable("Fields", "ingestion", t =>
+                        {
+                            t.HasCheckConstraint("ck_programme_evidence_scope", " (\"ProgrammeId\" IS NULL AND \"ProgrammeRevision\" IS NULL) OR (\"ProgrammeId\" IS NOT NULL AND \"ProgrammeRevision\" IS NOT NULL AND \"ProgrammeRevision\" > 0 AND \"InstitutionId\" IS NOT NULL) ");
+                        });
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.SourceDecision", b =>

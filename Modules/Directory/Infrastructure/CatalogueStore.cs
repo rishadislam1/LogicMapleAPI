@@ -128,6 +128,10 @@ public sealed class CatalogueStore(DirectoryDb db, TimeProvider clock)
         ids.Length == 0 ? [] : (await Institutions(false).Where(i => ids.Contains(i.Id)).ToArrayAsync(ct))
             .Select(View).ToArray();
 
+    public async Task<InstitutionView[]> InstitutionsForSources(Guid[] ids, CancellationToken ct) =>
+        ids.Length == 0 ? [] : (await Institutions(true).Where(i => ids.Contains(i.Id) && i.State != "archived").ToArrayAsync(ct))
+            .Select(View).ToArray();
+
     public async Task<DestinationView?> SaveDestination(string code, DestinationWrite input, bool publisher, Guid? actor, CancellationToken ct)
     {
         code = Country.NormalizeCode(code);

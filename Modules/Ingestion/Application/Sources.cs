@@ -10,7 +10,19 @@ public sealed record NewRevision(uint Version, SourceTerms Terms);
 public sealed record Decision(uint Version, string Action, int Revision, DateOnly? ReviewBy, string Note);
 public sealed record ScheduleRequest(uint Version, bool Enabled);
 public sealed record FieldInput(Guid? InstitutionId, string Category, int Cycle, string Subject, string Field,
-    string Value, string EvidenceUrl, string EvidenceHash, string Pointer, DateOnly CheckedOn);
+    string Value, string EvidenceUrl, string EvidenceHash, string Pointer, DateOnly CheckedOn,
+    Guid? ProgrammeId = null, int? ProgrammeRevision = null);
+public sealed record InstitutionScope(Guid Id, string Destination, string Name);
+public sealed record ProgrammeScope(Guid Id, Guid InstitutionId, int Cycle, int Revision);
+public sealed record ProgrammeEvidence(Guid FieldId, string Category, string Field, string Value,
+    string Url, string Hash, string Pointer, DateOnly CheckedOn, string Attribution, int SourceRevision);
+
+public interface ISourceCatalogue
+{
+    Task<bool> DestinationExists(string destination, CancellationToken ct);
+    Task<InstitutionScope[]> Institutions(Guid[] ids, CancellationToken ct);
+    Task<ProgrammeScope[]> Programmes(Guid[] ids, CancellationToken ct);
+}
 
 public sealed record SourceRow(Guid Id, string Code, string Name, string Publisher, string Destination,
     Guid? InstitutionId, string State, int LatestRevision, int? ApprovedRevision, DateOnly? ReviewBy,
@@ -20,11 +32,11 @@ public sealed record RevisionView(int Number, SourceTerms Terms, Guid SubmittedB
 public sealed record DecisionView(string Action, int Revision, Guid Actor, string Note, DateTimeOffset At);
 public sealed record FieldView(Guid Id, int Revision, Guid? InstitutionId, string Category, int Cycle, string Subject,
     string Field, string Value, string EvidenceUrl, string EvidenceHash, string Pointer, DateOnly CheckedOn,
-    DateTimeOffset At, string Attribution, bool Live);
+    DateTimeOffset At, string Attribution, bool Live, Guid? ProgrammeId, int? ProgrammeRevision);
 public sealed record SourceDetail(SourceRow Source, RevisionView[] Revisions, DecisionView[] Decisions,
     FieldView[] Fields, bool CanSubmit, bool CanReview);
 public sealed record CoverageCell(string Destination, Guid? InstitutionId, string Category, int Cycle,
-    int Sources, int VerifiedSources, int Fields, int LiveFields, string Status);
+    int Sources, int VerifiedSources, int Fields, int LiveFields, string Status, string? InstitutionName);
 public sealed record CoveragePage(CoverageCell[] Items, int Total, int Live, bool More);
 
 // Status carries an HTTP-compatible outcome and Reason a stable code for the caller.
@@ -47,7 +59,9 @@ public interface ISourceRegistry
     Task<Outcome> DecideAsync(ClaimsPrincipal user, Guid id, Decision input, CancellationToken ct);
     Task<Outcome> ScheduleAsync(ClaimsPrincipal user, Guid id, ScheduleRequest input, CancellationToken ct);
     Task<Outcome> PublishAsync(ClaimsPrincipal user, Guid id, FieldInput input, CancellationToken ct);
-    Task<CoveragePage?> CoverageAsync(ClaimsPrincipal user, string? destination, string? category, int? cycle, int page, CancellationToken ct);
+    Task<CoveragePage?> CoverageAsync(ClaimsPrincipal user, string? destination, string? category, int? cycle,
+        int page, CancellationToken ct, Guid? institution = null);
+    Task<ProgrammeEvidence[]> ProgrammeEvidenceAsync(Guid programmeId, int revision, CancellationToken ct);
     // Collection gate for workers: rechecked immediately before every fetch.
     Task<string?> RefusalAsync(Guid id, string url, CancellationToken ct);
     Task<Guid[]> DueAsync(int limit, CancellationToken ct);

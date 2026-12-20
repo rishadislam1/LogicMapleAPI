@@ -3,6 +3,7 @@ using LogicMaple.Modules.Accounts.Application;
 using LogicMaple.Modules.Admissions.Application;
 using LogicMaple.Modules.Admissions.Infrastructure;
 using LogicMaple.Modules.Directory.Infrastructure;
+using LogicMaple.Modules.Ingestion.Application;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -53,6 +54,8 @@ internal static class AdmissionsEndpoints
             catalogue.List(false, institution, q, after, ct));
         root.MapGet("/programmes/{id:guid}", async (Guid id, ProgrammeCatalogue catalogue, CancellationToken ct) =>
             Reply(await catalogue.Detail(id, false, null, ct))).Produces<ProgrammeView>();
+        root.MapGet("/programmes/{id:guid}/evidence", (Guid id, int revision, ISourceRegistry registry, CancellationToken ct) =>
+            registry.ProgrammeEvidenceAsync(id, revision, ct));
 
         var admin = root.MapGroup("/admin");
         admin.MapGet("/access", (HttpContext ctx) => new AdmissionsPermissions(true, CanPublish(ctx.User)));
