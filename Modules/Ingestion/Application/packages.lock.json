@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "accounts.application": {
+        "type": "Project"
+      },
+      "ingestion.domain": {
+        "type": "Project"
+      }
+    }
+  }
+}

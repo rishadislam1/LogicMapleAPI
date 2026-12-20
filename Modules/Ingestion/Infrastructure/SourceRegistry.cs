@@ -1,0 +1,259 @@
+using System.Security.Claims;
+using LogicMaple.Modules.Ingestion.Application;
+using LogicMaple.Modules.Ingestion.Domain;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace LogicMaple.Modules.Ingestion.Infrastructure;
+
+public sealed class SourceRegistry(IngestionDb db, TimeProvider clock) : ISourceRegistry
+{
+    private const int PageSize = 25;
+    private DateTimeOffset Now => clock.GetUtcNow();
+    private DateOnly Today => DateOnly.FromDateTime(Now.UtcDateTime);
+    private static Guid Actor(ClaimsPrincipal user) => Guid.Parse(user.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+
+    private SourceRow Row(Source s) => new(s.Id, s.Code, s.Name, s.Publisher, s.Destination, s.InstitutionId,
+        s.State(Today), s.LatestRevision, s.ApprovedRevision, s.ReviewBy, s.NextRun, s.Version);
+
+    public async Task<SourcePage?> ListAsync(ClaimsPrincipal user, string? state, string? query, int page, CancellationToken ct)
+    {
+        if (!SourceAccess.CanRead(user) || page is < 0 or > 100000 || query?.Length > 100) return null;
+        var today = Today;
+        var sources = db.Sources.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            var term = query.Trim().ToLowerInvariant();
+            sources = sources.Where(s => s.Code.Contains(term) || s.Name.ToLower().Contains(term) || s.Destination.ToLower() == term);
+        }
+        sources = state switch
+        {
+            null or "" => sources,
+            "revoked" => sources.Where(s => s.Permission == Permission.Revoked && s.LatestRevision == s.RevokedThrough),
+            "paused" => sources.Where(s => s.Paused && !(s.Permission == Permission.Revoked && s.LatestRevision == s.RevokedThrough)),
+            "verified" => sources.Where(s => s.Permission == Permission.Granted && !s.Paused && s.ReviewBy >= today),
+            "expired" => sources.Where(s => s.Permission == Permission.Granted && !s.Paused && s.ReviewBy < today),
+            "pending" => sources.Where(s => !s.Paused && s.Permission != Permission.Granted &&
+                s.RejectedRevision != s.LatestRevision && s.RevokedThrough != s.LatestRevision),
+            "rejected" => sources.Where(s => !s.Paused && s.Permission != Permission.Granted &&
+                s.RejectedRevision == s.LatestRevision && s.RevokedThrough != s.LatestRevision),
+            _ => sources.Where(s => false)
+        };
+        var rows = await sources.OrderBy(s => s.Code).Skip(page * PageSize).Take(PageSize + 1).ToListAsync(ct);
+        return new(rows.Take(PageSize).Select(Row).ToArray(), rows.Count > PageSize,
+            SourceAccess.CanSubmit(user), SourceAccess.CanReview(user));
+    }
+
+    public async Task<SourceDetail?> DetailAsync(ClaimsPrincipal user, Guid id, CancellationToken ct)
+    {
+        if (!SourceAccess.CanRead(user)) return null;
+        var source = await db.Sources.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, ct);
+        if (source == null) return null;
+        var revisions = await db.Revisions.AsNoTracking().Where(r => r.SourceId == id)
+            .OrderByDescending(r => r.Number).Take(50).ToArrayAsync(ct);
+        var decisions = await db.Decisions.AsNoTracking().Where(d => d.SourceId == id)
+            .OrderByDescending(d => d.At).Take(100).ToArrayAsync(ct);
+        var fields = await db.Fields.AsNoTracking().Where(f => f.SourceId == id)
+            .OrderByDescending(f => f.At).Take(100).ToArrayAsync(ct);
+        var numbers = fields.Select(f => f.Revision).Distinct().ToArray();
+        var attribution = (await db.Revisions.AsNoTracking().Where(r => r.SourceId == id && numbers.Contains(r.Number))
+            .ToListAsync(ct)).ToDictionary(r => r.Number, r => r.Terms.Attribution);
+        var verified = source.Verified(Today);
+        return new(Row(source),
+            revisions.Select(r => new RevisionView(r.Number, r.Terms, r.SubmittedBy, r.At)).ToArray(),
+            decisions.Select(d => new DecisionView(d.Action, d.Revision, d.Actor, d.Note, d.At)).ToArray(),
+            fields.Select(f => new FieldView(f.Id, f.Revision, f.InstitutionId, f.Category, f.Cycle, f.Subject, f.Field,
+                f.Value, f.EvidenceUrl, f.EvidenceHash, f.Pointer, f.CheckedOn, f.At, attribution[f.Revision], verified)).ToArray(),
+            SourceAccess.CanSubmit(user), SourceAccess.CanReview(user));
+    }
+
+    public async Task<Outcome> SubmitAsync(ClaimsPrincipal user, NewSource input, CancellationToken ct)
+    {
+        if (!SourceAccess.CanSubmit(user)) return new(403);
+        var source = Source.Register(Guid.NewGuid(), input.Code, input.Name, input.Publisher, input.Destination, input.InstitutionId);
+        if (source == null || input.Terms?.Valid() != true) return new(400, "invalid");
+        if (await db.Sources.AnyAsync(s => s.Code == source.Code, ct)) return new(409, "duplicate-code");
+        db.Sources.Add(source);
+        AddRevision(source, input.Terms, Actor(user));
+        return await SaveAsync(201, source.Id, ct);
+    }
+
+    public async Task<Outcome> ReviseAsync(ClaimsPrincipal user, Guid id, NewRevision input, CancellationToken ct)
+    {
+        if (!SourceAccess.CanSubmit(user)) return new(403);
+        if (input.Terms?.Valid() != true) return new(400, "invalid");
+        var source = await db.Sources.SingleOrDefaultAsync(s => s.Id == id, ct);
+        if (source == null) return new(404);
+        if (source.Version != input.Version) return new(409, "stale");
+        AddRevision(source, input.Terms, Actor(user));
+        return await SaveAsync(201, id, ct);
+    }
+
+    private void AddRevision(Source source, SourceTerms terms, Guid actor)
+    {
+        var number = source.Revise();
+        db.Revisions.Add(new(source.Id, number, terms, actor, Now));
+        db.Decisions.Add(new(Guid.NewGuid(), source.Id, number, "submit", actor, "", Now));
+    }
+
+    public async Task<Outcome> DecideAsync(ClaimsPrincipal user, Guid id, Decision input, CancellationToken ct)
+    {
+        var allowed = input.Action switch
+        {
+            "approve" or "reject" or "revoke" or "resume" => SourceAccess.CanReview(user),
+            "pause" => SourceAccess.CanRead(user),
+            _ => false
+        };
+        if (!allowed) return new(403);
+        var note = input.Note?.Trim() ?? "";
+        if (note.Length is 0 or > 500) return new(400, "note-required");
+        var source = await db.Sources.SingleOrDefaultAsync(s => s.Id == id, ct);
+        if (source == null) return new(404);
+        if (source.Version != input.Version) return new(409, "stale");
+        var actor = Actor(user);
+        if (input.Action is "approve" or "reject")
+        {
+            var revision = await db.Revisions.AsNoTracking()
+                .SingleOrDefaultAsync(r => r.SourceId == id && r.Number == input.Revision, ct);
+            if (revision == null) return new(404);
+            if (revision.SubmittedBy == actor) return new(403, "independent-reviewer-required");
+        }
+        var changed = input.Action switch
+        {
+            "approve" => input.ReviewBy is { } by && source.Approve(input.Revision, by, Today),
+            "reject" => source.Reject(input.Revision),
+            "revoke" => source.Revoke(),
+            "pause" => source.Pause(),
+            _ => source.Resume()
+        };
+        if (!changed) return new(409, "not-allowed-now");
+        var number = input.Action is "approve" or "reject" ? input.Revision : source.LatestRevision;
+        db.Decisions.Add(new(Guid.NewGuid(), id, number, input.Action, actor, note, Now));
+        return await SaveAsync(204, id, ct);
+    }
+
+    public async Task<Outcome> ScheduleAsync(ClaimsPrincipal user, Guid id, ScheduleRequest input, CancellationToken ct)
+    {
+        if (!SourceAccess.CanSubmit(user)) return new(403);
+        var source = await db.Sources.SingleOrDefaultAsync(s => s.Id == id, ct);
+        if (source == null) return new(404);
+        if (source.Version != input.Version) return new(409, "stale");
+        if (!input.Enabled) source.Unschedule();
+        else if (source.Schedule(await ApprovedAsync(source, ct), Now) is { } refusal) return new(409, refusal);
+        db.Decisions.Add(new(Guid.NewGuid(), id, source.LatestRevision,
+            input.Enabled ? "schedule" : "unschedule", Actor(user), "", Now));
+        return await SaveAsync(204, id, ct);
+    }
+
+    private async Task<SourceTerms?> ApprovedAsync(Source source, CancellationToken ct) =>
+        source.ApprovedRevision is { } number
+            ? (await db.Revisions.AsNoTracking().SingleAsync(r => r.SourceId == source.Id && r.Number == number, ct)).Terms
+            : null;
+
+    public async Task<Outcome> PublishAsync(ClaimsPrincipal user, Guid id, FieldInput input, CancellationToken ct)
+    {
+        if (!SourceAccess.CanReview(user)) return new(403);
+        // Lock the source so a concurrent revocation or pause cannot slip between the check and the insert.
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM ingestion.\"Sources\" WHERE \"Id\" = {id} FOR UPDATE", ct);
+        var source = await db.Sources.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, ct);
+        if (source == null) return new(404);
+        var terms = await ApprovedAsync(source, ct);
+        if (!source.Verified(Today) || terms == null) return new(409, "source-not-verified");
+        if (input.InstitutionId == Guid.Empty ||
+            source.InstitutionId is { } own && input.InstitutionId is { } other && own != other)
+            return new(400, "institution-mismatch");
+        if (!terms.Categories.Contains(input.Category) || !terms.Cycles.Contains(input.Cycle) || !terms.Fields.Contains(input.Field))
+            return new(409, "outside-field-scope");
+        if (!terms.Allows(input.EvidenceUrl)) return new(409, "evidence-url-not-allowed");
+        if (!SourceTerms.Sha256(input.EvidenceHash) || !SourceTerms.Text(input.Pointer, 500) ||
+            !SourceTerms.Text(input.Subject, 200) || !SourceTerms.Text(input.Value, 2000) ||
+            input.CheckedOn > Today || input.CheckedOn < Today.AddYears(-10)) return new(400, "invalid");
+        var field = new PublishedField(Guid.NewGuid(), id, source.ApprovedRevision!.Value,
+            input.InstitutionId ?? source.InstitutionId, input.Category, input.Cycle, input.Subject.Trim(), input.Field,
+            input.Value.Trim(), input.EvidenceUrl, input.EvidenceHash, input.Pointer.Trim(), input.CheckedOn, Actor(user), Now);
+        db.Fields.Add(field);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return new(201, "", field.Id);
+    }
+
+    public async Task<CoveragePage?> CoverageAsync(ClaimsPrincipal user, string? destination, string? category, int? cycle,
+        int page, CancellationToken ct)
+    {
+        if (!SourceAccess.CanRead(user) || page is < 0 or > 100000 || destination?.Length > 2) return null;
+        var today = Today;
+        var query = db.Sources.AsNoTracking();
+        if (!string.IsNullOrEmpty(destination))
+        {
+            var code = destination.ToUpperInvariant();
+            query = query.Where(s => s.Destination == code);
+        }
+        var sources = await query.ToDictionaryAsync(s => s.Id, ct);
+        var ids = sources.Keys.ToArray();
+        // Declared scope comes from the approved revision, or the latest submission while unapproved.
+        var revisions = (await db.Revisions.AsNoTracking().Where(r => ids.Contains(r.SourceId)).ToListAsync(ct))
+            .Where(r => r.Number == (sources[r.SourceId].ApprovedRevision ?? sources[r.SourceId].LatestRevision));
+        var fields = (await db.Fields.AsNoTracking().Where(f => ids.Contains(f.SourceId)).ToListAsync(ct))
+            .GroupBy(f => (f.SourceId, f.InstitutionId, f.Category, f.Cycle, f.Subject, f.Field))
+            .Select(g => g.MaxBy(f => f.At)!);
+
+        var declared = from revision in revisions
+                       let source = sources[revision.SourceId]
+                       from c in revision.Terms.Categories
+                       from y in revision.Terms.Cycles
+                       select (Key: (source.Destination, Institution: source.InstitutionId, Category: c, Cycle: y), Source: source, Field: false);
+        var published = from field in fields
+                        let source = sources[field.SourceId]
+                        select (Key: (source.Destination, Institution: field.InstitutionId, field.Category, field.Cycle), Source: source, Field: true);
+        var cells = declared.Concat(published)
+            .Where(x => (string.IsNullOrEmpty(category) || x.Key.Category == category) && (cycle == null || x.Key.Cycle == cycle))
+            .GroupBy(x => x.Key)
+            .Select(group =>
+            {
+                var all = group.Select(x => x.Source).Distinct().ToArray();
+                var verified = all.Count(s => s.Verified(today));
+                var total = group.Count(x => x.Field);
+                var live = group.Count(x => x.Field && x.Source.Verified(today));
+                var status = live > 0 ? "live"
+                    : verified > 0 ? "no-data"
+                    : all.All(s => s.State(today) == "revoked") ? "revoked"
+                    : all.Any(s => s.Paused) ? "paused" : "unverified";
+                var (d, institution, c, y) = group.Key;
+                return new CoverageCell(d, institution, c, y, all.Length, verified, total, live, status);
+            })
+            .OrderBy(c => c.Destination).ThenBy(c => c.InstitutionId).ThenBy(c => c.Category).ThenBy(c => c.Cycle)
+            .ToArray();
+        return new(cells.Skip(page * 50).Take(50).ToArray(), cells.Length, cells.Count(c => c.Status == "live"),
+            cells.Length > (page + 1) * 50);
+    }
+
+    public async Task<string?> RefusalAsync(Guid id, string url, CancellationToken ct)
+    {
+        var source = await db.Sources.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, ct);
+        if (source == null) return "unknown-permission";
+        var terms = await ApprovedAsync(source, ct);
+        return source.CollectionRefusal(terms, Today) ?? (terms!.Allows(url) ? null : "url-not-allowed");
+    }
+
+    public async Task<Guid[]> DueAsync(int limit, CancellationToken ct)
+    {
+        var now = Now;
+        var today = Today;
+        return await db.Sources.AsNoTracking()
+            .Where(s => s.NextRun <= now && s.Permission == Permission.Granted && !s.Paused && s.ReviewBy >= today)
+            .OrderBy(s => s.NextRun).Select(s => s.Id).Take(Math.Clamp(limit, 1, 100)).ToArrayAsync(ct);
+    }
+
+    private async Task<Outcome> SaveAsync(int status, Guid id, CancellationToken ct)
+    {
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return new(status, "", id);
+        }
+        catch (DbUpdateConcurrencyException) { return new(409, "stale"); }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        { return new(409, "duplicate-code"); }
+    }
+}

@@ -6,6 +6,9 @@
   <Project Path="Modules/Directory/Domain/Directory.Domain.csproj" />
   <Project Path="Modules/Directory/Application/Directory.Application.csproj" />
   <Project Path="Modules/Directory/Infrastructure/Directory.Infrastructure.csproj" />
+  <Project Path="Modules/Ingestion/Domain/Ingestion.Domain.csproj" />
+  <Project Path="Modules/Ingestion/Application/Ingestion.Application.csproj" />
+  <Project Path="Modules/Ingestion/Infrastructure/Ingestion.Infrastructure.csproj" />
   <Project Path="Modules/Media/Application/Media.Application.csproj" />
   <Project Path="Modules/Media/Infrastructure/Media.Infrastructure.csproj" />
   <Project Path="Modules/Notifications/Application/Notifications.Application.csproj" />

@@ -505,6 +505,24 @@
           "StackExchange.Redis": "[2.13.26, )"
         }
       },
+      "ingestion.application": {
+        "type": "Project",
+        "dependencies": {
+          "Accounts.Application": "[1.0.0, )",
+          "Ingestion.Domain": "[1.0.0, )"
+        }
+      },
+      "ingestion.domain": {
+        "type": "Project"
+      },
+      "ingestion.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Ingestion.Application": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
+      },
       "logicmaple.contracts": {
         "type": "Project"
       },
@@ -513,6 +531,7 @@
         "dependencies": {
           "Accounts.Infrastructure": "[1.0.0, )",
           "Directory.Infrastructure": "[1.0.0, )",
+          "Ingestion.Infrastructure": "[1.0.0, )",
           "Media.Infrastructure": "[1.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.15, )",
           "Microsoft.AspNetCore.SignalR.StackExchangeRedis": "[10.0.16, )",
