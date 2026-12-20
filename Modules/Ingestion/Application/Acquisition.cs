@@ -2,7 +2,7 @@ using LogicMaple.Modules.Ingestion.Domain;
 
 namespace LogicMaple.Modules.Ingestion.Application;
 
-public enum FeedFormat { Api, Json, Csv, Xml, Spreadsheet, Html, Pdf, Sitemap }
+public enum FeedFormat { Api, Json, Csv, Xml, Spreadsheet, Html, Pdf, Sitemap, Image }
 public sealed record AcquisitionPlan(Guid SourceId, Uri Entry, FeedFormat Format, bool Render = false);
 public sealed record AcquisitionRights(int Revision, SourceTerms Terms);
 public sealed record Validator(string? ETag, DateTimeOffset? LastModified);

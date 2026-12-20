@@ -193,6 +193,124 @@ namespace Ingestion.Infrastructure.Migrations
                     b.ToTable("AcquisitionRuns", "ingestion");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.ExtractionEvent", b =>
+                {
+                    b.Property<Guid>("ReviewId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Previous")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("TargetVersion")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ReviewId", "Version");
+
+                    b.ToTable("ExtractionEvents", "ingestion");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.ExtractionReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Batch")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Captured")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Cycle")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Destination")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Digest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid?>("Institution")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("Target")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Target");
+
+                    b.HasIndex("Batch", "Ordinal")
+                        .IsUnique();
+
+                    b.HasIndex("RunId", "Position");
+
+                    b.HasIndex("SourceId", "Revision");
+
+                    b.HasIndex("State", "Id");
+
+                    b.ToTable("ExtractionReviews", "ingestion");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.PublishedField", b =>
                 {
                     b.Property<Guid>("Id")
@@ -276,6 +394,81 @@ namespace Ingestion.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.ReconciledIdentity", b =>
+                {
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ExternalId")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Withdrawn")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("SourceId", "Kind", "ExternalId");
+
+                    b.HasIndex("SubjectId");
+
+                    b.ToTable("ReconciledIdentities", "ingestion");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.ReconciledSubject", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean");
+
+                    b.PrimitiveCollection<string[]>("Aliases")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Campus")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CampusKey")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Destination")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("Institution")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Values")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Destination", "Institution", "Kind", "CampusKey");
+
+                    b.ToTable("ReconciledSubjects", "ingestion");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.SourceDecision", b =>
                 {
                     b.Property<Guid>("Id")
@@ -352,11 +545,55 @@ namespace Ingestion.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.ExtractionEvent", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.ExtractionReview", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.ExtractionReview", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.ReconciledSubject", null)
+                        .WithMany()
+                        .HasForeignKey("Target")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.AcquisitionPage", null)
+                        .WithMany()
+                        .HasForeignKey("RunId", "Position")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.SourceRevision", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId", "Revision")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.PublishedField", b =>
                 {
                     b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.SourceRevision", null)
                         .WithMany()
                         .HasForeignKey("SourceId", "Revision")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.ReconciledIdentity", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Ingestion.Domain.Source", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.ReconciledSubject", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

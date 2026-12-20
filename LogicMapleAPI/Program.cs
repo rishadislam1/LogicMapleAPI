@@ -65,6 +65,7 @@ public static class Program
         builder.Services.AddAdmissions(connection);
         builder.Services.AddMedia(connection);
         builder.Services.AddSources(connection);
+        builder.Services.AddReconciliation(builder.Configuration);
         builder.Services.AddRealtime(builder.Configuration, connection);
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddSingleton(TimeProvider.System);
@@ -94,6 +95,7 @@ public static class Program
         app.MapAccounts();
         app.MapMedia();
         app.MapSources();
+        app.MapReconciliation();
         app.MapRealtime();
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));

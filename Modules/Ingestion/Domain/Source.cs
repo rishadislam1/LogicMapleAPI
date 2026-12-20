@@ -13,7 +13,7 @@ public static class Vocabulary
 public sealed record SourceTerms(string Licence, string LicenceUrl, string Attribution, string[] AllowedUrls,
     int RequestsPerMinute, int Concurrency, string Method, string[] Languages, string[] Fields,
     string[] Categories, int[] Cycles, int RefreshHours, string EvidenceUrl, string EvidenceHash,
-    bool RetainSnapshots = false, bool AllowBrowser = false)
+    bool RetainSnapshots = false, bool AllowBrowser = false, bool AllowAiExtraction = false)
 {
     public bool Valid() =>
         Text(Licence, 200) && SafeUrl(LicenceUrl) && Text(Attribution, 500) &&
@@ -24,7 +24,8 @@ public sealed record SourceTerms(string Licence, string LicenceUrl, string Attri
         List(Categories, Vocabulary.Categories.Length, Vocabulary.Categories.Contains) &&
         Cycles is { Length: > 0 and <= 10 } && Cycles.Distinct().Count() == Cycles.Length &&
         Cycles.All(c => c is >= 2000 and <= 2100) && RefreshHours is >= 1 and <= 8760 &&
-        SafeUrl(EvidenceUrl) && Sha256(EvidenceHash) && (!AllowBrowser || Method == "permitted-page");
+        SafeUrl(EvidenceUrl) && Sha256(EvidenceHash) && (!AllowBrowser || Method == "permitted-page") &&
+        (!AllowAiExtraction || RetainSnapshots);
 
     public bool Allows(string url)
     {

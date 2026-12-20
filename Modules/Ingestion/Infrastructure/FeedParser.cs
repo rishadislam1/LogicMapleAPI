@@ -30,6 +30,8 @@ public static class FeedParser
                 FeedFormat.Spreadsheet => Spreadsheet(content),
                 FeedFormat.Html => Html(content),
                 FeedFormat.Pdf => Pdf(content),
+                FeedFormat.Image when IsPng(content) => new(1, null, []),
+                FeedFormat.Image => throw new AcquisitionFailure("unsupported-image"),
                 _ => throw new AcquisitionFailure("unsupported-format")
             };
         }
@@ -38,6 +40,15 @@ public static class FeedParser
         {
             throw new AcquisitionFailure("malformed-file");
         }
+    }
+
+    internal static bool IsPng(byte[] content)
+    {
+        if (content.Length is < 33 or > 1_048_576 ||
+            !content.AsSpan(0, 16).SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82 })) return false;
+        var width = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(content.AsSpan(16, 4));
+        var height = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(content.AsSpan(20, 4));
+        return width is > 0 and <= 4096 && height is > 0 and <= 4096;
     }
 
     private static ParsedPage JsonPage(FeedFormat format, byte[] bytes)
