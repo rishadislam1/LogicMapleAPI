@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 7,
+  "country": "AL",
+  "source": "00000000-0000-4000-8000-000000000001",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://register.example.test/open/data",
+  "format": "api",
+  "locale": "de-DE",
+  "category": "fees",
+  "cycle": 2026,
+  "nameColumn": "name",
+  "idColumn": "id",
+  "campusColumn": "campus",
+  "statusColumn": null,
+  "fields": [{ "column": "fee", "field": "tuition", "kind": "fee", "currency": "EUR", "zone": null }],
+  "subjectKind": "programme"
+}

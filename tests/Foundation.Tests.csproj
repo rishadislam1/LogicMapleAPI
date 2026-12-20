@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Update="fixtures/baseline/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/country-expansion/*.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../Modules/Admissions/Domain/Admissions.Domain.csproj" />
     <PackageReference Include="Otp.NET" Version="1.4.1" />
     <ProjectReference Include="../Worker/Worker.csproj" />

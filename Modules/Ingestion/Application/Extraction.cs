@@ -21,7 +21,8 @@ public sealed record CurrentField(string Field, string? Value, bool Override);
 public sealed record ReviewEvent(string Action, Guid Actor, DateTimeOffset At, string Note);
 public sealed record ReviewDetail(ReviewRow Review, FieldProposal[] Fields, MatchOption[] Matches,
     CurrentField[] Current, ReviewEvent[] History, string EvidenceUrl, string Digest, bool CanApprove,
-    int? TargetVersion, bool Withdrawn, DateTimeOffset CapturedAt, IdentityEvidence[] Identity);
+    int? TargetVersion, bool Withdrawn, DateTimeOffset CapturedAt, IdentityEvidence[] Identity,
+    int? MappingVersion = null, string? Attribution = null);
 public sealed record ReviewPage(ReviewRow[] Items, bool More, bool CanApprove, bool CanStage);
 public sealed record ReviewDecision(int Version, string Action, Guid? Target, string? Field, string? Value, string Note,
     bool ReplaceOverride = false, int? TargetVersion = null, bool AcceptConflicts = false);

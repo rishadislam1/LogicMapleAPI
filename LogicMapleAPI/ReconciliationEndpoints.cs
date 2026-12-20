@@ -32,9 +32,9 @@ internal static class ReconciliationEndpoints
                 return Results.Json(new Outcome(error.Status, error.Code), statusCode: error.Status);
             }
         });
-        group.MapGet("/", async (int? page, ClaimsPrincipal user, ReconciliationStore store, CancellationToken ct) =>
+        group.MapGet("/", async (int? page, string? country, ClaimsPrincipal user, ReconciliationStore store, CancellationToken ct) =>
             SourceAccess.CanRead(user) ? Results.Ok(await store.ListAsync(page ?? 0, SourceAccess.CanReview(user),
-                SourceAccess.CanSubmit(user), ct)) : Results.Forbid()).Produces<ReviewPage>();
+                SourceAccess.CanSubmit(user), ct, country)) : Results.Forbid()).Produces<ReviewPage>();
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, ReconciliationStore store, CancellationToken ct) =>
             SourceAccess.CanRead(user) ? Results.Ok(await store.DetailAsync(id, SourceAccess.CanReview(user), ct))
                 : Results.Forbid()).Produces<ReviewDetail>();

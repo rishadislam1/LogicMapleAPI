@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Globalization;
 using LogicMaple.Modules.Ingestion.Application;
 using LogicMaple.Modules.Ingestion.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -56,7 +57,10 @@ internal sealed record ExtractionEvent(Guid ReviewId, int Version, string Action
     string Note, string? Previous, int? TargetVersion);
 internal sealed record ReconciledValue(string Category, int Cycle, string Field, string Value, bool Override, Guid Review);
 internal sealed record ReconciledBefore(bool Active, string[] Aliases, string Values, Guid? BoundTo, bool Withdrawn, string ReviewState);
-internal sealed record ReviewCapture(ExtractedSubject Subject, DateTimeOffset CapturedAt);
+internal sealed record ReviewCapture(ExtractedSubject Subject, DateTimeOffset CapturedAt, int? MappingVersion = null,
+    string? ConnectorAttribution = null);
+internal sealed record PreparedExtraction(AcquisitionRun Run, AcquisitionPage Page, Snapshot Snapshot, Source Source,
+    SourceTerms Terms, string Batch, ExtractedSubject[] Records, Guid[] Existing);
 
 public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extractor, TimeProvider clock)
 {
@@ -100,7 +104,8 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         audit.Property(e => e.Note).HasMaxLength(500);
     }
 
-    public async Task<Staged> StageAsync(ExtractRequest input, Guid actor, CancellationToken ct)
+    internal async Task<PreparedExtraction> PrepareAsync(ExtractRequest input, CountryConnector? connector, CancellationToken ct,
+        bool reuseExisting = false)
     {
         var culture = SnapshotExtractor.Validate(input);
         var run = await db.Set<AcquisitionRun>().AsNoTracking().SingleOrDefaultAsync(r => r.Id == input.Run, ct)
@@ -109,11 +114,11 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
             ?? throw new ReconciliationFailure("snapshot-not-found", 404);
         var snapshot = Read<Snapshot>(page.Payload);
         var (source, terms) = await Rights(run.SourceId, run.RightsRevision, page.FinalUrl, ct);
-        if (!terms.Categories.Contains(input.Category) || !terms.Cycles.Contains(input.Cycle) ||
-            !terms.Languages.Contains(culture.TwoLetterISOLanguageName) ||
-            !input.Fields.Select(f => f.Field).Concat(IdentityFields(input)).All(terms.Fields.Contains) ||
-            input.Method == "schema" && !terms.AllowAiExtraction)
-            throw new ReconciliationFailure("extraction-not-permitted", 403);
+        if (connector != null && (run.SourceId != connector.Source || source.Destination != connector.Country ||
+            run.RightsRevision != connector.RightsRevision || page.FinalUrl != connector.EvidenceUrl ||
+            !string.Equals(run.Format.ToString(), connector.Format, StringComparison.OrdinalIgnoreCase)))
+            throw new ReconciliationFailure("connector-snapshot-mismatch", 409);
+        ValidateScope(input, terms, culture);
 
         var body = page.Body;
         if (body == null && page.State == "unchanged")
@@ -133,23 +138,33 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
             run.SourceId, run.RightsRevision, run.Format, snapshot.Digest,
             Profile = input with { Run = Guid.Empty, Page = 0, Fields = input.Fields.OrderBy(f => f.Field, StringComparer.Ordinal).ToArray() }
         })));
-        var previous = await Replay(batch, ct);
-        if (previous.Length > 0) return new(previous, true);
+        var existing = reuseExisting ? await Replay(batch, ct) : [];
+        if (existing.Length > 0) return new(run, page, snapshot, source, terms, batch, [], existing);
         var records = await extractor.ExtractAsync(input, run.Format, body, snapshot.Digest, ct);
         if (records.Where(r => r.ExternalId != null).GroupBy(r => r.ExternalId).Any(g => g.Count() > 1))
             throw new ReconciliationFailure("duplicate-stable-id");
+        if (connector != null && records.Any(record => record.ExternalId == null))
+            throw new ReconciliationFailure("connector-stable-id-required", 409);
+        return new(run, page, snapshot, source, terms, batch, records, []);
+    }
 
+    public async Task<Staged> StageAsync(ExtractRequest input, Guid actor, CancellationToken ct, CountryConnector? connector = null)
+    {
+        var (run, page, snapshot, source, terms, batch, records, existing) = await PrepareAsync(input, connector, ct,
+            reuseExisting: connector == null);
+        if (existing.Length > 0) return new(existing, true);
         await using var transaction = await BeginWrite(ct);
         await LockSource(run.SourceId, ct);
         await Rights(run.SourceId, run.RightsRevision, page.FinalUrl, ct);
-        previous = await Replay(batch, ct);
+        var previous = await Replay(batch, ct);
         if (previous.Length > 0) return new(previous, true);
         var rows = records.Select((record, ordinal) => new ExtractionReview
         {
             Id = Guid.NewGuid(), SourceId = source.Id, Revision = run.RightsRevision, RunId = run.Id, Position = page.Position,
             Batch = batch, Ordinal = ordinal, Destination = source.Destination, Institution = source.InstitutionId,
             Kind = input.SubjectKind, Category = input.Category, Cycle = input.Cycle, Digest = snapshot.Digest,
-            Url = page.FinalUrl, Captured = Write(new ReviewCapture(record, snapshot.At))
+            Url = page.FinalUrl, Captured = Write(new ReviewCapture(record, snapshot.At, connector?.MappingVersion,
+                connector == null ? null : terms.Attribution))
         }).ToArray();
         db.AddRange(rows);
         db.AddRange(rows.Select(row => new ExtractionEvent(row.Id, 1, "stage", actor, clock.GetUtcNow(), "", null, null)));
@@ -166,17 +181,28 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         if (request.StatusColumn != null) yield return "status";
     }
 
+    internal static void ValidateScope(ExtractRequest input, SourceTerms terms, CultureInfo culture)
+    {
+        if (!terms.RetainSnapshots || !terms.Categories.Contains(input.Category) || !terms.Cycles.Contains(input.Cycle) ||
+            !terms.Languages.Contains(culture.TwoLetterISOLanguageName) ||
+            !input.Fields.Select(f => f.Field).Concat(IdentityFields(input)).All(terms.Fields.Contains) ||
+            input.Method == "schema" && !terms.AllowAiExtraction)
+            throw new ReconciliationFailure("extraction-not-permitted", 403);
+    }
+
     private Task<Guid[]> Replay(string batch, CancellationToken ct) => db.Set<ExtractionReview>().AsNoTracking()
         .Where(r => r.Batch == batch).OrderBy(r => r.Ordinal).Select(r => r.Id).ToArrayAsync(ct);
 
-    public async Task<ReviewPage> ListAsync(int page, bool canApprove, bool canStage, CancellationToken ct)
+    public async Task<ReviewPage> ListAsync(int page, bool canApprove, bool canStage, CancellationToken ct, string? country = null)
     {
-        if (page is < 0 or > 10_000) throw new ReconciliationFailure("invalid-page");
+        if (page is < 0 or > 10_000 || country != null && (country.Length != 2 || !country.All(char.IsAsciiLetterUpper)))
+            throw new ReconciliationFailure("invalid-review-filter");
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var sources = db.Sources.AsNoTracking();
         var rows = await (from r in db.Set<ExtractionReview>().AsNoTracking()
                           join s in sources on r.SourceId equals s.Id
-                          where s.ApprovedRevision == r.Revision && s.Permission == Permission.Granted && !s.Paused && s.ReviewBy >= today
+                          where s.ApprovedRevision == r.Revision && s.Permission == Permission.Granted && !s.Paused && s.ReviewBy >= today &&
+                              (country == null || r.Destination == country)
                           orderby r.State, r.Id
                           select r).Skip(page * PageSize).Take(PageSize + 1).ToArrayAsync(ct);
         return new(rows.Take(PageSize).Select(r => Row(r, Capture(r).Subject)).ToArray(), rows.Length > PageSize, canApprove, canStage);
@@ -192,7 +218,8 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         var audit = await db.Set<ExtractionEvent>().Where(e => e.ReviewId == id).OrderByDescending(e => e.Version)
             .Select(e => new ReviewEvent(e.Action, e.Actor, e.At, e.Note)).ToArrayAsync(ct);
         return new(Row(row, capture.Subject), capture.Subject.Fields, matches, Current(row, target), audit,
-            row.Url, row.Digest, canApprove, target?.Version, capture.Subject.Withdrawn, capture.CapturedAt, capture.Subject.Identity);
+            row.Url, row.Digest, canApprove, target?.Version, capture.Subject.Withdrawn, capture.CapturedAt, capture.Subject.Identity,
+            capture.MappingVersion, capture.ConnectorAttribution);
     }
 
     public async Task DecideAsync(Guid id, ReviewDecision decision, Guid actor, CancellationToken ct)
@@ -204,6 +231,9 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         if (row.Version != decision.Version) throw new ReconciliationFailure("review-changed", 409);
         await LockSource(row.SourceId, ct);
         if (decision.Action != "rollback") await Rights(row.SourceId, row.Revision, row.Url, ct);
+        if (decision.Action is "approve" or "override" &&
+            await db.Set<ExtractionEvent>().AnyAsync(e => e.ReviewId == row.Id && e.Version == 1 && e.Actor == actor, ct))
+            throw new ReconciliationFailure("independent-reviewer-required", 403);
         var capture = Capture(row).Subject;
         var existing = await Identity(row, capture, ct);
         var target = await Target(row.Target, ct);

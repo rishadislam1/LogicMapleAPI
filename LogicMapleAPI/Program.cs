@@ -15,6 +15,11 @@ public static class Program
 {
     public static async Task Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--country")
+        {
+            Environment.ExitCode = await CountryConnectorCommand.RunAsync(args[1..]);
+            return;
+        }
         if (args.FirstOrDefault() == "--baseline")
         {
             Environment.ExitCode = await BaselineCommand.RunAsync(args[1..]);
@@ -71,6 +76,7 @@ public static class Program
         builder.Services.AddMedia(connection);
         builder.Services.AddSources(connection);
         builder.Services.AddReconciliation(builder.Configuration);
+        builder.Services.AddCountryExpansion(builder.Configuration);
         builder.Services.AddRealtime(builder.Configuration, connection);
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddSingleton(TimeProvider.System);
@@ -101,6 +107,7 @@ public static class Program
         app.MapMedia();
         app.MapSources();
         app.MapReconciliation();
+        app.MapCountryExpansion();
         app.MapRealtime();
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));
