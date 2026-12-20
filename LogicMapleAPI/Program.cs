@@ -20,6 +20,7 @@ public static class Program
             await using var scope = host.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<DirectoryDb>();
             await db.Database.MigrateAsync();
+            await CatalogueStore.SeedAsync(db);
             await scope.ServiceProvider.GetRequiredService<AccountsDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<MediaDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<NotificationsDb>().Database.MigrateAsync();
@@ -63,6 +64,7 @@ public static class Program
         builder.Services.AddSingleton(_ => new PageRedis(builder.Configuration.GetConnectionString("Redis")));
         builder.Services.AddScoped<ICountryPageCache, CountryPageCache>();
         builder.Services.AddScoped<Countries>();
+        builder.Services.AddScoped<CatalogueStore>();
         builder.Services.AddDbContext<DirectoryDb>(options =>
         {
             if (!string.IsNullOrWhiteSpace(connection))
@@ -85,6 +87,7 @@ public static class Program
         app.MapSources();
         app.MapRealtime();
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
+        app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();
         app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false })

@@ -15,6 +15,7 @@ public sealed class DirectoryDb(DbContextOptions<DirectoryDb> options) : DbConte
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("directory");
+        CatalogueStore.Configure(model);
         var country = model.Entity<Country>();
         country.ToTable("countries", table =>
         {

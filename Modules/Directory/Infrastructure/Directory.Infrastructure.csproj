@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="DestinationSeeds.csv" LogicalName="Directory.DestinationSeeds.csv" />
     <PackageReference Include="StackExchange.Redis" Version="2.13.26" />
     <ProjectReference Include="../Application/Directory.Application.csproj" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />

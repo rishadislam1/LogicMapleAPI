@@ -59,7 +59,7 @@ public sealed partial class DirectoryPostgresTests
         Assert.False(db.Database.HasPendingModelChanges());
         await db.Database.MigrateAsync();
         await db.Database.MigrateAsync();
-        Assert.Equal(2, System.Linq.Enumerable.Count(await db.Database.GetAppliedMigrationsAsync()));
+        Assert.Equal(4, System.Linq.Enumerable.Count(await db.Database.GetAppliedMigrationsAsync()));
         await ExerciseApi(connection);
         var options = new DbContextOptionsBuilder<DirectoryDb>();
         DirectoryDb.Configure(options, connection);

@@ -97,11 +97,127 @@ namespace LogicMaple.Modules.Directory.Infrastructure.Migrations
                     b.ToTable("country_changes", "directory");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Directory.Infrastructure.CatalogueRevision", b =>
+                {
+                    b.Property<string>("Kind")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Key")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousState")
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Kind", "Key", "Revision");
+
+                    b.ToTable("catalogue_revisions", "directory");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Directory.Infrastructure.DestinationRecord", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .UseCollation("C");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Payload")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SeedName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TerritoryCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("destinations", "directory", t =>
+                        {
+                            t.HasCheckConstraint("ck_destination_code", " \"Code\" ~ '^[A-Z]{2}$' AND \"TerritoryCode\" ~ '^[A-Z]{2}$' ");
+
+                            t.HasCheckConstraint("ck_destination_review", " \"State\" IN ('unverified','draft','verified','archived') AND (\"State\" <> 'verified' OR \"Payload\" IS NOT NULL) ");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Directory.Infrastructure.InstitutionRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DestinationCode")
+                        .IsRequired()
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<string>("NameSearch")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DestinationCode", "State", "Id");
+
+                    b.ToTable("institutions", "directory", t =>
+                        {
+                            t.HasCheckConstraint("ck_institution_state", " \"State\" IN ('draft','verified','archived') ");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Directory.Domain.CountryChanged", b =>
                 {
                     b.HasOne("LogicMaple.Modules.Directory.Domain.Country", null)
                         .WithMany()
                         .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Directory.Infrastructure.InstitutionRecord", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Directory.Infrastructure.DestinationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("DestinationCode")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
