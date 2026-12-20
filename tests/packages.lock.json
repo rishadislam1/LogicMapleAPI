@@ -481,6 +481,12 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
       },
+      "admissions.domain": {
+        "type": "Project",
+        "dependencies": {
+          "LogicMaple.Contracts": "[1.0.0, )"
+        }
+      },
       "directory.application": {
         "type": "Project",
         "dependencies": {
