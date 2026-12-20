@@ -1,0 +1,6 @@
+[
+  {"id":"https://ror.org/012345601","names":[{"value":"Synthetic Teaching University","types":["ror_display"]}],"types":["education"],"status":"active","locations":[{"geonames_details":{"country_code":"GB","name":"Example City"}}]},
+  {"id":"https://ror.org/012345602","names":[{"value":"Synthetic Research Laboratory","types":["ror_display"]}],"types":["facility","nonprofit"],"status":"active","locations":[{"geonames_details":{"country_code":"GB","name":"Example City"}}]},
+  {"id":"https://ror.org/012345603","names":[{"value":"Synthetic Technical College","types":["ror_display"]}],"types":["education"],"status":"withdrawn","locations":[{"geonames_details":{"country_code":"GB","name":"Example City"}}]},
+  {"id":"https://ror.org/012345604","names":[{"value":"Synthetic New School","types":["ror_display"]}],"types":["education"],"status":"active","locations":[{"geonames_details":{"country_code":"GB","name":"Example City"}}]}
+]

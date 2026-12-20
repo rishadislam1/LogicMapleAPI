@@ -193,6 +193,76 @@ namespace Ingestion.Infrastructure.Migrations
                     b.ToTable("AcquisitionRuns", "ingestion");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.BaselineBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Cycle")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Feed")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ManifestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Report")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("StagedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceId", "Revision", "ManifestHash")
+                        .IsUnique();
+
+                    b.HasIndex("SourceId", "Feed", "Cycle", "StagedAt");
+
+                    b.ToTable("BaselineBatches", "ingestion");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.BaselineEntry", b =>
+                {
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Feed")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Cycle")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid>("Batch")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Fields")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("SourceId", "Feed", "Cycle", "Key");
+
+                    b.HasIndex("Batch");
+
+                    b.ToTable("BaselineEntries", "ingestion");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.ExtractionEvent", b =>
                 {
                     b.Property<Guid>("ReviewId")
@@ -541,6 +611,24 @@ namespace Ingestion.Infrastructure.Migrations
                     b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.SourceRevision", null)
                         .WithMany()
                         .HasForeignKey("SourceId", "RightsRevision")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.BaselineBatch", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.SourceRevision", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId", "Revision")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.BaselineEntry", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.BaselineBatch", null)
+                        .WithMany()
+                        .HasForeignKey("Batch")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

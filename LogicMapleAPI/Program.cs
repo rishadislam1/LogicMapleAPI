@@ -15,6 +15,11 @@ public static class Program
 {
     public static async Task Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--baseline")
+        {
+            Environment.ExitCode = await BaselineCommand.RunAsync(args[1..]);
+            return;
+        }
         if (args.FirstOrDefault() == "--acquire")
         {
             await using var host = CreateApp([]);
