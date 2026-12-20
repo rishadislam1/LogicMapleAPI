@@ -1,0 +1,11 @@
+# Programme catalogue
+
+The existing `--migrate-directory` command applies the separate admissions schema. Configure `ConnectionStrings__Postgres` as usual. Run local development with Development enabled if using .NET User Secrets. Department IDs belong to the admissions schema. Departments carry a Step 10 institution UUID. Institution lookup uses the Directory service. The same UUID is used by the university profile and programme filter.
+
+MFA directory stewards create departments, then create and save programme drafts from `/admin/admissions/programmes`. Reviewers, administrators and owners with MFA publish or archive. The public catalogue uses the published revision while staff prepare newer drafts. Each write adds a revision with the editor identity and timestamp. A stale save returns 409. Historical revisions can be opened read-only. To restore archived content, open the current revision and publish it again.
+
+Programme versions keep citations, reviewed dates and academic year. Add applicant categories and specializations before choosing them in rules, fee components and rounds. Review source wording and preserve the original price, currency and fee basis. Leave unknown amounts blank. A deadline uses IANA time and the source's local cutoff with an explicit offset for ambiguous times. Use rolling only where the source describes a rolling call. Mark closed rounds explicitly. Set a replacement intake to retain superseded history. The public Apply view uses only current rounds within the recorded cutoff, with links to the official portals.
+
+`/programmes` lists public records by published title or department and accepts an institution UUID filter. `/programmes/{id}` links to requirements, fees, intakes, application portals and evidence. Compose uses the internal `PROGRAMME_API_ORIGIN` for public server rendering. Direct frontend development without it uses the existing same-origin browser API. No admissions data is seeded.
+
+Back up the admissions schema before rollback. Stop admissions writers and use `dotnet tool run dotnet-ef database update 0 --project Modules/Admissions/Infrastructure` only on a disposable database or after confirming a restore plan. It removes programme revisions, programmes and departments. Directory, the source registry and other schemas have separate migrations.

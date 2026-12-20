@@ -1,0 +1,56 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
+
+namespace LogicMaple.Modules.Admissions.Infrastructure;
+
+internal sealed record Department(Guid Id, Guid InstitutionId, string Name, string NormalizedName);
+internal sealed class Programme
+{
+    public Guid Id { get; init; }
+    public Guid DepartmentId { get; init; }
+    public Department Department { get; init; } = null!;
+    public int Head { get; set; }
+    public int? Published { get; set; }
+    public bool Archived { get; set; }
+}
+internal sealed record Revision(Guid ProgrammeId, int Number, string Title, int Year, string Payload, string Action, Guid? Actor, DateTimeOffset Written);
+
+public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbContext(options)
+{
+    public static void Configure(DbContextOptionsBuilder builder, string connection) =>
+        builder.UseNpgsql(connection, pg => pg.MigrationsHistoryTable("__EFMigrationsHistory", "admissions"));
+
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        model.HasDefaultSchema("admissions");
+        var department = model.Entity<Department>();
+        department.ToTable("departments");
+        department.HasKey(d => d.Id);
+        department.HasIndex(d => new { d.InstitutionId, d.NormalizedName }).IsUnique();
+        department.Property(d => d.Name).HasMaxLength(200);
+        department.Property(d => d.NormalizedName).HasMaxLength(200);
+        var programme = model.Entity<Programme>();
+        programme.ToTable("programmes", t => t.HasCheckConstraint("ck_programme_revisions",
+            """ "Head" > 0 AND ("Published" IS NULL OR "Published" BETWEEN 1 AND "Head") """));
+        programme.HasKey(p => p.Id);
+        programme.HasOne(p => p.Department).WithMany().HasForeignKey(p => p.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+        programme.Property(p => p.Head).IsConcurrencyToken();
+        var revision = model.Entity<Revision>();
+        revision.ToTable("revisions");
+        revision.HasKey(r => new { r.ProgrammeId, r.Number });
+        revision.HasOne<Programme>().WithMany().HasForeignKey(r => r.ProgrammeId).OnDelete(DeleteBehavior.Restrict);
+        revision.Property(r => r.Title).HasMaxLength(200);
+        revision.Property(r => r.Payload).HasColumnType("jsonb");
+    }
+}
+
+public sealed class AdmissionsDesignFactory : IDesignTimeDbContextFactory<AdmissionsDb>
+{
+    public AdmissionsDb CreateDbContext(string[] args)
+    {
+        var options = new DbContextOptionsBuilder<AdmissionsDb>();
+        AdmissionsDb.Configure(options, Environment.GetEnvironmentVariable("ConnectionStrings__Postgres")
+            ?? "Host=localhost;Database=logicmaple_design;Username=design");
+        return new AdmissionsDb(options.Options);
+    }
+}

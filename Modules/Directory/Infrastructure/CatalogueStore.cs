@@ -124,6 +124,10 @@ public sealed class CatalogueStore(DirectoryDb db, TimeProvider clock)
         return row == null ? null : View(row);
     }
 
+    public async Task<InstitutionView[]> VerifiedInstitutions(Guid[] ids, CancellationToken ct) =>
+        ids.Length == 0 ? [] : (await Institutions(false).Where(i => ids.Contains(i.Id)).ToArrayAsync(ct))
+            .Select(View).ToArray();
+
     public async Task<DestinationView?> SaveDestination(string code, DestinationWrite input, bool publisher, Guid? actor, CancellationToken ct)
     {
         code = Country.NormalizeCode(code);

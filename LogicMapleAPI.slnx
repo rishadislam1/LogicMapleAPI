@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="Modules/Admissions/Domain/Admissions.Domain.csproj" />
+  <Project Path="Modules/Admissions/Application/Admissions.Application.csproj" />
+  <Project Path="Modules/Admissions/Infrastructure/Admissions.Infrastructure.csproj" />
   <Project Path="Modules/Accounts/Application/Accounts.Application.csproj" />
   <Project Path="Modules/Accounts/Infrastructure/Accounts.Infrastructure.csproj" />
   <Project Path="Modules/Contracts/LogicMaple.Contracts.csproj" />

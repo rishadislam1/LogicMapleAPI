@@ -1,4 +1,5 @@
 using LogicMaple.Modules.Media.Infrastructure;
+using LogicMaple.Modules.Admissions.Infrastructure;
 using LogicMaple.Modules.Ingestion.Infrastructure;
 using LogicMaple.Modules.Notifications.Infrastructure;
 using LogicMaple.Modules.Accounts.Infrastructure;
@@ -25,6 +26,7 @@ public static class Program
             await scope.ServiceProvider.GetRequiredService<MediaDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<NotificationsDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<IngestionDb>().Database.MigrateAsync();
+            await scope.ServiceProvider.GetRequiredService<AdmissionsDb>().Database.MigrateAsync();
             return;
         }
         if (args is ["--cleanup-media"])
@@ -54,6 +56,7 @@ public static class Program
 
         var connection = builder.Configuration.GetConnectionString("Postgres");
         builder.Services.AddAccounts(connection);
+        builder.Services.AddAdmissions(connection);
         builder.Services.AddMedia(connection);
         builder.Services.AddSources(connection);
         builder.Services.AddRealtime(builder.Configuration, connection);
@@ -88,6 +91,7 @@ public static class Program
         app.MapRealtime();
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));
+        app.MapAdmissions(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();
         app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false })

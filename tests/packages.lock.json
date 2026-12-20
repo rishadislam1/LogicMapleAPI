@@ -481,10 +481,24 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
       },
+      "admissions.application": {
+        "type": "Project",
+        "dependencies": {
+          "Admissions.Domain": "[1.0.0, )"
+        }
+      },
       "admissions.domain": {
         "type": "Project",
         "dependencies": {
           "LogicMaple.Contracts": "[1.0.0, )"
+        }
+      },
+      "admissions.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Admissions.Application": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
       },
       "directory.application": {
@@ -530,6 +544,7 @@
         "type": "Project",
         "dependencies": {
           "Accounts.Infrastructure": "[1.0.0, )",
+          "Admissions.Infrastructure": "[1.0.0, )",
           "Directory.Infrastructure": "[1.0.0, )",
           "Ingestion.Infrastructure": "[1.0.0, )",
           "Media.Infrastructure": "[1.0.0, )",
