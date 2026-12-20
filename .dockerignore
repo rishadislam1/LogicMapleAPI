@@ -6,6 +6,7 @@
 !Modules/**/*.cs
 !Modules/**/*.csproj
 !Modules/**/packages.lock.json
+!Modules/Directory/Infrastructure/DestinationSeeds.csv
 Modules/**/bin/
 Modules/**/obj/
 !LogicMapleAPI/

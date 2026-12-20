@@ -38,6 +38,9 @@ countries() {
 sql() {
   dc exec -T postgres psql -X -v ON_ERROR_STOP=1 -U logicmaple -d logicmaple_dev -At "$@"
 }
+test "$(status v1/catalogue/destinations)" = 200
+test "$(sql -c 'SELECT count(*) FROM directory.destinations')" = 51
+test "$(sql -c "SELECT count(*) FROM directory.destinations WHERE \"State\" = 'unverified' AND \"Payload\" IS NULL")" = 51
 cache_key() {
   local generation
   generation=$(sql -c "SELECT replace(generation::text, '-', '') FROM directory.page_epoch")
