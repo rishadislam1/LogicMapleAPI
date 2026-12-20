@@ -15,6 +15,12 @@ public static class Program
 {
     public static async Task Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--acquire")
+        {
+            await using var host = CreateApp([]);
+            Environment.ExitCode = await AcquisitionCommand.RunAsync(host, args[1..]);
+            return;
+        }
         if (args is ["--migrate-directory"])
         {
             await using var host = CreateApp([]);

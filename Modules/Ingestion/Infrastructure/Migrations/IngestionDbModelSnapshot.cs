@@ -97,6 +97,102 @@ namespace Ingestion.Infrastructure.Migrations
                     b.ToTable("Sources", "ingestion");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.AcquisitionPace", b =>
+                {
+                    b.Property<string>("Host")
+                        .HasMaxLength(253)
+                        .HasColumnType("character varying(253)");
+
+                    b.Property<DateTimeOffset>("LastAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Limit")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Host");
+
+                    b.ToTable("AcquisitionPaces", "ingestion");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.AcquisitionPage", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("Body")
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("FinalUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Requested")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("RunId", "Position");
+
+                    b.ToTable("AcquisitionPages", "ingestion");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.AcquisitionRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Format")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Render")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("RightsRevision")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<uint>("Stamp")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceId", "RightsRevision", "Format", "Render");
+
+                    b.ToTable("AcquisitionRuns", "ingestion");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.PublishedField", b =>
                 {
                     b.Property<Guid>("Id")
@@ -236,6 +332,24 @@ namespace Ingestion.Infrastructure.Migrations
                     b.HasKey("SourceId", "Number");
 
                     b.ToTable("Revisions", "ingestion");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.AcquisitionPage", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.AcquisitionRun", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.AcquisitionRun", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.SourceRevision", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId", "RightsRevision")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.PublishedField", b =>

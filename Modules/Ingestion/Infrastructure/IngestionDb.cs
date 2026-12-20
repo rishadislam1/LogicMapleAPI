@@ -25,6 +25,7 @@ public sealed class IngestionDb(DbContextOptions<IngestionDb> options) : DbConte
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("ingestion");
+        AcquisitionStore.Configure(model);
         var source = model.Entity<Source>();
         source.HasKey(s => s.Id);
         source.Property(s => s.Code).HasMaxLength(64);
