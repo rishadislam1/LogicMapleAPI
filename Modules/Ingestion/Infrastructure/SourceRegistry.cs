@@ -174,7 +174,7 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock, ISourceCa
             var programme = (await catalogue.Programmes([programmeId], ct)).SingleOrDefault();
             if (programme == null || programme.Revision != input.ProgrammeRevision || programme.Cycle != input.Cycle ||
                 institution is { } selected && selected != programme.InstitutionId ||
-                input.Category is not ("programmes" or "admissions" or "fees" or "deadlines"))
+                input.Category is not ("programmes" or "admissions" or "fees" or "deadlines" or "scholarships"))
                 return new(409, "programme-mismatch");
             institution = programme.InstitutionId;
         }

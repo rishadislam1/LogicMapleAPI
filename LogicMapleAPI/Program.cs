@@ -93,7 +93,10 @@ public static class Program
                 DirectoryDb.Configure(options, connection);
         });
         if (!string.IsNullOrWhiteSpace(connection))
+        {
             builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connection));
+            builder.Services.AddScoped<PublicSearch>();
+        }
         builder.Services.AddHealthChecks()
             .AddCheck<PostgresReadiness>("postgres", timeout: TimeSpan.FromSeconds(4));
         builder.Services.AddOpenApi("v1", options => options.AddDocumentTransformer((document, _, _) =>
@@ -114,6 +117,7 @@ public static class Program
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));
         app.MapAdmissions(!string.IsNullOrWhiteSpace(connection));
+        app.MapPublicSearch(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();
         app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false })

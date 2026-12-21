@@ -17,7 +17,7 @@ public sealed record ProgrammeDraft(string Title, int AcademicYearStart, DegreeL
     RuleInput[] Rules, ExceptionInput[] Exceptions, IntakeInput[] Intakes);
 public sealed record FeeInput(string Name, decimal? Amount, string Currency, string Basis, string Category, Evidence Source);
 public sealed record RuleInput(RuleKind Kind, string Category, Guid? SpecializationId, decimal? Minimum,
-    string? Scale, string Wording, Evidence Source, IeltsBands? Bands);
+    string? Scale, string Wording, Evidence Source, IeltsBands? Bands, bool? MoiAccepted = null);
 public sealed record ExceptionInput(string Category, Guid? SpecializationId, string Wording, Evidence Source);
 public sealed record IntakeInput(Guid Id, string Name, RoundInput[] Rounds, Guid? Successor);
 public sealed record RoundInput(Guid Id, string Name, string Category, Uri Portal, DeadlineInput Deadline, bool Closed, Evidence Source);
@@ -57,6 +57,8 @@ public static class ProgrammeValidation
             Category(f.Category), Source(f.Source, today)));
         var rules = Limited(draft.Rules).Select(r =>
         {
+            if (r.MoiAccepted != null && r.Kind != RuleKind.MediumOfInstruction)
+                throw new InvalidProgramme("MOI acceptance applies only to medium-of-instruction rules.");
             if (r.Minimum < 0 || r.Minimum != null && string.IsNullOrWhiteSpace(r.Scale))
                 throw new InvalidProgramme("Numeric rules require a scale and a non-negative minimum.");
             return new AdmissionRule(r.Kind, Scope(r.Category, r.SpecializationId), r.Minimum,
