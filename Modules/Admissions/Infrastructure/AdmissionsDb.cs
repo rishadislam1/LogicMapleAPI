@@ -29,6 +29,10 @@ public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("admissions");
+        model.Entity<GuideRow>().ToTable("study_guides", t => t.HasCheckConstraint("ck_guide_revision", "\"Revision\" > 0"))
+            .HasKey(x => new { x.Country, x.Language, x.Revision });
+        model.Entity<RateRow>().ToTable("study_rates", t => t.HasCheckConstraint("ck_rate_pair", "length(\"Pair\") = 6"))
+            .HasKey(x => new { x.Pair, x.Observed });
         model.Entity<CalendarRevision>().ToTable("calendar_revisions", t =>
             t.HasCheckConstraint("ck_calendar_sequence", "\"Sequence\" > 0")).HasKey(x => new { x.Id, x.Sequence });
         model.Entity<CalendarWatch>().ToTable("calendar_watches").HasKey(x => new { x.Owner, x.Id });

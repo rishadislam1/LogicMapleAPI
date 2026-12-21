@@ -158,6 +158,38 @@ namespace Admissions.Infrastructure.Migrations
                     b.ToTable("departments", "admissions");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.GuideRow", b =>
+                {
+                    b.Property<string>("Country")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Language")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Archived")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("Editor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Written")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Country", "Language", "Revision");
+
+                    b.ToTable("study_guides", "admissions", t =>
+                        {
+                            t.HasCheckConstraint("ck_guide_revision", "\"Revision\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.PrivateTranscript", b =>
                 {
                     b.Property<Guid>("Owner")
@@ -202,6 +234,32 @@ namespace Admissions.Infrastructure.Migrations
                     b.ToTable("programmes", "admissions", t =>
                         {
                             t.HasCheckConstraint("ck_programme_revisions", " \"Head\" > 0 AND (\"Published\" IS NULL OR \"Published\" BETWEEN 1 AND \"Head\") ");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.RateRow", b =>
+                {
+                    b.Property<string>("Pair")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Observed")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Editor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Imported")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Pair", "Observed");
+
+                    b.ToTable("study_rates", "admissions", t =>
+                        {
+                            t.HasCheckConstraint("ck_rate_pair", "length(\"Pair\") = 6");
                         });
                 });
 
