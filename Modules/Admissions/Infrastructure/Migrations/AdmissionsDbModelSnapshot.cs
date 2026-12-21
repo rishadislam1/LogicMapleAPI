@@ -190,6 +190,30 @@ namespace Admissions.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.PlanRow", b =>
+                {
+                    b.Property<Guid>("Owner")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Owner", "Id");
+
+                    b.ToTable("personal_plans", "admissions", t =>
+                        {
+                            t.HasCheckConstraint("ck_plan_version", "\"Version\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.PrivateTranscript", b =>
                 {
                     b.Property<Guid>("Owner")

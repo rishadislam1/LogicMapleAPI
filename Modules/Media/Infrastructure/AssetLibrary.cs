@@ -11,6 +11,14 @@ public sealed class AssetLibrary(MediaDb db, IScopedAccess scopes, IMalwareScann
 {
     private static readonly SemaphoreSlim ScanSlots = new(2);
     private DateTimeOffset Now => clock.GetUtcNow();
+    public async Task<(Guid Id, string Name)[]> AvailableDocuments(Guid owner, CancellationToken ct)
+    {
+        var now = Now;
+        var files = await db.Assets.AsNoTracking().Where(x => x.Owner == owner && x.Kind == Library.Document &&
+            x.State == "ready" && (x.Metadata.Expires == null || x.Metadata.Expires > now))
+            .OrderBy(x => x.Name).Select(x => new { x.Id, x.Name }).ToListAsync(ct);
+        return files.Select(x => (x.Id, x.Name)).ToArray();
+    }
     private static Guid? Member(ClaimsPrincipal user) =>
         user.Identity?.IsAuthenticated == true && Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
 
@@ -76,8 +84,17 @@ public sealed class AssetLibrary(MediaDb db, IScopedAccess scopes, IMalwareScann
         var member = Member(user);
         if (member == null || !await Allows(user, kind, scope, member, true, ct)) return 403;
         if (!Valid(metadata, kind, type) || !Library.Matches(name, type, content, kind)) return 400;
-        var asset = new Asset { Id = Guid.NewGuid(), Owner = member.Value, Scope = scope, Kind = kind,
-            Name = name, Type = type, Metadata = metadata, Created = Now };
+        var asset = new Asset
+        {
+            Id = Guid.NewGuid(),
+            Owner = member.Value,
+            Scope = scope,
+            Kind = kind,
+            Name = name,
+            Type = type,
+            Metadata = metadata,
+            Created = Now
+        };
         asset.Objects.Add(new(asset.Id, "original", content));
         db.Assets.Add(asset);
         await db.SaveChangesAsync(ct);

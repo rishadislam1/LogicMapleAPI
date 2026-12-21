@@ -29,6 +29,9 @@ public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("admissions");
+        model.Entity<PlanRow>().ToTable("personal_plans", t => t.HasCheckConstraint("ck_plan_version", "\"Version\" > 0"))
+            .HasKey(x => new { x.Owner, x.Id });
+        model.Entity<PlanRow>().Property(x => x.Version).IsConcurrencyToken();
         model.Entity<GuideRow>().ToTable("study_guides", t => t.HasCheckConstraint("ck_guide_revision", "\"Revision\" > 0"))
             .HasKey(x => new { x.Country, x.Language, x.Revision });
         model.Entity<RateRow>().ToTable("study_rates", t => t.HasCheckConstraint("ck_rate_pair", "length(\"Pair\") = 6"))
