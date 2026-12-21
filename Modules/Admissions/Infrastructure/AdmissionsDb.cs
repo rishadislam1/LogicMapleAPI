@@ -29,6 +29,13 @@ public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("admissions");
+        var awards = model.Entity<AwardRow>();
+        awards.ToTable("scholarships", t => t.HasCheckConstraint("ck_award_action",
+            "\"Revision\" > 0 AND \"Action\" IN ('draft','publish','archive')"));
+        awards.HasKey(x => new { x.Id, x.Revision });
+        awards.HasIndex(x => new { x.Title, x.Id });
+        awards.HasIndex(x => x.Provider);
+        awards.Property(x => x.Payload).HasColumnType("jsonb");
         var saved = model.Entity<SavedList>();
         saved.ToTable("shortlists");
         saved.HasKey(x => x.Owner);

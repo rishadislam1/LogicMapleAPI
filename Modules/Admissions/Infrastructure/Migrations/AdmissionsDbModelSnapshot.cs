@@ -23,6 +23,48 @@ namespace Admissions.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.AwardRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Written")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id", "Revision");
+
+                    b.HasIndex("Provider");
+
+                    b.HasIndex("Title", "Id");
+
+                    b.ToTable("scholarships", "admissions", t =>
+                        {
+                            t.HasCheckConstraint("ck_award_action", "\"Revision\" > 0 AND \"Action\" IN ('draft','publish','archive')");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.Department", b =>
                 {
                     b.Property<Guid>("Id")

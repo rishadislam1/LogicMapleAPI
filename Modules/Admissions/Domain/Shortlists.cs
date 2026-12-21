@@ -5,7 +5,7 @@ public sealed record SavedTarget(string Kind, string Key)
     public bool Valid() => Kind switch
     {
         "countries" => Key is { Length: 2 } && Key.All(char.IsAsciiLetterUpper),
-        "universities" or "programmes" => Guid.TryParseExact(Key, "D", out var id) && id != Guid.Empty && Key == id.ToString("D"),
+        "universities" or "programmes" or "scholarships" => Guid.TryParseExact(Key, "D", out var id) && id != Guid.Empty && Key == id.ToString("D"),
         _ => false
     };
 }

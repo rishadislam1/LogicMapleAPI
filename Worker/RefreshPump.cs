@@ -12,7 +12,9 @@ internal sealed class RefreshPump(IServiceScopeFactory scopes, RefreshProfile[] 
     public static void Configure(HostApplicationBuilder builder, string connection)
     {
         if (!builder.Configuration.GetValue<bool>("Refresh:Enabled")) return;
-        var profiles = builder.Configuration.GetSection("Refresh:Profiles").Get<RefreshProfile[]>() ?? [];
+        var ordinary = builder.Configuration.GetSection("Refresh:Profiles").Get<RefreshProfile[]>() ?? [];
+        var scholarships = builder.Configuration.GetSection("Refresh:Scholarships").Get<ScholarshipFeed[]>() ?? [];
+        var profiles = ordinary.Concat(scholarships.Select(feed => feed.Profile())).ToArray();
         if (profiles.Length is < 1 or > 100 || profiles.Any(x => !ScheduledRefresh.Valid(x)) ||
             profiles.Select(x => (x.Connector.Source, x.Connector.Category, x.Connector.Cycle)).Distinct().Count() != profiles.Length)
             throw new InvalidOperationException("Refresh requires 1 to 100 distinct and valid source/category/cycle profiles.");

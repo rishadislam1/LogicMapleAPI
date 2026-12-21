@@ -27,6 +27,7 @@ internal static class AdmissionsEndpoints
         services.AddScoped<EligibilityStorage>();
         services.AddScoped<GradeLibrary>();
         services.AddScoped<ShortlistStore>();
+        services.AddScoped<ScholarshipStore>();
         services.AddScoped<IShortlistPrivacy, ShortlistPrivacy>();
     }
 
@@ -65,6 +66,7 @@ internal static class AdmissionsEndpoints
         root.MapEligibility(admin);
         root.MapGrades(admin);
         root.MapShortlists();
+        root.MapScholarships(admin);
         admin.MapGet("/access", (HttpContext ctx) => new AdmissionsPermissions(true, CanPublish(ctx.User)));
         admin.MapGet("/departments", (Guid institution, ProgrammeCatalogue catalogue, CancellationToken ct) => catalogue.Departments(institution, ct));
         admin.MapPost("/departments", (DepartmentInput input, ProgrammeCatalogue catalogue, CancellationToken ct) =>
