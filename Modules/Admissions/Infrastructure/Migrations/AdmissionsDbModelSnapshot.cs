@@ -50,6 +50,24 @@ namespace Admissions.Infrastructure.Migrations
                     b.ToTable("departments", "admissions");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.PrivateTranscript", b =>
+                {
+                    b.Property<Guid>("Owner")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Ciphertext")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Owner");
+
+                    b.ToTable("private_transcripts", "admissions");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.Programme", b =>
                 {
                     b.Property<Guid>("Id")
@@ -131,6 +149,42 @@ namespace Admissions.Infrastructure.Migrations
                     b.HasKey("Owner");
 
                     b.ToTable("eligibility_profiles", "admissions");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.ScaleRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Archived")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("Author")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTimeOffset>("Written")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id", "Revision");
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("grade_templates", "admissions", t =>
+                        {
+                            t.HasCheckConstraint("ck_grade_version", "\"Revision\" > 0");
+                        });
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.Programme", b =>

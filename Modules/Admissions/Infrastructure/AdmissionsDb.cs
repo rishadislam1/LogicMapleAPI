@@ -47,6 +47,17 @@ public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbCon
         revision.HasOne<Programme>().WithMany().HasForeignKey(r => r.ProgrammeId).OnDelete(DeleteBehavior.Restrict);
         revision.Property(r => r.Title).HasMaxLength(200);
         revision.Property(r => r.Payload).HasColumnType("jsonb");
+        var scale = model.Entity<ScaleRow>();
+        scale.ToTable("grade_templates", t => t.HasCheckConstraint("ck_grade_version", "\"Revision\" > 0"));
+        scale.HasKey(x => new { x.Id, x.Revision });
+        scale.HasIndex(x => x.Name);
+        scale.Property(x => x.Name).HasMaxLength(120);
+        scale.Property(x => x.Payload).HasColumnType("jsonb");
+        var transcript = model.Entity<PrivateTranscript>();
+        transcript.ToTable("private_transcripts");
+        transcript.HasKey(x => x.Owner);
+        transcript.Property(x => x.Owner).ValueGeneratedNever();
+        transcript.Property(x => x.Version).IsConcurrencyToken();
         var profile = model.Entity<SavedApplicantProfile>();
         profile.ToTable("eligibility_profiles");
         profile.HasKey(p => p.Owner);

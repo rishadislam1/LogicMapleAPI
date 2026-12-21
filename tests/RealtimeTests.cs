@@ -80,6 +80,8 @@ public sealed partial class DirectoryPostgresTests
         }
 
         public Task<HttpResponseMessage> Get(string path) => http.GetAsync(path);
+        public Task<HttpResponseMessage> Put(string path, object body) => http.PutAsJsonAsync(path, body);
+        public Task<HttpResponseMessage> Delete(string path) => http.DeleteAsync(path);
         public Task<HttpResponseMessage> Post(string path, object body) => http.PostAsJsonAsync(path, body);
         public async Task<NoticePage> Notices(long after = 0) =>
             (await http.GetFromJsonAsync<NoticePage>("v1/notifications?after=" + after))!;

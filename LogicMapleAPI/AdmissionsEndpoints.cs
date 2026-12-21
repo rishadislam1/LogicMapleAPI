@@ -25,6 +25,7 @@ internal static class AdmissionsEndpoints
         services.AddScoped<IInstitutions, CatalogueInstitutions>();
         services.AddScoped<ProgrammeCatalogue>();
         services.AddScoped<EligibilityStorage>();
+        services.AddScoped<GradeLibrary>();
     }
 
     public static void MapAdmissions(this WebApplication app, bool configured)
@@ -60,6 +61,7 @@ internal static class AdmissionsEndpoints
 
         var admin = root.MapGroup("/admin");
         root.MapEligibility(admin);
+        root.MapGrades(admin);
         admin.MapGet("/access", (HttpContext ctx) => new AdmissionsPermissions(true, CanPublish(ctx.User)));
         admin.MapGet("/departments", (Guid institution, ProgrammeCatalogue catalogue, CancellationToken ct) => catalogue.Departments(institution, ct));
         admin.MapPost("/departments", (DepartmentInput input, ProgrammeCatalogue catalogue, CancellationToken ct) =>
@@ -77,7 +79,7 @@ internal static class AdmissionsEndpoints
     }
 
     private static IResult Reply(ProgrammeView? result) => result == null ? Results.NotFound() : Results.Ok(result);
-    private static bool CanPublish(ClaimsPrincipal user) =>
+    internal static bool CanPublish(ClaimsPrincipal user) =>
         Access.HasRole(user, "reviewer") || Access.HasRole(user, "administrator") || Access.HasRole(user, "owner");
     private static bool CanEdit(ClaimsPrincipal user) => CanPublish(user) || Access.CanManageDirectory(user);
 
