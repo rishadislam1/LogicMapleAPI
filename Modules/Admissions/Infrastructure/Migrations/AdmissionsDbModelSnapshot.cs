@@ -65,6 +65,72 @@ namespace Admissions.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.CalendarKey", b =>
+                {
+                    b.Property<Guid>("Owner")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Digest")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Owner");
+
+                    b.HasIndex("Digest")
+                        .IsUnique();
+
+                    b.ToTable("calendar_keys", "admissions");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.CalendarRevision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("Instant")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Written")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id", "Sequence");
+
+                    b.ToTable("calendar_revisions", "admissions", t =>
+                        {
+                            t.HasCheckConstraint("ck_calendar_sequence", "\"Sequence\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.CalendarWatch", b =>
+                {
+                    b.Property<Guid>("Owner")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Seen")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Owner", "Id");
+
+                    b.HasIndex("Id", "Seen");
+
+                    b.ToTable("calendar_watches", "admissions");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.Department", b =>
                 {
                     b.Property<Guid>("Id")
@@ -271,6 +337,15 @@ namespace Admissions.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_comparison_count", "jsonb_array_length(\"Selection\") BETWEEN 2 AND 6");
                         });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.CalendarWatch", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Admissions.Infrastructure.CalendarRevision", null)
+                        .WithMany()
+                        .HasForeignKey("Id", "Seen")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.Programme", b =>

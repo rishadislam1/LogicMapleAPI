@@ -29,6 +29,13 @@ public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("admissions");
+        model.Entity<CalendarRevision>().ToTable("calendar_revisions", t =>
+            t.HasCheckConstraint("ck_calendar_sequence", "\"Sequence\" > 0")).HasKey(x => new { x.Id, x.Sequence });
+        model.Entity<CalendarWatch>().ToTable("calendar_watches").HasKey(x => new { x.Owner, x.Id });
+        model.Entity<CalendarWatch>().HasOne<CalendarRevision>().WithMany().HasForeignKey(x => new { x.Id, x.Seen });
+        model.Entity<CalendarKey>().ToTable("calendar_keys").HasKey(x => x.Owner);
+        model.Entity<CalendarKey>().HasIndex(x => x.Digest).IsUnique();
+        model.Entity<CalendarKey>().Property(x => x.Digest).IsConcurrencyToken();
         var awards = model.Entity<AwardRow>();
         awards.ToTable("scholarships", t => t.HasCheckConstraint("ck_award_action",
             "\"Revision\" > 0 AND \"Action\" IN ('draft','publish','archive')"));
