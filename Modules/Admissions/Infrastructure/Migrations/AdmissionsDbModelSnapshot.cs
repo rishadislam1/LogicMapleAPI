@@ -151,6 +151,24 @@ namespace Admissions.Infrastructure.Migrations
                     b.ToTable("eligibility_profiles", "admissions");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.SavedList", b =>
+                {
+                    b.Property<Guid>("Owner")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProtectedData")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Owner");
+
+                    b.ToTable("shortlists", "admissions");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.ScaleRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -187,6 +205,32 @@ namespace Admissions.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.SharedList", b =>
+                {
+                    b.Property<Guid>("Token")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Expires")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Owner")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Selection")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("Token");
+
+                    b.HasIndex("Owner", "Expires");
+
+                    b.ToTable("comparison_links", "admissions", t =>
+                        {
+                            t.HasCheckConstraint("ck_comparison_count", "jsonb_array_length(\"Selection\") BETWEEN 2 AND 6");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.Programme", b =>
                 {
                     b.HasOne("LogicMaple.Modules.Admissions.Infrastructure.Department", "Department")
@@ -204,6 +248,15 @@ namespace Admissions.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ProgrammeId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.SharedList", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Admissions.Infrastructure.SavedList", null)
+                        .WithMany()
+                        .HasForeignKey("Owner")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

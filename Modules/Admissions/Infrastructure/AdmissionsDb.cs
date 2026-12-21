@@ -29,6 +29,18 @@ public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("admissions");
+        var saved = model.Entity<SavedList>();
+        saved.ToTable("shortlists");
+        saved.HasKey(x => x.Owner);
+        saved.Property(x => x.Owner).ValueGeneratedNever();
+        saved.Property(x => x.Version).IsConcurrencyToken();
+        var share = model.Entity<SharedList>();
+        share.ToTable("comparison_links", t => t.HasCheckConstraint("ck_comparison_count",
+            "jsonb_array_length(\"Selection\") BETWEEN 2 AND 6"));
+        share.HasKey(x => x.Token);
+        share.HasIndex(x => new { x.Owner, x.Expires });
+        share.Property(x => x.Selection).HasColumnType("jsonb");
+        share.HasOne<SavedList>().WithMany().HasForeignKey(x => x.Owner).OnDelete(DeleteBehavior.Cascade);
         var department = model.Entity<Department>();
         department.ToTable("departments");
         department.HasKey(d => d.Id);

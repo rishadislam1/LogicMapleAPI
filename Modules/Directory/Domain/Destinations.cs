@@ -6,7 +6,8 @@ public sealed record MembershipPeriod(DateOnly From, DateOnly? Until, bool Eu, b
 public sealed record ApplicantClassification(string Code, string Description, DirectoryEvidence Evidence);
 public sealed record City(string Code, LocalizedName[] Names);
 public sealed record DestinationFacts(LocalizedName[] Names, string Territory, string RecognitionAuthority, string Region,
-    MembershipPeriod[] Membership, ApplicantClassification[] ApplicantCategories, City[] Cities, DirectoryEvidence Evidence);
+    MembershipPeriod[] Membership, ApplicantClassification[] ApplicantCategories, City[] Cities, DirectoryEvidence Evidence,
+    string? StudentWorkRules = null);
 public sealed record Campus(Guid Id, string DestinationCode, string CityCode, LocalizedName[] Names);
 public sealed record ExternalIdentifier(string Registry, string Value);
 public sealed record Accreditation(string Authority, string Decision, DateOnly From, DateOnly? Until, DirectoryEvidence Evidence);
@@ -18,6 +19,7 @@ public static class CatalogueRules
     public static void Validate(DestinationFacts facts, DateOnly today)
     {
         Names(facts.Names);
+        Require(facts.StudentWorkRules == null || Short(facts.StudentWorkRules), "Supply a short sourced student work rule.");
         Require(Short(facts.Territory) && Short(facts.RecognitionAuthority) && Short(facts.Region), "Supply territory, authority and region.");
         Evidence(facts.Evidence, today);
         foreach (var city in Bounded(facts.Cities))
