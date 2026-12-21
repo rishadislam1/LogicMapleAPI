@@ -24,6 +24,7 @@ internal static class AdmissionsEndpoints
         services.AddDbContext<AdmissionsDb>(o => { if (!string.IsNullOrWhiteSpace(connection)) AdmissionsDb.Configure(o, connection); });
         services.AddScoped<IInstitutions, CatalogueInstitutions>();
         services.AddScoped<ProgrammeCatalogue>();
+        services.AddScoped<EligibilityStorage>();
     }
 
     public static void MapAdmissions(this WebApplication app, bool configured)
@@ -58,6 +59,7 @@ internal static class AdmissionsEndpoints
             registry.ProgrammeEvidenceAsync(id, revision, ct));
 
         var admin = root.MapGroup("/admin");
+        root.MapEligibility(admin);
         admin.MapGet("/access", (HttpContext ctx) => new AdmissionsPermissions(true, CanPublish(ctx.User)));
         admin.MapGet("/departments", (Guid institution, ProgrammeCatalogue catalogue, CancellationToken ct) => catalogue.Departments(institution, ct));
         admin.MapPost("/departments", (DepartmentInput input, ProgrammeCatalogue catalogue, CancellationToken ct) =>

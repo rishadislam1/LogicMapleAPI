@@ -14,7 +14,7 @@ public sealed record DepartmentView(Guid Id, Guid InstitutionId, string Name);
 public sealed record ProgrammeDraft(string Title, int AcademicYearStart, DegreeLevel Level, Modality Modality,
     int DurationMonths, string Language, Credits RequiredCredits, Field Field, Evidence Source,
     Specialization[] Specializations, ApplicantCategory[] Categories, FeeInput[] Fees,
-    RuleInput[] Rules, ExceptionInput[] Exceptions, IntakeInput[] Intakes);
+    RuleInput[] Rules, ExceptionInput[] Exceptions, IntakeInput[] Intakes, EligibilityGate[]? Eligibility = null);
 public sealed record FeeInput(string Name, decimal? Amount, string Currency, string Basis, string Category, Evidence Source);
 public sealed record RuleInput(RuleKind Kind, string Category, Guid? SpecializationId, decimal? Minimum,
     string? Scale, string Wording, Evidence Source, IeltsBands? Bands, bool? MoiAccepted = null);
@@ -66,6 +66,7 @@ public static class ProgrammeValidation
         });
         var exceptions = Limited(draft.Exceptions).Select(e => new RuleException(Scope(e.Category, e.SpecializationId),
             Text(e.Wording, 1500), Source(e.Source, today)));
+        EligibilityRules.ValidateGates(draft, today);
         var intakes = Limited(draft.Intakes).Select(i => new Intake(i.Id, Text(i.Name),
             Limited(i.Rounds).Select(r =>
             {

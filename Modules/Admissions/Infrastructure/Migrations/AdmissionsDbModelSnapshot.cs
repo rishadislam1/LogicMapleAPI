@@ -114,6 +114,25 @@ namespace Admissions.Infrastructure.Migrations
                     b.ToTable("revisions", "admissions");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.SavedApplicantProfile", b =>
+                {
+                    b.Property<Guid>("Owner")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Owner");
+
+                    b.ToTable("eligibility_profiles", "admissions");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.Programme", b =>
                 {
                     b.HasOne("LogicMaple.Modules.Admissions.Infrastructure.Department", "Department")

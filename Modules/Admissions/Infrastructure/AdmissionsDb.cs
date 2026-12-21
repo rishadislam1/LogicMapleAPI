@@ -14,6 +14,12 @@ internal sealed class Programme
     public bool Archived { get; set; }
 }
 internal sealed record Revision(Guid ProgrammeId, int Number, string Title, int Year, string Payload, string Action, Guid? Actor, DateTimeOffset Written);
+public sealed class SavedApplicantProfile
+{
+    public Guid Owner { get; init; }
+    public Guid Version { get; set; }
+    public string Payload { get; set; } = "";
+}
 
 public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbContext(options)
 {
@@ -41,6 +47,12 @@ public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbCon
         revision.HasOne<Programme>().WithMany().HasForeignKey(r => r.ProgrammeId).OnDelete(DeleteBehavior.Restrict);
         revision.Property(r => r.Title).HasMaxLength(200);
         revision.Property(r => r.Payload).HasColumnType("jsonb");
+        var profile = model.Entity<SavedApplicantProfile>();
+        profile.ToTable("eligibility_profiles");
+        profile.HasKey(p => p.Owner);
+        profile.Property(p => p.Owner).ValueGeneratedNever();
+        profile.Property(p => p.Version).IsConcurrencyToken();
+        profile.Property(p => p.Payload).HasMaxLength(4096);
     }
 }
 

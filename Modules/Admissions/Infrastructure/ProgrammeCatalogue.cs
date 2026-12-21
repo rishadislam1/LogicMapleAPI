@@ -76,6 +76,51 @@ public sealed class ProgrammeCatalogue(AdmissionsDb db, IInstitutions institutio
         await db.Set<Revision>().AsNoTracking().Where(r => r.ProgrammeId == id && (before == null || r.Number < before))
             .OrderByDescending(r => r.Number).Select(r => r.Number).Take(25).ToArrayAsync(ct);
 
+    public async Task<EligibilityPublication[]> EligibilityHistory(Guid id, int? before, CancellationToken ct) =>
+        await (from row in db.Set<Programme>().AsNoTracking()
+               join revision in db.Set<Revision>().AsNoTracking() on row.Id equals revision.ProgrammeId
+               where row.Id == id && (before == null || revision.Number < before)
+               orderby revision.Number descending
+               select new EligibilityPublication(revision.Number, revision.Action, revision.Written,
+                   !row.Archived && row.Published == revision.Number)).Take(25).ToArrayAsync(ct);
+
+    public async Task<EligibilityPage> Assess(AssessmentRequest input, CancellationToken ct)
+    {
+        EligibilityRules.Validate(input.Applicant, input.Age);
+        if (input.Programme == Guid.Empty || input.After == Guid.Empty || input.Programme != null && input.After != null ||
+            input.Programme == null && input.Age != null)
+            throw new InvalidProgramme("Select a programme before supplying an age or use the catalogue cursor.");
+        if (input.Programme is { } id)
+        {
+            var single = await Detail(id, false, null, ct);
+            return new(single == null ? [] : [EligibilityRules.Evaluate(single, input.Applicant, input.Age)], null);
+        }
+
+        const int size = 20;
+        var rows = from p in db.Set<Programme>().AsNoTracking().Include(p => p.Department)
+                   join r in db.Set<Revision>().AsNoTracking() on new { p.Id, Number = p.Published }
+                       equals new { Id = r.ProgrammeId, Number = (int?)r.Number }
+                   where !p.Archived && (input.After == null || p.Id.CompareTo(input.After.Value) > 0)
+                   select new { Programme = p, Revision = r };
+        if (input.Applicant.TargetLevel is { } level)
+        {
+            var filter = JsonSerializer.Serialize(new { draft = new { level } }, Json);
+            rows = rows.Where(x => EF.Functions.JsonContains(x.Revision.Payload, filter));
+        }
+        var batch = await rows.OrderBy(x => x.Programme.Id).Take(size + 1).ToArrayAsync(ct);
+        var candidates = batch.Take(size).ToArray();
+        var labels = (await institutions.Verified(candidates.Select(x => x.Programme.Department.InstitutionId).Distinct().ToArray(), ct))
+            .ToDictionary(x => x.Id);
+        var matches = candidates.Where(x => labels.ContainsKey(x.Programme.Department.InstitutionId)).Select(x =>
+        {
+            var snapshot = Decode(x.Revision);
+            return EligibilityRules.Evaluate(new(View(x.Programme, x.Revision, labels[x.Programme.Department.InstitutionId]),
+                snapshot.Draft, snapshot.Dates), input.Applicant, null);
+        }).OrderBy(x => x.Status switch { "matched" => 0, "needs-review" => 1, _ => 2 })
+            .ThenByDescending(x => x.PreferredMatched).ThenBy(x => x.Programme).ToArray();
+        return new(matches, batch.Length > size ? candidates[^1].Programme.Id : null);
+    }
+
     public async Task<PublishedProgrammeScope[]> PublishedScopes(Guid[] ids, CancellationToken ct)
     {
         if (ids.Length == 0) return [];
