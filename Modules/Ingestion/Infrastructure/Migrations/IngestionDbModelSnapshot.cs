@@ -23,6 +23,103 @@ namespace Ingestion.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Application.ErrorReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Area")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid>("ProgrammeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Resolution")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ResolvedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProgrammeId", "At");
+
+                    b.HasIndex("ResolvedAt", "At");
+
+                    b.ToTable("ErrorReports", "ingestion");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Application.QualityCheck", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("Cycle")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Missing")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("PreviousRecords")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int?>("Records")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("Run")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("At");
+
+                    b.HasIndex("SourceId", "Category", "Cycle", "At");
+
+                    b.ToTable("QualityChecks", "ingestion");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Domain.Source", b =>
                 {
                     b.Property<Guid>("Id")
@@ -539,6 +636,69 @@ namespace Ingestion.Infrastructure.Migrations
                     b.ToTable("ReconciledSubjects", "ingestion");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.RefreshCursor", b =>
+                {
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("Cycle")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ActiveRun")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Held")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("LastGoodAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastGoodDigest")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.PrimitiveCollection<string[]>("LastGoodIds")
+                        .HasColumnType("text[]");
+
+                    b.Property<DateTimeOffset>("NextCheck")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ObservedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Profile")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<bool>("Recoverable")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("SourceId", "Category", "Cycle");
+
+                    b.HasIndex("NextCheck");
+
+                    b.ToTable("RefreshCursors", "ingestion");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.SourceDecision", b =>
                 {
                     b.Property<Guid>("Id")
@@ -595,6 +755,15 @@ namespace Ingestion.Infrastructure.Migrations
                     b.HasKey("SourceId", "Number");
 
                     b.ToTable("Revisions", "ingestion");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Application.QualityCheck", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.RefreshCursor", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId", "Category", "Cycle")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.AcquisitionPage", b =>
@@ -682,6 +851,15 @@ namespace Ingestion.Infrastructure.Migrations
                     b.HasOne("LogicMaple.Modules.Ingestion.Infrastructure.ReconciledSubject", null)
                         .WithMany()
                         .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.RefreshCursor", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Ingestion.Domain.Source", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -11,6 +11,7 @@ public sealed class AcquisitionGate(IngestionDb db, TimeProvider clock) : IAcqui
         var source = await db.Sources.AsNoTracking().SingleOrDefaultAsync(s => s.Id == plan.SourceId, ct);
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         if (source == null) throw new AcquisitionFailure("unknown-permission");
+        if (plan.Scheduled && source.NextRun == null) throw new AcquisitionFailure("schedule-disabled");
         if (!source.Verified(today)) throw new AcquisitionFailure(source.State(today) is "pending" or "rejected"
             ? "unknown-permission" : source.State(today));
         var number = source.ApprovedRevision!.Value;

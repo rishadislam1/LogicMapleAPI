@@ -15,7 +15,7 @@ public sealed record FieldInput(Guid? InstitutionId, string Category, int Cycle,
 public sealed record InstitutionScope(Guid Id, string Destination, string Name);
 public sealed record ProgrammeScope(Guid Id, Guid InstitutionId, int Cycle, int Revision);
 public sealed record ProgrammeEvidence(Guid FieldId, string Category, string Field, string Value,
-    string Url, string Hash, string Pointer, DateOnly CheckedOn, string Attribution, int SourceRevision);
+    string Url, string Hash, string Pointer, DateOnly CheckedOn, string Attribution, int SourceRevision, string Freshness);
 
 public interface ISourceCatalogue
 {

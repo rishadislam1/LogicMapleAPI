@@ -77,6 +77,7 @@ public static class Program
         builder.Services.AddSources(connection);
         builder.Services.AddReconciliation(builder.Configuration);
         builder.Services.AddCountryExpansion(builder.Configuration);
+        builder.Services.AddScoped<DataQualityStore>();
         builder.Services.AddRealtime(builder.Configuration, connection);
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddSingleton(TimeProvider.System);
@@ -108,6 +109,7 @@ public static class Program
         app.MapSources();
         app.MapReconciliation();
         app.MapCountryExpansion();
+        app.MapDataQuality();
         app.MapRealtime();
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));

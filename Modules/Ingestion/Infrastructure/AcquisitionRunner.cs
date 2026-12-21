@@ -10,9 +10,13 @@ public sealed class AcquisitionRunner(IAcquisitionRights gate, IAcquisitionTrans
     private const long RawBudget = 24 * 1024 * 1024;
 
     public async Task<AcquisitionResult> StartAsync(AcquisitionPlan plan, CancellationToken ct, Action<Guid>? started = null)
+        => await StartAsync(plan, Guid.NewGuid(), null, ct, started);
+
+    internal async Task<AcquisitionResult> StartAsync(AcquisitionPlan plan, Guid run, int? rightsRevision,
+        CancellationToken ct, Action<Guid>? started = null)
     {
-        var rights = await gate.RequireAsync(plan, plan.Entry, null, false, ct);
-        var checkpoint = new Checkpoint(Guid.NewGuid(), plan, rights.Revision, plan.Entry.AbsoluteUri, 0, null, "pending");
+        var rights = await gate.RequireAsync(plan, plan.Entry, rightsRevision, false, ct);
+        var checkpoint = new Checkpoint(run, plan, rights.Revision, plan.Entry.AbsoluteUri, 0, null, "pending");
         await state.CreateAsync(checkpoint, ct);
         started?.Invoke(checkpoint.Id);
         return await Continue(checkpoint, ct);

@@ -3,7 +3,7 @@ using LogicMaple.Modules.Ingestion.Domain;
 namespace LogicMaple.Modules.Ingestion.Application;
 
 public enum FeedFormat { Api, Json, Csv, Xml, Spreadsheet, Html, Pdf, Sitemap, Image }
-public sealed record AcquisitionPlan(Guid SourceId, Uri Entry, FeedFormat Format, bool Render = false);
+public sealed record AcquisitionPlan(Guid SourceId, Uri Entry, FeedFormat Format, bool Render = false, bool Scheduled = false);
 public sealed record AcquisitionRights(int Revision, SourceTerms Terms);
 public sealed record Validator(string? ETag, DateTimeOffset? LastModified);
 public sealed record ParsedPage(int Items, string? Next, string[] Candidates);

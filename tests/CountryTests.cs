@@ -27,6 +27,9 @@ public sealed class CountryTests
         Assert.NotNull(paths["/v1/sources"]?["get"]);
         Assert.NotNull(paths["/v1/sources/coverage"]?["get"]);
         Assert.NotNull(paths["/v1/sources/{id}/decisions"]?["post"]);
+        Assert.NotNull(paths["/v1/data-quality"]?["get"]);
+        Assert.NotNull(paths["/v1/data-quality/bulk-review"]?["post"]);
+        Assert.NotNull(paths["/v1/data-reports"]?["post"]);
         document.Remove("servers");
         if (Environment.GetEnvironmentVariable("DIRECTORY_OPENAPI_OUTPUT") is { Length: > 0 } output)
             await System.IO.File.WriteAllTextAsync(output, document.ToJsonString(

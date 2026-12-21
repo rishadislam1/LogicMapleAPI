@@ -614,7 +614,8 @@
       "worker": {
         "type": "Project",
         "dependencies": {
-          "Directory.Infrastructure": "[1.0.0, )"
+          "Directory.Infrastructure": "[1.0.0, )",
+          "Ingestion.Infrastructure": "[1.0.0, )"
         }
       }
     }

@@ -16,7 +16,7 @@
     "evidenceUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
     "format": { "enum": ["api", "json", "csv", "xml", "html", "pdf"] },
     "locale": { "type": "string", "minLength": 2, "maxLength": 20 },
-    "category": { "enum": ["institutions", "programmes", "admissions", "fees", "scholarships", "visa", "deadlines"] },
+    "category": { "enum": ["institutions", "programmes", "admissions", "fees", "scholarships", "visa", "deadlines", "language", "fx"] },
     "cycle": { "type": "integer", "minimum": 2000, "maximum": 2100 },
     "nameColumn": { "$ref": "#/$defs/column" },
     "idColumn": { "$ref": "#/$defs/column" },

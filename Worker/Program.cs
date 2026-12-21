@@ -22,6 +22,7 @@ internal static class Program
                 builder.Configuration.GetValue("Jobs:Parallelism", 4),
                 TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(12)));
             builder.Services.AddHostedService<JobPump>();
+            if (!command) RefreshPump.Configure(builder, connection);
         }
         builder.Services.AddHostedService<Heartbeat>();
         using var host = builder.Build();

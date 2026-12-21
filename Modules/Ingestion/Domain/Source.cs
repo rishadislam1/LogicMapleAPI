@@ -5,7 +5,7 @@ public enum Permission { Unknown, Granted, Revoked }
 public static class Vocabulary
 {
     public static readonly string[] Categories =
-        ["institutions", "programmes", "admissions", "fees", "scholarships", "visa", "deadlines"];
+        ["institutions", "programmes", "admissions", "fees", "scholarships", "visa", "deadlines", "language", "fx"];
     public static readonly string[] Methods = ["api", "bulk-file", "permitted-page", "manual-import"];
 }
 

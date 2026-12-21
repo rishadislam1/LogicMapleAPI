@@ -181,6 +181,8 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock, ISourceCa
         if (!await InstitutionMatches(source.Destination, institution, ct)) return new(400, "institution-mismatch");
         if (!terms.Categories.Contains(input.Category) || !terms.Cycles.Contains(input.Cycle) || !terms.Fields.Contains(input.Field))
             return new(409, "outside-field-scope");
+        if (await DataQualityStore.IsHeldAsync(db, id, input.Category, input.Cycle, ct))
+            return new(409, "quality-hold");
         if (!terms.Allows(input.EvidenceUrl)) return new(409, "evidence-url-not-allowed");
         if (!SourceTerms.Sha256(input.EvidenceHash) || !SourceTerms.Text(input.Pointer, 500) ||
             !SourceTerms.Text(input.Subject, 200) || !SourceTerms.Text(input.Value, 2000) ||
@@ -271,10 +273,20 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock, ISourceCa
                                 select f).Take(500).ToArrayAsync(ct);
         var ids = candidates.Select(f => f.SourceId).Distinct().ToArray();
         var revisions = (await db.Revisions.AsNoTracking().Where(r => ids.Contains(r.SourceId)).ToArrayAsync(ct))
-            .ToDictionary(r => (r.SourceId, r.Number), r => r.Terms.Attribution);
+            .ToDictionary(r => (r.SourceId, r.Number), r => r.Terms);
+        var holds = (await db.Set<RefreshCursor>().AsNoTracking()
+            .Where(x => ids.Contains(x.SourceId) && x.Cycle == programme.Cycle && x.Held).ToArrayAsync(ct))
+            .Select(x => (x.SourceId, x.Category)).ToHashSet();
         return Latest(candidates).OrderBy(f => f.Category).ThenBy(f => f.Field).ThenBy(f => f.Id).Take(100)
-            .Select(f => new ProgrammeEvidence(f.Id, f.Category, f.Field, f.Value, f.EvidenceUrl, f.EvidenceHash,
-                f.Pointer, f.CheckedOn, revisions[(f.SourceId, f.Revision)], f.Revision)).ToArray();
+            .Select(f =>
+            {
+                var terms = revisions[(f.SourceId, f.Revision)];
+                var maxAge = (Math.Max(RefreshCadence.Hours(f.Category), terms.RefreshHours) + 23) / 24;
+                var freshness = holds.Contains((f.SourceId, f.Category)) ? "under-review" :
+                    today.DayNumber - f.CheckedOn.DayNumber >= maxAge ? "stale" : "current";
+                return new ProgrammeEvidence(f.Id, f.Category, f.Field, f.Value, f.EvidenceUrl, f.EvidenceHash,
+                    f.Pointer, f.CheckedOn, terms.Attribution, f.Revision, freshness);
+            }).ToArray();
     }
 
     private async Task<bool> InstitutionMatches(string destination, Guid? id, CancellationToken ct) =>

@@ -230,6 +230,9 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         var row = await Find(id, ct);
         if (row.Version != decision.Version) throw new ReconciliationFailure("review-changed", 409);
         await LockSource(row.SourceId, ct);
+        if (decision.Action is "approve" or "override" &&
+            await DataQualityStore.IsHeldAsync(db, row.SourceId, row.Category, row.Cycle, ct))
+            throw new ReconciliationFailure("quality-hold", 409);
         if (decision.Action != "rollback") await Rights(row.SourceId, row.Revision, row.Url, ct);
         if (decision.Action is "approve" or "override" &&
             await db.Set<ExtractionEvent>().AnyAsync(e => e.ReviewId == row.Id && e.Version == 1 && e.Actor == actor, ct))
