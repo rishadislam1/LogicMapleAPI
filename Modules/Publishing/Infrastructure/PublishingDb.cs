@@ -15,6 +15,15 @@ public sealed class PublishingDb(DbContextOptions<PublishingDb> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("publishing");
+        var hub = model.Entity<HubRow>();
+        hub.ToTable("video_hub", t => t.HasCheckConstraint("ck_hub_revision", "\"Revision\" > 0"));
+        hub.HasKey(x => x.Key);
+        hub.Property(x => x.Key).ValueGeneratedNever();
+        hub.Property(x => x.Revision).IsConcurrencyToken();
+        var reports = model.Entity<HubReportRow>();
+        reports.ToTable("video_reports");
+        reports.HasKey(x => new { x.Video, x.Reporter });
+        reports.HasIndex(x => x.Created);
         var library = model.Entity<ReadingRow>();
         library.ToTable("reading_libraries", t => t.HasCheckConstraint("ck_reading_revision", "\"Revision\" > 0"));
         library.HasKey(x => x.Owner);
@@ -44,3 +53,5 @@ public sealed class PublishingFactory : IDesignTimeDbContextFactory<PublishingDb
 }
 internal sealed record TutorialRow(Guid Id, int Revision, string Title, string Draft, string? LiveTitle, string? Live, Guid Actor, DateTimeOffset Updated);
 internal sealed record ReadingRow(Guid Owner, int Revision, string Payload);
+internal sealed record HubRow(Guid Key, int Revision, string Content, Guid Actor, DateTimeOffset Updated);
+internal sealed record HubReportRow(Guid Video, Guid Reporter, string Reason, DateTimeOffset Created);

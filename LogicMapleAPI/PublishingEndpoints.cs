@@ -31,6 +31,7 @@ internal static class PublishingEndpoints
             { return Results.Conflict(); }
             catch (NpgsqlException) { return Results.Problem(statusCode: 503); }
         });
+        publishing.MapVideoHub();
         var library = publishing.MapGroup("/me/reading").RequireAuthorization();
         library.MapGet("/", (ClaimsPrincipal user, ReadingStore store, CancellationToken ct) =>
             store.Get(Actor(user), ct));

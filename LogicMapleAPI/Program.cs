@@ -79,6 +79,8 @@ public static class Program
         {
             if (!string.IsNullOrWhiteSpace(connection)) PublishingDb.Configure(options, connection);
         });
+        builder.Services.AddScoped<HubStore>();
+        builder.Services.AddScoped<PublicPlayback>();
         builder.Services.AddScoped<ArticleStore>();
         builder.Services.AddScoped<TutorialStore>();
         builder.Services.AddScoped<ReadingStore>();

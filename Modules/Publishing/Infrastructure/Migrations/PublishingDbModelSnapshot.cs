@@ -120,6 +120,55 @@ namespace Publishing.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.HubReportRow", b =>
+                {
+                    b.Property<Guid>("Video")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Reporter")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Video", "Reporter");
+
+                    b.HasIndex("Created");
+
+                    b.ToTable("video_reports", "publishing");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.HubRow", b =>
+                {
+                    b.Property<Guid>("Key")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Updated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("video_hub", "publishing", t =>
+                        {
+                            t.HasCheckConstraint("ck_hub_revision", "\"Revision\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.ReadingRow", b =>
                 {
                     b.Property<Guid>("Owner")
