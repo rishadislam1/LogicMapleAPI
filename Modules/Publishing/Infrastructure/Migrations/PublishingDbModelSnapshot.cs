@@ -120,6 +120,28 @@ namespace Publishing.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.ReadingRow", b =>
+                {
+                    b.Property<Guid>("Owner")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Owner");
+
+                    b.ToTable("reading_libraries", "publishing", t =>
+                        {
+                            t.HasCheckConstraint("ck_reading_revision", "\"Revision\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.TutorialRow", b =>
                 {
                     b.Property<Guid>("Id")

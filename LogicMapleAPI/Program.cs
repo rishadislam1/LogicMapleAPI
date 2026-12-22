@@ -81,6 +81,7 @@ public static class Program
         });
         builder.Services.AddScoped<ArticleStore>();
         builder.Services.AddScoped<TutorialStore>();
+        builder.Services.AddScoped<ReadingStore>();
         builder.Services.AddMedia(connection);
         builder.Services.AddSources(connection);
         builder.Services.AddReconciliation(builder.Configuration);

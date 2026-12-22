@@ -31,6 +31,13 @@ internal static class PublishingEndpoints
             { return Results.Conflict(); }
             catch (NpgsqlException) { return Results.Problem(statusCode: 503); }
         });
+        var library = publishing.MapGroup("/me/reading").RequireAuthorization();
+        library.MapGet("/", (ClaimsPrincipal user, ReadingStore store, CancellationToken ct) =>
+            store.Get(Actor(user), ct));
+        library.MapPost("/", (ClaimsPrincipal user, ReadingChange change, ReadingStore store, CancellationToken ct) =>
+            store.Save(Actor(user), change, ct)).WithMetadata(new RequestSizeLimitAttribute(524288));
+        library.MapGet("/offline/{page:guid}", (Guid page, ReadingStore store, CancellationToken ct) =>
+            store.Download(page, ct));
         var books = publishing.MapGroup("/tutorials");
         books.MapGet("/", (string? q, int? page, TutorialStore store, CancellationToken ct) =>
             store.List(false, false, q, page ?? 0, ct));
