@@ -121,6 +121,94 @@ namespace Media.Infrastructure.Migrations
                     b.ToTable("Uses", "media");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Media.Infrastructure.VideoPart", b =>
+                {
+                    b.Property<Guid>("Video")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<byte[]>("Bytes")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("Video", "Name");
+
+                    b.ToTable("VideoPart", "media");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Media.Infrastructure.VideoRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Changed")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Metadata")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Offset")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Owner")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("Product")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Size")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("State", "Changed");
+
+                    b.ToTable("videos", "media", t =>
+                        {
+                            t.HasCheckConstraint("ck_video_bytes", "\"Offset\" BETWEEN 0 AND \"Size\" AND \"Size\" BETWEEN 12 AND 67108864");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Media.Infrastructure.WatchRow", b =>
+                {
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Video")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Member", "Video");
+
+                    b.HasIndex("Video");
+
+                    b.ToTable("WatchRow", "media");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Media.Infrastructure.Asset", b =>
                 {
                     b.OwnsOne("LogicMaple.Modules.Media.Application.Details", "Metadata", b1 =>
@@ -176,6 +264,24 @@ namespace Media.Infrastructure.Migrations
                         .WithMany("Uses")
                         .HasForeignKey("AssetId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Media.Infrastructure.VideoPart", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Media.Infrastructure.VideoRow", null)
+                        .WithMany()
+                        .HasForeignKey("Video")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Media.Infrastructure.WatchRow", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Media.Infrastructure.VideoRow", null)
+                        .WithMany()
+                        .HasForeignKey("Video")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

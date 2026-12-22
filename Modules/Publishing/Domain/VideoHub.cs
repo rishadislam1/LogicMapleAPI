@@ -4,7 +4,7 @@ namespace LogicMaple.Modules.Publishing.Domain;
 
 public sealed record HubChannel(Guid Id, string Name, bool Visible);
 public sealed record HubVideo(Guid Id, Guid Channel, string Title, string Category, string Topic,
-    int Seconds, DateOnly Released, Guid Poster, Guid? Asset, string? Youtube, bool Visible, bool Rights, bool Broken);
+    int Seconds, DateOnly Released, Guid Poster, Guid? Asset, string? Youtube, bool Visible, bool Rights, bool Broken, Guid? Stream = null);
 public sealed record HubPlaylist(Guid Id, string Name, bool Visible, Guid[] Videos);
 public sealed record HubCatalogue(HubChannel[] Channels, HubVideo[] Videos, HubPlaylist[] Playlists)
 {
@@ -21,7 +21,8 @@ public sealed record HubCatalogue(HubChannel[] Channels, HubVideo[] Videos, HubP
             if (video == null || Duplicate(video.Id) || !Channels.Any(x => x.Id == video.Channel) ||
                 Invalid(video.Title) || Invalid(video.Category) || Invalid(video.Topic) || video.Seconds is < 1 or > 86400 ||
                 video.Released == default || video.Poster == Guid.Empty || video.Asset == Guid.Empty ||
-                (video.Asset == null) == (video.Youtube == null) ||
+                video.Stream == Guid.Empty ||
+                (video.Asset.HasValue ? 1 : 0) + (video.Stream.HasValue ? 1 : 0) + (video.Youtube != null ? 1 : 0) != 1 ||
                 video.Youtube != null && !Regex.IsMatch(video.Youtube, @"\A[A-Za-z0-9_-]{11}\z"))
                 throw new ArgumentException("Invalid video or source");
         foreach (var list in Playlists)

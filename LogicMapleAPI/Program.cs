@@ -47,6 +47,23 @@ public static class Program
             await scope.ServiceProvider.GetRequiredService<PublishingDb>().Database.MigrateAsync();
             return;
         }
+        if (args is ["--video-worker"])
+        {
+            await using var app = CreateApp([]);
+            using var stop = new CancellationTokenSource();
+            Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
+            try
+            {
+                while (!stop.IsCancellationRequested)
+                {
+                    await using var scope = app.Services.CreateAsyncScope();
+                    if (!await scope.ServiceProvider.GetRequiredService<VideoJob>().Run(stop.Token))
+                        await Task.Delay(TimeSpan.FromSeconds(3), stop.Token);
+                }
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested) { return; }
+            return;
+        }
         if (args is ["--cleanup-media"])
         {
             await using var app = CreateApp([]);
@@ -85,6 +102,9 @@ public static class Program
         builder.Services.AddScoped<TutorialStore>();
         builder.Services.AddScoped<ReadingStore>();
         builder.Services.AddMedia(connection);
+        builder.Services.AddScoped<VideoStore>();
+        builder.Services.AddScoped<VideoJob>();
+        builder.Services.AddSingleton<LogicMaple.Modules.Media.Application.IVideoEncoder, VideoEncoder>();
         builder.Services.AddSources(connection);
         builder.Services.AddReconciliation(builder.Configuration);
         builder.Services.AddCountryExpansion(builder.Configuration);
@@ -120,6 +140,7 @@ public static class Program
         var app = builder.Build();
         app.MapAccounts();
         app.MapMedia();
+        app.MapVideos();
         app.MapSources();
         app.MapReconciliation();
         app.MapCountryExpansion();

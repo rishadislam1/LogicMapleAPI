@@ -60,6 +60,10 @@ public sealed partial class DirectoryPostgresTests
         Assert.Equal(HttpStatusCode.Forbidden, (await member.Post(cms, edition)).StatusCode);
         Assert.Throws<ArgumentException>(() => (catalogue with { Videos = [second with { Youtube = "https://example.org" }] }).Validate());
         Assert.Throws<ArgumentException>(() => (catalogue with { Playlists = [list with { Videos = [first.Id, first.Id] }] }).Validate());
+        var stream = first with { Asset = null, Stream = Guid.NewGuid() };
+        var streaming = edition with { Catalogue = catalogue with { Videos = [stream, second] } };
+        Assert.Equal(HttpStatusCode.BadRequest, (await editor.Post(cms, streaming)).StatusCode);
+        Assert.Throws<ArgumentException>(() => (catalogue with { Videos = [first with { Stream = stream.Stream }] }).Validate());
         (await editor.Post(cms, edition)).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.Conflict, (await editor.Post(cms, edition)).StatusCode);
         async Task<HubCatalogue> Browse() => (await (await guest.Get(hub)).Content.ReadFromJsonAsync<HubCatalogue>())!;

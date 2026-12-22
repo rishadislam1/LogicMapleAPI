@@ -35,7 +35,14 @@ internal static class VideoHubEndpoints
             new[] { "editor", "owner", "administrator" }.Any(role => Access.HasRole(context.HttpContext.User, role))
                 ? await next(context) : Results.Forbid());
         cms.MapGet("/", (HubStore store, CancellationToken ct) => store.Workspace(ct));
-        cms.MapPost("/", (HubEdition input, ClaimsPrincipal user, HubStore store, CancellationToken ct) =>
-            store.Publish(Member(user), input, ct)).WithMetadata(new RequestSizeLimitAttribute(2097152));
+        cms.MapPost("/", async (HubEdition input, ClaimsPrincipal user, HubStore store, VideoStore media, CancellationToken ct) =>
+        {
+            ArgumentNullException.ThrowIfNull(input.Catalogue);
+            input.Catalogue.Validate();
+            var ids = input.Catalogue.Videos.Where(v => v.Stream.HasValue && !v.Broken && v.Rights && v.Visible)
+                .Select(v => v.Stream!.Value).Distinct().ToArray();
+            await media.RequirePublicStreams(ids, ct);
+            return await store.Publish(Member(user), input, ct);
+        }).WithMetadata(new RequestSizeLimitAttribute(2097152));
     }
 }

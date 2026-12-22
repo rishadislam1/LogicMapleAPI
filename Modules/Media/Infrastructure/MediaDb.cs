@@ -38,6 +38,16 @@ public sealed class MediaDb(DbContextOptions<MediaDb> options) : DbContext(optio
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("media");
+        var video = model.Entity<VideoRow>();
+        video.ToTable("videos", t => t.HasCheckConstraint("ck_video_bytes", "\"Offset\" BETWEEN 0 AND \"Size\" AND \"Size\" BETWEEN 12 AND 67108864"));
+        video.HasKey(x => x.Id);
+        video.Property(x => x.Version).IsRowVersion();
+        video.HasIndex(x => new { x.State, x.Changed });
+        model.Entity<VideoPart>().HasKey(x => new { x.Video, x.Name });
+        model.Entity<VideoPart>().HasOne<VideoRow>().WithMany().HasForeignKey(x => x.Video);
+        model.Entity<WatchRow>().HasKey(x => new { x.Member, x.Video });
+        model.Entity<WatchRow>().HasOne<VideoRow>().WithMany().HasForeignKey(x => x.Video);
+        model.Entity<WatchRow>().Property(x => x.Revision).IsConcurrencyToken();
         var asset = model.Entity<Asset>();
         asset.Property(a => a.Version).IsRowVersion();
         asset.OwnsOne(a => a.Metadata, d => d.HasIndex(m => m.Folder));
@@ -78,3 +88,19 @@ public sealed class MediaFactory : IDesignTimeDbContextFactory<MediaDb>
         return new MediaDb(options.Options);
     }
 }
+
+internal sealed class VideoRow
+{
+    public Guid Id { get; init; }
+    public Guid Owner { get; init; }
+    public Guid? Product { get; init; }
+    public required string Metadata { get; init; }
+    public int Size { get; init; }
+    public int Offset { get; set; }
+    public string State { get; set; } = "uploading";
+    public int Attempts { get; set; }
+    public DateTimeOffset Changed { get; set; }
+    public uint Version { get; set; }
+}
+internal sealed record VideoPart(Guid Video, string Name, byte[] Bytes);
+internal sealed record WatchRow(Guid Member, Guid Video, int Revision, string Payload);
