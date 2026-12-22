@@ -15,6 +15,11 @@ public sealed class PublishingDb(DbContextOptions<PublishingDb> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("publishing");
+        var books = model.Entity<TutorialRow>();
+        books.ToTable("tutorials", t => t.HasCheckConstraint("ck_tutorial_revision", "\"Revision\" > 0"));
+        books.HasKey(x => x.Id);
+        books.Property(x => x.Revision).IsConcurrencyToken();
+        books.HasIndex(x => new { x.LiveTitle, x.Id });
         var rows = model.Entity<ArticleRow>();
         rows.ToTable("editions", t => t.HasCheckConstraint("ck_revision", "\"Revision\" > 0"));
         rows.HasKey(x => new { x.Id, x.Revision });
@@ -33,3 +38,4 @@ public sealed class PublishingFactory : IDesignTimeDbContextFactory<PublishingDb
         return new(options.Options);
     }
 }
+internal sealed record TutorialRow(Guid Id, int Revision, string Title, string Draft, string? LiveTitle, string? Live, Guid Actor, DateTimeOffset Updated);

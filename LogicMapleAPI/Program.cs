@@ -80,6 +80,7 @@ public static class Program
             if (!string.IsNullOrWhiteSpace(connection)) PublishingDb.Configure(options, connection);
         });
         builder.Services.AddScoped<ArticleStore>();
+        builder.Services.AddScoped<TutorialStore>();
         builder.Services.AddMedia(connection);
         builder.Services.AddSources(connection);
         builder.Services.AddReconciliation(builder.Configuration);

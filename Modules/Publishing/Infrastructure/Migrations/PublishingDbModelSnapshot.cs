@@ -119,6 +119,46 @@ namespace Publishing.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_revision", "\"Revision\" > 0");
                         });
                 });
+
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.TutorialRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Draft")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Live")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LiveTitle")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Updated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LiveTitle", "Id");
+
+                    b.ToTable("tutorials", "publishing", t =>
+                        {
+                            t.HasCheckConstraint("ck_tutorial_revision", "\"Revision\" > 0");
+                        });
+                });
 #pragma warning restore 612, 618
         }
     }

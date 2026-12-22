@@ -16,8 +16,8 @@ internal static class PublishingEndpoints
 
     public static void MapPublishing(this WebApplication app, bool configured)
     {
-        var root = app.MapGroup("/v1/articles").WithTags("Publishing").RequireRateLimiting("public-search");
-        root.AddEndpointFilter(async (context, next) =>
+        var publishing = app.MapGroup("/v1").WithTags("Publishing").RequireRateLimiting("public-search");
+        publishing.AddEndpointFilter(async (context, next) =>
         {
             var http = context.HttpContext;
             http.Response.Headers.CacheControl = "no-store";
@@ -31,6 +31,23 @@ internal static class PublishingEndpoints
             { return Results.Conflict(); }
             catch (NpgsqlException) { return Results.Problem(statusCode: 503); }
         });
+        var books = publishing.MapGroup("/tutorials");
+        books.MapGet("/", (string? q, int? page, TutorialStore store, CancellationToken ct) =>
+            store.List(false, false, q, page ?? 0, ct));
+        books.MapGet("/{id:guid}", (Guid id, TutorialStore store, CancellationToken ct) => store.Read(id, false, ct));
+        var edits = books.MapGroup("/cms").RequireAuthorization();
+        edits.AddEndpointFilter(async (context, next) =>
+        {
+            var user = context.HttpContext.User;
+            return Publisher(user) || Access.HasRole(user, "editor") ? await next(context) : Results.Forbid();
+        });
+        edits.MapGet("/", (string? q, int? page, ClaimsPrincipal user, TutorialStore store, CancellationToken ct) =>
+            store.List(true, Publisher(user), q, page ?? 0, ct));
+        edits.MapGet("/{id:guid}", (Guid id, TutorialStore store, CancellationToken ct) => store.Read(id, true, ct));
+        edits.MapPost("/", (SaveBook input, ClaimsPrincipal user, TutorialStore store, CancellationToken ct) =>
+            store.Save(input, Actor(user), Publisher(user), ct)).WithMetadata(new RequestSizeLimitAttribute(524288));
+
+        var root = publishing.MapGroup("/articles");
         root.MapGet("/", (string? q, string? language, int? page, ArticleStore store, CancellationToken ct) =>
             store.Browse(false, null, q, language, page ?? 0, ct));
         root.MapGet("/read/{language}/{slug}", (string language, string slug, ArticleStore store, CancellationToken ct) =>
