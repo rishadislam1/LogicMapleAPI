@@ -88,6 +88,17 @@ public sealed partial class DirectoryPostgresTests
         await Save(save with { Expected = 7, Action = "review" });
         await Save(publish with { Expected = 8 });
         Assert.Equal("second", (await future.Read("en", "first", default)).Edition.Content.Slug);
+        var sibling = await Save(create with { Content = Essay with { Slug = "later" } });
+        Assert.Null((await future.Read("en", "second", default)).Position!.Next);
+        await Save(create with { Id = sibling.Id, Expected = 1, Action = "review" });
+        await Save(publish with { Id = sibling.Id, Expected = 2 });
+        var position = (await future.Read("en", "second", default)).Position!;
+        Assert.Equal(2, position.Total);
+        Assert.Equal("later", position.Previous ?? position.Next);
+        Assert.Equal("second", (await future.Read("en", "later", default)).Position!.Next ??
+            (await future.Read("en", "later", default)).Position!.Previous);
+        await Save(save with { Id = sibling.Id, Expected = 3, Action = "unpublish" });
+        Assert.Equal(1, (await future.Read("en", "second", default)).Position!.Total);
         var restored = await Save(save with { Expected = 9, Action = "rollback", Restore = 1 });
         Assert.Equal("first", restored.Content.Slug);
         await Save(save with { Expected = 10, Action = "unpublish" });

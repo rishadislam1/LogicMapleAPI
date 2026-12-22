@@ -44,7 +44,21 @@ public sealed class ArticleStore(PublishingDb db, TimeProvider clock)
             Rows.Any(old => old.Id == x.Id && old.Slug == slug && old.Release <= now && old.Action != "unpublish" &&
                 !Rows.Any(cancel => cancel.Id == old.Id && cancel.Revision > old.Revision && cancel.Release <= old.Release)), ct)
             ?? throw new KeyNotFoundException();
-        return new(View(row), await Summaries(live.Where(x => x.Family == row.Family && x.Id != row.Id)).ToArrayAsync(ct));
+        SeriesPosition? position = null;
+        if (!string.IsNullOrWhiteSpace(row.Series))
+        {
+            var series = live.Where(x => x.Language == row.Language && x.Series == row.Series);
+            var before = series.Where(x => x.Release < row.Release ||
+                (x.Release == row.Release && string.Compare(x.Slug, row.Slug) < 0));
+            var after = series.Where(x => x.Release > row.Release ||
+                (x.Release == row.Release && string.Compare(x.Slug, row.Slug) > 0));
+            var previous = await before.OrderByDescending(x => x.Release).ThenByDescending(x => x.Slug)
+                .Select(x => x.Slug).FirstOrDefaultAsync(ct);
+            var next = await after.OrderBy(x => x.Release).ThenBy(x => x.Slug)
+                .Select(x => x.Slug).FirstOrDefaultAsync(ct);
+            position = new(previous, next, 1 + await before.CountAsync(ct), await series.CountAsync(ct));
+        }
+        return new(View(row), await Summaries(live.Where(x => x.Family == row.Family && x.Id != row.Id)).ToArrayAsync(ct), position);
     }
 
     public async Task<Edition> Draft(Guid id, int? revision, Guid? author, CancellationToken ct) =>
