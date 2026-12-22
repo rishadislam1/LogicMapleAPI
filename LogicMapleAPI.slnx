@@ -15,6 +15,9 @@
   <Project Path="Modules/Media/Infrastructure/Media.Infrastructure.csproj" />
   <Project Path="Modules/Notifications/Application/Notifications.Application.csproj" />
   <Project Path="Modules/Notifications/Infrastructure/Notifications.Infrastructure.csproj" />
+  <Project Path="Modules/Publishing/Application/Publishing.Application.csproj" />
+  <Project Path="Modules/Publishing/Domain/Publishing.Domain.csproj" />
+  <Project Path="Modules/Publishing/Infrastructure/Publishing.Infrastructure.csproj" />
   <Project Path="tests/Foundation.Tests.csproj" />
   <Project Path="LogicMapleAPI/LogicMapleAPI.csproj" />
   <Project Path="Worker/Worker.csproj" />

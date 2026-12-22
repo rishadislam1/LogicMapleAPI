@@ -266,6 +266,26 @@
           "Notifications.Application": "[1.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
+      },
+      "publishing.application": {
+        "type": "Project",
+        "dependencies": {
+          "Publishing.Domain": "[1.0.0, )"
+        }
+      },
+      "publishing.domain": {
+        "type": "Project",
+        "dependencies": {
+          "LogicMaple.Contracts": "[1.0.0, )"
+        }
+      },
+      "publishing.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )",
+          "Publishing.Application": "[1.0.0, )"
+        }
       }
     }
   }

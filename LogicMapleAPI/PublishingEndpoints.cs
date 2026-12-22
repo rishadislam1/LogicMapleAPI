@@ -1,0 +1,54 @@
+using System.Security.Claims;
+using LogicMaple.Modules.Accounts.Application;
+using LogicMaple.Modules.Publishing.Application;
+using LogicMaple.Modules.Publishing.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace LogicMaple.Api;
+
+internal static class PublishingEndpoints
+{
+    static bool Publisher(ClaimsPrincipal user) => new[] { "reviewer", "owner", "administrator" }.Any(r => Access.HasRole(user, r));
+    static Guid Actor(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    static Guid? Author(ClaimsPrincipal user) => Publisher(user) || Access.HasRole(user, "editor") ? null : Actor(user);
+
+    public static void MapPublishing(this WebApplication app, bool configured)
+    {
+        var root = app.MapGroup("/v1/articles").WithTags("Publishing").RequireRateLimiting("public-search");
+        root.AddEndpointFilter(async (context, next) =>
+        {
+            var http = context.HttpContext;
+            http.Response.Headers.CacheControl = "no-store";
+            if (!configured) return Results.Problem(statusCode: 503);
+            try { return await next(context); }
+            catch (KeyNotFoundException) { return Results.NotFound(); }
+            catch (UnauthorizedAccessException) { return Results.Forbid(); }
+            catch (ArgumentException ex) { return Results.Problem(statusCode: 400, title: ex.Message); }
+            catch (RevisionConflict) { return Results.Conflict(); }
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
+            { return Results.Conflict(); }
+            catch (NpgsqlException) { return Results.Problem(statusCode: 503); }
+        });
+        root.MapGet("/", (string? q, string? language, int? page, ArticleStore store, CancellationToken ct) =>
+            store.Browse(false, null, q, language, page ?? 0, ct));
+        root.MapGet("/read/{language}/{slug}", (string language, string slug, ArticleStore store, CancellationToken ct) =>
+            store.Read(language, slug, ct));
+        var cms = root.MapGroup("/cms").RequireAuthorization();
+        cms.AddEndpointFilter(async (context, next) =>
+        {
+            var user = context.HttpContext.User;
+            return Publisher(user) || Access.HasRole(user, "author") || Access.HasRole(user, "editor")
+                ? await next(context) : Results.Forbid();
+        });
+        cms.MapGet("/access", (ClaimsPrincipal user) => new EditorialAccess(Publisher(user)));
+        cms.MapGet("/", (string? q, int? page, ClaimsPrincipal user, ArticleStore store, CancellationToken ct) =>
+            store.Browse(true, Author(user), q, null, page ?? 0, ct));
+        cms.MapGet("/{id:guid}", (Guid id, int? revision, ClaimsPrincipal user, ArticleStore store, CancellationToken ct) =>
+            store.Draft(id, revision, Author(user), ct));
+        cms.MapPost("/", (ArticleCommand input, ClaimsPrincipal user, ArticleStore store, CancellationToken ct) =>
+            store.Write(input, Actor(user), Author(user), Publisher(user), ct))
+            .WithMetadata(new RequestSizeLimitAttribute(524288));
+    }
+}

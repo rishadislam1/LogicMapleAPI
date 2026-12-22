@@ -1,5 +1,6 @@
 using LogicMaple.Modules.Media.Infrastructure;
 using LogicMaple.Modules.Admissions.Infrastructure;
+using LogicMaple.Modules.Publishing.Infrastructure;
 using LogicMaple.Modules.Ingestion.Infrastructure;
 using LogicMaple.Modules.Notifications.Infrastructure;
 using LogicMaple.Modules.Accounts.Infrastructure;
@@ -43,6 +44,7 @@ public static class Program
             await scope.ServiceProvider.GetRequiredService<NotificationsDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<IngestionDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<AdmissionsDb>().Database.MigrateAsync();
+            await scope.ServiceProvider.GetRequiredService<PublishingDb>().Database.MigrateAsync();
             return;
         }
         if (args is ["--cleanup-media"])
@@ -73,6 +75,11 @@ public static class Program
         var connection = builder.Configuration.GetConnectionString("Postgres");
         builder.Services.AddAccounts(connection);
         builder.Services.AddAdmissions(connection);
+        builder.Services.AddDbContext<PublishingDb>(options =>
+        {
+            if (!string.IsNullOrWhiteSpace(connection)) PublishingDb.Configure(options, connection);
+        });
+        builder.Services.AddScoped<ArticleStore>();
         builder.Services.AddMedia(connection);
         builder.Services.AddSources(connection);
         builder.Services.AddReconciliation(builder.Configuration);
@@ -117,6 +124,7 @@ public static class Program
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));
         app.MapAdmissions(!string.IsNullOrWhiteSpace(connection));
+        app.MapPublishing(!string.IsNullOrWhiteSpace(connection));
         app.MapPublicSearch(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();
