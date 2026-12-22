@@ -1,0 +1,90 @@
+{
+  "country": "AT",
+  "reviewed": "2026-12-22",
+  "nextReview": "2027-01-21",
+  "status": "research-only",
+  "permittedFields": [],
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "at-bmfwf",
+      "publisher": "BMFWF",
+      "language": "de",
+      "category": "institutions",
+      "url": "https://www.bmfwf.gv.at/wissenschaft/hochschulsystem.html",
+      "blocker": "Sector counts only. No reviewed reusable register export",
+      "proposedIntervalHours": 720,
+      "enabled": false
+    },
+    {
+      "id": "at-studienwahl",
+      "publisher": "BMFWF with OeAD",
+      "language": "de",
+      "category": "programmes",
+      "url": "https://www.studienwahl.at/",
+      "blocker": "Prior consent required by imprint",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "at-vienna",
+      "publisher": "University of Vienna",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://studieren.univie.ac.at/en/applying-for-a-programme/deadlines",
+      "blocker": "No reuse grant verified for scoped application periods",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "at-fhooe",
+      "publisher": "FH Upper Austria",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://fh-ooe.at/en/application-admission/application",
+      "blocker": "Visa and programme exceptions require review. No export rights verified",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "at-fees",
+      "publisher": "University of Vienna",
+      "language": "en",
+      "category": "fees",
+      "url": "https://studieren.univie.ac.at/en/studying-and-learning/financial-matters/amount-of-the-tuition-fee/students-union-fee/",
+      "blocker": "No approved tuition export or retention terms",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "at-grants",
+      "publisher": "OeAD",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://grants.at/en/what-is-grantsat",
+      "blocker": "Database and sponsor permissions unverified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "at-residence",
+      "publisher": "OeAD",
+      "language": "en",
+      "category": "visa",
+      "url": "https://oead.at/en/to-austria/entry-and-residence/residence-permit-student-no-mobility-programme",
+      "blocker": "Guidance only. No approved republication scope",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "at-delhi",
+      "publisher": "BMEIA embassy New Delhi",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.bmeia.gv.at/en/austrian-embassy-new-delhi/travels-to-austria/studying-in-austria",
+      "blocker": "Jurisdiction-specific guidance without verified reuse rights",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    }
+  ]
+}

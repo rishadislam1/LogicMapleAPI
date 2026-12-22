@@ -1,0 +1,141 @@
+{
+  "country": "GB",
+  "reviewed": "2026-12-22",
+  "nextReview": "2027-01-21",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "gb-wls",
+      "publisher": "GOV.UK",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.gov.uk/check-university-award-degree/recognised-bodies-wales",
+      "licence": "OGL 3.0",
+      "blocker": "Recognition only",
+      "proposedIntervalHours": 720,
+      "enabled": false
+    },
+    {
+      "id": "gb-sct",
+      "publisher": "Scottish Government",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.gov.scot/policies/universities/",
+      "licence": "OGL 3.0",
+      "blocker": "Separate validation from awarding powers",
+      "proposedIntervalHours": 720,
+      "enabled": false
+    },
+    {
+      "id": "gb-nir",
+      "publisher": "Department for the Economy",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.economy-ni.gov.uk/articles/higher-education-policy",
+      "licence": "OGL",
+      "blocker": "Separate listed providers and awarders",
+      "proposedIntervalHours": 720,
+      "enabled": false
+    },
+    {
+      "id": "gb-eng",
+      "publisher": "Office for Students",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.officeforstudents.org.uk/for-providers/registering-with-the-ofs/the-ofs-register/",
+      "licence": "OGL subject to exceptions",
+      "blocker": "No reviewed bulk file",
+      "proposedIntervalHours": 720,
+      "enabled": false
+    },
+    {
+      "id": "gb-hesa",
+      "publisher": "HESA / Jisc",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://www.hesa.ac.uk/data-and-analysis/discover-uni-dataset",
+      "licence": "CC BY 4.0",
+      "blocker": "Access challenge. Use existing Discover Uni baseline",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "gb-du",
+      "publisher": "Discover Uni funding bodies",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://discoveruni.gov.uk/about-discover-uni/",
+      "licence": "unverified",
+      "blocker": "Do not scrape or duplicate HESA",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "gb-ucas",
+      "publisher": "UCAS Media",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.ucas.com/business/brands/courses-data-service",
+      "licence": "unverified",
+      "blocker": "No contract verified",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "gb-ox",
+      "publisher": "University of Oxford",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.ox.ac.uk/admissions/graduate/application-guide/starting-your-application/when-to-apply",
+      "licence": "unverified",
+      "blocker": "Postgraduate course deadlines need independent review",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "gb-fees",
+      "publisher": "University of Oxford",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding",
+      "licence": "unverified",
+      "blocker": "Faculty, fee status and year required. Lead only",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "gb-funding",
+      "publisher": "Chevening",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://www.chevening.org/scholarships/",
+      "licence": "unverified",
+      "blocker": "Award-specific permission and country scope pending",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "gb-visa",
+      "publisher": "UKVI",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.gov.uk/student-visa/apply-online",
+      "licence": "OGL subject to exceptions",
+      "blocker": "No applicant or portal access",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "gb-vac",
+      "publisher": "GOV.UK",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.gov.uk/find-a-visa-application-centre",
+      "licence": "OGL subject to exceptions",
+      "blocker": "Check local jurisdiction separately",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    }
+  ]
+}

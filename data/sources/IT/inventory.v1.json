@@ -1,0 +1,90 @@
+{
+  "country": "IT",
+  "reviewed": "2026-12-22",
+  "nextReview": "2027-01-21",
+  "status": "research-only",
+  "permittedFields": [],
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "it-mur",
+      "publisher": "MUR",
+      "language": "it",
+      "category": "institutions",
+      "url": "https://www.mur.gov.it/it/aree-tematiche/universita/le-universita",
+      "blocker": "No verified row-level redistribution grant for the register",
+      "proposedIntervalHours": 720,
+      "enabled": false
+    },
+    {
+      "id": "it-universitaly",
+      "publisher": "MUR / Universitaly",
+      "language": "it",
+      "category": "programmes",
+      "url": "https://www.universitaly.it/",
+      "blocker": "Reserved rights, no approved catalogue export",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "it-pre",
+      "publisher": "MUR / Universitaly",
+      "language": "it",
+      "category": "admissions",
+      "url": "https://www.universitaly.it/it/studenti-stranieri",
+      "blocker": "Reserved rights, public procedures only, no applicant access",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "it-unibo-call",
+      "publisher": "University of Bologna",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://corsi.unibo.it/2cycle/BusinessAnalytics/how-to-enrol",
+      "blocker": "No export permission verified, portal excluded",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "it-unibo-fees",
+      "publisher": "University of Bologna",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.unibo.it/en/study/enrolment-fees-and-other-procedures/degree-programmes/tuition-fees-and-exemptions/fees-and-exemptions-amounts-deadlines",
+      "blocker": "Fee scope and reuse require independent verification",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "it-ergo",
+      "publisher": "ER.GO Emilia-Romagna",
+      "language": "it",
+      "category": "scholarships",
+      "url": "https://www.er-go.it/cosa-fare-per/bandi-di-concorso/leggi-il-bando",
+      "blocker": "Regional only, no licensed export verified",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "it-maeci",
+      "publisher": "MAECI",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.esteri.it/en/ministero/sportello_info/domandefrequenti/studiare-in-italia/",
+      "blocker": "Protected material, no approved scope",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "it-dhaka",
+      "publisher": "Italian Embassy in Dhaka",
+      "language": "it",
+      "category": "visa",
+      "url": "https://ambdhaka.esteri.it/it/news/dall_ambasciata/2026/06/comunicato-avviso-per-i-richiedenti-visto-per-studio/",
+      "blocker": "Jurisdiction-specific notice only, no approved reuse",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    }
+  ]
+}

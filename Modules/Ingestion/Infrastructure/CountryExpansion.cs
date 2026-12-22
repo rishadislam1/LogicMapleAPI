@@ -59,6 +59,16 @@ public sealed class CountryExpansion(IngestionDb db, ReconciliationStore reviews
             connector.Format?.ToLowerInvariant() is not ("csv" or "json" or "api" or "html" or "xml" or "pdf"))
             throw new ReconciliationFailure("invalid-connector");
         var culture = SnapshotExtractor.Validate(connector.Extraction(connector.Source, 0));
+        GermanyProgrammeEvidence.Validate(connector);
+        ItalyEvidence.Validate(connector);
+        AustriaEvidence.Validate(connector);
+        HungaryEvidence.Validate(connector);
+        FranceEvidence.Validate(connector);
+        UnitedKingdomEvidence.Validate(connector);
+        NetherlandsEvidence.Validate(connector);
+        PolandEvidence.Validate(connector);
+        FinlandEvidence.Validate(connector);
+        SwedenEvidence.Validate(connector);
         if (connector.Fields.Any(field => field.Kind == "fee" &&
             (field.Currency is not { Length: 3 } || !field.Currency.All(char.IsAsciiLetterUpper))))
             throw new ReconciliationFailure("invalid-connector-currency");

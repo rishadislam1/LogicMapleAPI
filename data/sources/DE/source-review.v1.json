@@ -1,0 +1,102 @@
+{
+  "country": "DE",
+  "reviewedOn": "2026-12-20",
+  "nextReview": "2027-01-19",
+  "refresh": {
+    "enabled": false,
+    "proposedHours": 168,
+    "eligibleMethod": "api or bulk-file after an independently approved grant covering derived fields and retention"
+  },
+  "sources": [
+    {
+      "code": "hochschulkompass",
+      "fieldScope": "institutions, programmes",
+      "publisher": "Hochschulrektorenkonferenz (HRK)",
+      "url": "https://www.hochschulkompass.de/hochschulen/downloads.html",
+      "rightsEvidence": "https://www.hochschulkompass.de/en/about-us/collaborative-partners.html",
+      "activation": "permission-required",
+      "fetchEnabled": false
+    },
+    {
+      "code": "daad-ip",
+      "fieldScope": "programmes",
+      "publisher": "Deutscher Akademischer Austauschdienst (DAAD)",
+      "url": "https://ip.daad.de/deutschland/studienangebote/international-programmes/en/",
+      "rightsEvidence": "https://www.daad.de/en/imprint/",
+      "activation": "no-reuse-grant-confirmed",
+      "fetchEnabled": false
+    },
+    {
+      "code": "elias",
+      "fieldScope": "recognition",
+      "publisher": "Stiftung Akkreditierungsrat",
+      "url": "https://akkreditierungsrat.de/elias-and-ac-data-analysis/what-is-elias/elias-datenbank/?lang=en",
+      "rightsEvidence": "https://akkreditierungsrat.de/elias-and-ac-data-analysis/what-is-elias/?lang=en",
+      "activation": "link-only",
+      "fetchEnabled": false
+    },
+    {
+      "code": "application",
+      "fieldScope": "admissions, deadlines",
+      "publisher": "University admissions office and uni-assist e.V.",
+      "url": "https://www.uni-assist.de/en/how-to-apply/plan-your-application/standard-procedure/",
+      "rightsEvidence": "https://www.uni-assist.de/en/how-to-apply/plan-your-application/vpd/",
+      "activation": "link-only",
+      "fetchEnabled": false
+    },
+    {
+      "code": "zab",
+      "fieldScope": "qualification",
+      "publisher": "Zentralstelle für ausländisches Bildungswesen (KMK)",
+      "url": "https://www.kmk.org/zab/zentralstelle-fuer-auslaendisches-bildungswesen/allgemeines-zur-anerkennung/anerkennung-im-hochschulbereich/hochschulzugang/",
+      "rightsEvidence": "https://anabin2.kmk.org/filter/faq/studium.html",
+      "activation": "link-only",
+      "fetchEnabled": false
+    },
+    {
+      "code": "baden-wuerttemberg",
+      "fieldScope": "fees",
+      "publisher": "Ministerium für Wissenschaft, Forschung und Kunst Baden-Württemberg",
+      "url": "https://mwk.baden-wuerttemberg.de/de/hochschulen-studium/studieren-in-bw/studienfinanzierung/gebuehren-fuer-internationale-studierende-und-zweitstudium/faqs",
+      "rightsEvidence": "https://www.uni-heidelberg.de/en/study/management-of-studies/semester-fees/tuition-fees-for-international-students",
+      "activation": "link-only",
+      "fetchEnabled": false
+    },
+    {
+      "code": "bavaria-tum",
+      "fieldScope": "fees",
+      "publisher": "Free State of Bavaria and Technical University of Munich",
+      "url": "https://www.gesetze-bayern.de/Content/Document/BayHIG-13",
+      "rightsEvidence": "https://www.tum.de/en/studies/fees/tuition",
+      "activation": "link-only",
+      "fetchEnabled": false
+    },
+    {
+      "code": "daad-funding",
+      "fieldScope": "scholarships",
+      "publisher": "DAAD and the named award authorities",
+      "url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/",
+      "rightsEvidence": "https://www.daad.de/en/imprint/",
+      "activation": "link-only",
+      "fetchEnabled": false
+    },
+    {
+      "code": "federal-visa",
+      "fieldScope": "visa",
+      "publisher": "Federal Foreign Office and responsible mission",
+      "url": "https://www.auswaertiges-amt.de/en/visa-service/consular-services-portal",
+      "rightsEvidence": "https://dhaka.diplo.de/bd-en/service/2685884-2685884",
+      "activation": "link-only",
+      "fetchEnabled": false
+    },
+    {
+      "code": "destatis-context",
+      "fieldScope": "national aggregate",
+      "publisher": "Statistisches Bundesamt (Destatis)",
+      "url": "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bildung-Forschung-Kultur/Hochschulen/Tabellen/hochschulen-hochschularten.html",
+      "rightsEvidence": "https://www.destatis.de/DE/Service/Impressum/copyright-genesis-online.html",
+      "activation": "aggregate-context-only",
+      "fetchEnabled": false
+    }
+  ]
+}

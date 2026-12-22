@@ -1,0 +1,130 @@
+{
+  "country": "FR",
+  "reviewed": "2026-12-22",
+  "nextReview": "2027-01-21",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "fr-mesr",
+      "publisher": "MESR",
+      "language": "fr",
+      "category": "institutions",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-principaux-etablissements-enseignement-superieur/",
+      "licence": "Etalab 2.0",
+      "blocker": "245-row register, 241 pending. No registry approval",
+      "proposedIntervalHours": 720,
+      "enabled": false
+    },
+    {
+      "id": "fr-parcoursup",
+      "publisher": "MESR",
+      "language": "fr",
+      "category": "programmes",
+      "url": "https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-cartographie_formations_parcoursup/",
+      "licence": "Etalab 2.0",
+      "blocker": "Existing baseline, two offers checked. No registry approval",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "fr-tie",
+      "publisher": "Campus France",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://taughtie.campusfrance.org/tiesearch/index.html",
+      "licence": "unverified",
+      "blocker": "Dynamic catalogue. No licensed export verified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "fr-master",
+      "publisher": "Mon Master",
+      "language": "fr",
+      "category": "programmes",
+      "url": "https://information.monmaster.gouv.fr/les-formations-sur-mon-master/",
+      "licence": "unverified",
+      "blocker": "Current catalogue export rights unverified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "fr-ma",
+      "publisher": "Campus France Maroc",
+      "language": "fr",
+      "category": "admissions",
+      "url": "https://www.maroc.campusfrance.org/calendrier-de-la-procedure-de-candidature-20262027",
+      "licence": "unverified",
+      "blocker": "Local calendar. No reuse clearance",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "fr-dz",
+      "publisher": "Campus France Algérie",
+      "language": "fr",
+      "category": "admissions",
+      "url": "https://www.algerie.campusfrance.org/campagne-etudes-en-france-2027",
+      "licence": "unverified",
+      "blocker": "Local campaign. No reuse clearance",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "fr-saclay",
+      "publisher": "Université Paris-Saclay",
+      "language": "fr",
+      "category": "admissions",
+      "url": "https://www.universite-paris-saclay.fr/admission/etre-candidat-un-master-paris-saclay",
+      "licence": "unverified",
+      "blocker": "Institutional exceptions require review",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "fr-fees",
+      "publisher": "Université Paris-Saclay",
+      "language": "fr",
+      "category": "fees",
+      "url": "https://www.universite-paris-saclay.fr/admission/droits-dinscription-de-luniversite-paris-saclay",
+      "licence": "unverified",
+      "blocker": "No licensed fee export verified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "fr-eiffel",
+      "publisher": "Campus France",
+      "language": "fr",
+      "category": "scholarships",
+      "url": "https://www.campusfrance.org/fr/la-bourse-france-excellence-eiffel",
+      "licence": "unverified",
+      "blocker": "Nomination and institution deadlines require separate evidence",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "fr-visa",
+      "publisher": "France-Visas",
+      "language": "fr",
+      "category": "visa",
+      "url": "https://www.france-visas.gouv.fr/web/france-visas/etudiant",
+      "licence": "unverified",
+      "blocker": "Guidance only. No verified automated reuse",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "fr-consulate",
+      "publisher": "France-Visas Maroc",
+      "language": "fr",
+      "category": "visa",
+      "url": "https://www.france-visas.gouv.fr/web/france-visas/maroc",
+      "licence": "unverified",
+      "blocker": "Local consular scope only. No reuse clearance",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    }
+  ]
+}

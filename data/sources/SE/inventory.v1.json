@@ -1,0 +1,109 @@
+{
+  "country": "SE",
+  "reviewed": "2026-12-22",
+  "nextReview": "2027-01-21",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "se-uhr",
+      "publisher": "UHR",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.universityadmissions.se/en/key-dates-and-deadlines/autumn-semester-dates/",
+      "blocker": "Calendar only. No automated reuse clearance",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "se-liability",
+      "publisher": "UHR",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.universityadmissions.se/en/fees-scholarships-residence-permit/who-is-required-to-pay-fees/",
+      "blocker": "Exemption evidence required. No licensed export verified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "se-uka",
+      "publisher": "Swedish Higher Education Authority",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.uka.se/swedish-higher-education-authority/about-higher-education/universities-university-colleges-and-other-education-providers/higher-education-institutions",
+      "blocker": "Recognition review only. No scraping approved",
+      "proposedIntervalHours": 720,
+      "enabled": false
+    },
+    {
+      "id": "se-providers",
+      "publisher": "Skolverket",
+      "language": "sv",
+      "category": "institutions",
+      "url": "https://api.skolverket.se/susa-navet/emil3/educationProviders?schoolType=HS&size=100",
+      "blocker": "Open data, identity matching pending",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "se-events",
+      "publisher": "Skolverket",
+      "language": "sv",
+      "category": "programmes",
+      "url": "https://api.skolverket.se/susa-navet/emil3/educationEvents?schoolType=HS&size=3",
+      "blocker": "Open data, verify cycle and offer status",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "se-lund",
+      "publisher": "Lund University",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://www.lunduniversity.lu.se/study/service-management-sustainable-service-management-master-of-science-programme-SASMA-SASM",
+      "blocker": "Course-level confirmation required",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "se-fees",
+      "publisher": "Lund University",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.lunduniversity.lu.se/study/admission-degree-studies/applying-studies-when-apply/tuition-fees",
+      "blocker": "No verified fee export or retention rights",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "se-award",
+      "publisher": "Lund University",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://www.lunduniversity.lu.se/study/admission-degree-studies/scholarships-and-awards/lund-university-global-scholarship",
+      "blocker": "Award-specific criteria. No licensed feed",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "se-permit",
+      "publisher": "Swedish Migration Agency",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.migrationsverket.se/en/you-want-to-apply/study/higher-education.html",
+      "blocker": "Public guidance only. No portal access",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "se-mission",
+      "publisher": "Swedish Embassy Dhaka",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.swedenabroad.se/en/embassies/bangladesh-dhaka/",
+      "blocker": "Local jurisdiction only. Reuse unverified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    }
+  ]
+}

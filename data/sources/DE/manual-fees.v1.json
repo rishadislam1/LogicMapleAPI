@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "DE",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-with-approved-evidence",
+  "format": "csv",
+  "locale": "de-DE",
+  "cycle": 2027,
+  "nameColumn": "programme-name",
+  "idColumn": "programme-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "fees",
+  "fields": [
+    {
+      "column": "state",
+      "field": "state",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "applicant-scope",
+      "field": "applicant-scope",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "intake-round",
+      "field": "intake-round",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "qualification-country",
+      "field": "qualification-country",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "tuition",
+      "field": "tuition",
+      "kind": "fee",
+      "currency": "EUR",
+      "zone": null
+    },
+    {
+      "column": "fee-period",
+      "field": "fee-period",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "fee-basis",
+      "field": "fee-basis",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "fee-authority-url",
+      "field": "fee-authority-url",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "fee-exception",
+      "field": "fee-exception",
+      "kind": "condition",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "semester-contribution",
+      "field": "semester-contribution",
+      "kind": "fee",
+      "currency": "EUR",
+      "zone": null
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date",
+      "currency": null,
+      "zone": null
+    }
+  ]
+}

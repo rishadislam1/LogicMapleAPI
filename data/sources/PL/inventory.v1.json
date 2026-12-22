@@ -1,0 +1,89 @@
+{
+  "country": "PL",
+  "reviewed": "2026-12-22",
+  "nextReview": "2027-01-21",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "pl-institutions",
+      "publisher": "OPI PIB / POL-on",
+      "language": "pl",
+      "category": "institutions",
+      "url": "https://radon.nauka.gov.pl/opendata/polon/metadata/reports_institution/swagger",
+      "blocker": "Public API, mixed statuses and entity types. Bulk redistribution unverified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "pl-courses",
+      "publisher": "OPI PIB / POL-on",
+      "language": "pl",
+      "category": "programmes",
+      "url": "https://radon.nauka.gov.pl/opendata/polon/metadata/reports_course/swagger",
+      "blocker": "Public API. No approved raw retention or publication",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "pl-study",
+      "publisher": "NAWA",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://study.gov.pl/tuition-fees",
+      "blocker": "Guidance only, reuse scope unverified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "pl-uw",
+      "publisher": "University of Warsaw",
+      "language": "pl",
+      "category": "admissions",
+      "url": "https://rekrutacja.uw.edu.pl/internetowa-rejestracja-kandydatow/",
+      "blocker": "IRK portal excluded, programme deadlines require separate review",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "pl-fees",
+      "publisher": "University of Warsaw",
+      "language": "en",
+      "category": "fees",
+      "url": "https://rekrutacja.uw.edu.pl/files/pdf/tuition_fees_2026-2027_06.2026.pdf",
+      "blocker": "2026/27 only. No licensed fee export verified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "pl-banach",
+      "publisher": "NAWA",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://nawa.gov.pl/en/students/foreign-students/the-banach-scholarship-programme/information-for-applicants",
+      "blocker": "Programme and call specific. No reuse grant verified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "pl-residence",
+      "publisher": "Office for Foreigners",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.gov.pl/web/udsc-en/permit-for-temporary-residence--change-of-qualification-of-the-application",
+      "blocker": "Mode-sensitive guidance only",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "pl-delhi",
+      "publisher": "Polish Embassy New Delhi",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.gov.pl/web/india/d-type-national-visa---study2",
+      "blocker": "Jurisdiction-specific guidance only",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    }
+  ]
+}

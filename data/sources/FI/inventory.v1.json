@@ -1,0 +1,89 @@
+{
+  "country": "FI",
+  "reviewed": "2026-12-22",
+  "nextReview": "2027-01-21",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "fi-studyinfo",
+      "publisher": "Finnish National Agency for Education",
+      "language": "fi",
+      "category": "programmes",
+      "url": "https://opintopolku.fi/konfo/fi/sivu/opintopolku-fi-rajapinnat",
+      "blocker": "Open published offerings only. Source registration pending",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "fi-providers",
+      "publisher": "Study in Finland",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.studyinfinland.fi/universities",
+      "blocker": "Sector comparison only. No directory reuse assumed",
+      "proposedIntervalHours": 720,
+      "enabled": false
+    },
+    {
+      "id": "fi-joint",
+      "publisher": "Study in Finland",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.studyinfinland.fi/news-events/January-2027-joint-application",
+      "blocker": "Cycle guidance only. Check each application option",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "fi-separate",
+      "publisher": "Aalto University",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.aalto.fi/en/admission-services/apply-to-masters-programmes",
+      "blocker": "Institution calendar. Separate reuse review needed",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "fi-fees",
+      "publisher": "Aalto University",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees",
+      "blocker": "Fee liability requires applicant and programme evidence",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "fi-funding",
+      "publisher": "Aalto University",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees",
+      "blocker": "No approved award export",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "fi-migri",
+      "publisher": "Finnish Immigration Service",
+      "language": "en",
+      "category": "visa",
+      "url": "https://migri.fi/en/residence-permit-for-studies",
+      "blocker": "No approved reuse or portal access",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "fi-mission",
+      "publisher": "Finland Abroad",
+      "language": "en",
+      "category": "visa",
+      "url": "https://finlandabroad.fi/web/bgd/residence-permits-to-finland",
+      "blocker": "Local guidance only. No automated reuse verified",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Finland · application periods
+
+pending-institutions.csv is derived from the Finnish National Agency for Education, [Studyinfo open published offerings](https://opintopolku.fi/konfo/fi/sivu/opintopolku-fi-rajapinnat), retrieved 22 December 2026. Retain attribution, source link, dates and transformations. Selected oppilaitosOid and English institution name from the first three 50-result pages per amk and yo, deduplicated by OID. This discovery index is pending review. Verify awarding authority, campus and status independently. No sites approved. No descriptions, applicants or contact details retained.
+
+Use the [external API](https://opintopolku.fi/konfo-backend/redoc/index.html#tag/External) only for published offerings. For an approved admissions CSV, map the implementation OID to external-id and the application OID to application-id. Use a stable period-id per option and window, independent of editable dates. Preserve the authority ID, campus, cycle, applicant scope and intake round. Check for application-option exceptions. Use hakutapa.koodiUri from the parent call, never infer from a title, language or month. Map hakutapa_01 to joint and hakutapa_02 to separate. Hold rolling, unknown and conflicting types for review. Use the exact hakuajat start and end with Europe/Helsinki. Never substitute a supporting-document deadline. Leave unavailable dates blank.
+
+The templates require source-specific review, approved rights revision, evidence URL, source ID and cycle. Keep each institution and applicant category separate. See infra/country-expansion.md.

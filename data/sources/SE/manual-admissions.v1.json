@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "SE",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "sv-SE",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "admissions",
+  "fields": [
+    {
+      "column": "application-fee-status",
+      "field": "application-fee-status",
+      "kind": "text"
+    },
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "application-id",
+      "field": "application-id",
+      "kind": "text"
+    },
+    {
+      "column": "applicant-scope",
+      "field": "applicant-scope",
+      "kind": "text"
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text"
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text"
+    },
+    {
+      "column": "qualification-country",
+      "field": "qualification-country",
+      "kind": "text"
+    },
+    {
+      "column": "intake-round",
+      "field": "intake-round",
+      "kind": "text"
+    },
+    {
+      "column": "tuition-status",
+      "field": "tuition-status",
+      "kind": "text"
+    },
+    {
+      "column": "application-url",
+      "field": "application-url",
+      "kind": "text"
+    },
+    {
+      "column": "date-status",
+      "field": "date-status",
+      "kind": "text"
+    },
+    {
+      "column": "opens",
+      "field": "opens",
+      "kind": "date",
+      "zone": "Europe/Stockholm"
+    },
+    {
+      "column": "cutoff",
+      "field": "cutoff",
+      "kind": "date",
+      "zone": "Europe/Stockholm"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    },
+    {
+      "column": "degree-level",
+      "field": "degree-level",
+      "kind": "text"
+    },
+    {
+      "column": "subject",
+      "field": "subject",
+      "kind": "text"
+    },
+    {
+      "column": "study-mode",
+      "field": "study-mode",
+      "kind": "text"
+    },
+    {
+      "column": "ects",
+      "field": "ects",
+      "kind": "text"
+    },
+    {
+      "column": "programme-language",
+      "field": "programme-language",
+      "kind": "language"
+    },
+    {
+      "column": "entry-qualification",
+      "field": "entry-qualification",
+      "kind": "condition"
+    },
+    {
+      "column": "grade-rule",
+      "field": "grade-rule",
+      "kind": "condition"
+    },
+    {
+      "column": "language-tests",
+      "field": "language-tests",
+      "kind": "condition"
+    },
+    {
+      "column": "ielts-listening",
+      "field": "ielts-listening",
+      "kind": "text"
+    },
+    {
+      "column": "ielts-reading",
+      "field": "ielts-reading",
+      "kind": "text"
+    },
+    {
+      "column": "ielts-writing",
+      "field": "ielts-writing",
+      "kind": "text"
+    },
+    {
+      "column": "ielts-speaking",
+      "field": "ielts-speaking",
+      "kind": "text"
+    },
+    {
+      "column": "moi",
+      "field": "moi",
+      "kind": "condition"
+    },
+    {
+      "column": "tuition",
+      "field": "tuition",
+      "kind": "fee",
+      "currency": "SEK"
+    },
+    {
+      "column": "fee-period",
+      "field": "fee-period",
+      "kind": "text"
+    },
+    {
+      "column": "fee-deadline",
+      "field": "fee-deadline",
+      "kind": "date",
+      "zone": "Europe/Stockholm"
+    },
+    {
+      "column": "exemption-deadline",
+      "field": "exemption-deadline",
+      "kind": "date",
+      "zone": "Europe/Stockholm"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Sweden · source review
+
+pending-institutions.csv derives from [Skolverket Susa-navet open data](https://www.skolverket.se/om-skolverket/oppna-data/api-for-utbildningstillfallen-susa-navet), [HS provider query](https://api.skolverket.se/susa-navet/emil3/educationProviders?schoolType=HS&size=100), retrieved 22 December 2026. Preserve attribution, retrieval date and transformations. Selected active provider identifiers, names and pending hostnames. No contacts, descriptions or applicant data retained. Do not merge by name. A host can be a recruitment portal. Review each separately and reconcile awarding authority, campus and degree powers before import.
+
+Use the approved programme/application identifier for external-id and application-id scoped to semester and campaign. Set intake-round to first or second (1 or 2). Record application-fee-status and tuition-status independently as liable, exempt or unknown. No citizenship shortcuts. Tuition requires liability, SEK and an explicit period. Set cutoff for the application, fee-deadline for payment of the application fee and exemption-deadline for supporting evidence. Preserve source precision and use Europe/Stockholm for times. A missing cutoff or unconfirmed date-status withholds the window. Never infer round or fee status from an event date.
+
+Use the separately authorized source revision, URL, retention, cycle, evidence dates, original values and parser hash. The pending file is discovery evidence only. Templates require verified mappings and approval. See infra/country-expansion.md.

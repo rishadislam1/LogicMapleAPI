@@ -9,6 +9,26 @@
   <ItemGroup>
     <None Update="fixtures/baseline/*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/country-expansion/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/germany/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/se/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/SE/manual-*.v1.json" Link="fixtures/se/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/fi/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/FI/manual-*.v1.json" Link="fixtures/fi/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/pl/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/PL/manual-*.v1.json" Link="fixtures/pl/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/nl/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/NL/manual-*.v1.json" Link="fixtures/nl/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/gb/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/GB/manual-*.v1.json" Link="fixtures/gb/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/france/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/FR/manual-*.v1.json" Link="fixtures/france/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/hungary/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/HU/manual-*.v1.json" Link="fixtures/hungary/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/austria/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/AT/manual-*.v1.json" Link="fixtures/austria/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/italy/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/IT/manual-*.v1.json" Link="fixtures/italy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/DE/manual-*.v1.json" Link="fixtures/germany/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../Modules/Admissions/Domain/Admissions.Domain.csproj" />
     <PackageReference Include="Otp.NET" Version="1.4.1" />
     <ProjectReference Include="../Worker/Worker.csproj" />

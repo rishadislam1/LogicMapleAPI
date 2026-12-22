@@ -1,0 +1,90 @@
+{
+  "country": "HU",
+  "reviewed": "2026-12-22",
+  "nextReview": "2027-01-21",
+  "status": "research-only",
+  "permittedFields": [],
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "hu-mab",
+      "publisher": "Hungarian Accreditation Committee",
+      "language": "hu",
+      "category": "institutions",
+      "url": "https://www.mab.hu/wp-content/uploads/MAB-akkredit%C3%A1ci%C3%B3s-hat%C3%A1lyok-20261113.pdf",
+      "blocker": "Accreditation periods only. No licensed complete register verified",
+      "proposedIntervalHours": 720,
+      "enabled": false
+    },
+    {
+      "id": "hu-finder",
+      "publisher": "Tempus Public Foundation and institutions",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyfinder.tpf.hu/",
+      "blocker": "No verified bulk export licence or retention rights",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "hu-debrecen",
+      "publisher": "University of Debrecen",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://edu.unideb.hu/p/application-and-admission",
+      "blocker": "No automated reuse permission verified for direct applications",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "hu-fees",
+      "publisher": "University of Debrecen",
+      "language": "en",
+      "category": "fees",
+      "url": "https://edu.unideb.hu/p/tuition-fee-application-entrance-fee",
+      "blocker": "Fee reuse and currency scope require review",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "hu-sh",
+      "publisher": "Tempus Public Foundation",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://stipendiumhungaricum.hu/apply/",
+      "blocker": "No licensed call export. Existing scholarship profile remains gated",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "hu-hec",
+      "publisher": "Higher Education Commission Pakistan",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.hec.gov.pk/english/scholarshipsgrants/lao/SHSP/Pages/How-to-Apply.aspx",
+      "blocker": "Partner and cycle specific. No reuse or portal access approved",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "hu-oif",
+      "publisher": "National Directorate-General for Aliens Policing",
+      "language": "en",
+      "category": "visa",
+      "url": "https://oif.gov.hu/en/residence-of-the-student-pupil",
+      "blocker": "No approved automated republication scope",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "hu-delhi",
+      "publisher": "Hungarian Embassy New Delhi",
+      "language": "en",
+      "category": "visa",
+      "url": "https://delhi.mfa.gov.hu/en/2-visa-and-residence-permit-information",
+      "blocker": "Jurisdiction-specific guidance without verified reuse rights",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    }
+  ]
+}

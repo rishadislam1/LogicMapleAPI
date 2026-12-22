@@ -5,6 +5,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using LogicMaple.Modules.Accounts.Application;
 using LogicMaple.Modules.Ingestion.Application;
+using LogicMaple.Modules.Ingestion.Infrastructure;
+using Npgsql;
 
 namespace LogicMaple.Api;
 
@@ -20,7 +22,17 @@ internal static class CountryConnectorCommand
         if (args.Length == 0 || args is ["help"] or ["--help"])
         {
             Console.WriteLine("""
-                --country coverage
+                --country coverage [COUNTRY]
+                --country coverage DE --local
+                --country coverage SE --local
+                --country coverage FI --local
+                --country coverage PL --local
+                --country coverage NL --local
+                --country coverage GB --local
+                --country coverage FR --local
+                --country coverage HU --local
+                --country coverage AT --local
+                --country coverage IT --local
                 --country verify CONFIG
                 --country dry-run CONFIG RUN PAGE [LIMIT]
                 --country stage|replay CONFIG RUN PAGE
@@ -38,6 +50,18 @@ internal static class CountryConnectorCommand
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         try
         {
+            if (args is ["coverage", "DE" or "IT" or "AT" or "HU" or "FR" or "GB" or "NL" or "PL" or "FI" or "SE", "--local"])
+            {
+                await using var app = Program.CreateApp([]);
+                var connection = app.Configuration.GetConnectionString("Postgres");
+                if (!app.Environment.IsDevelopment() || string.IsNullOrWhiteSpace(connection) ||
+                    new NpgsqlConnectionStringBuilder(connection).Host is not ("localhost" or "127.0.0.1" or "::1"))
+                    throw new ReconciliationFailure("local-development-postgres-required");
+                await using var scope = app.Services.CreateAsyncScope();
+                var expansion = scope.ServiceProvider.GetRequiredService<CountryExpansion>();
+                Console.WriteLine(CountryCoverage(await expansion.QueueAsync(timeout.Token), args[1]));
+                return 0;
+            }
             var command = await Build(args, timeout.Token);
             if (!Uri.TryCreate(Environment.GetEnvironmentVariable("LOGICMAPLE_COUNTRY_ORIGIN"), UriKind.Absolute, out var origin) ||
                 origin.Scheme != Uri.UriSchemeHttps || origin.AbsolutePath != "/" || origin.UserInfo.Length != 0 ||
@@ -70,7 +94,8 @@ internal static class CountryConnectorCommand
             }
         }
         catch (ReconciliationFailure error) { Console.Error.WriteLine(error.Code); return 2; }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or HttpRequestException or OperationCanceledException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or HttpRequestException or
+            OperationCanceledException or NpgsqlException or ArgumentException)
         { Console.Error.WriteLine("country-connector-io-unavailable"); return 3; }
     }
 
@@ -78,6 +103,14 @@ internal static class CountryConnectorCommand
     {
         const string connectors = "v1/country-connectors/";
         if (args is ["coverage"]) return (client, token) => Get(client, connectors + "coverage", token);
+        if (args is ["coverage", var country])
+        {
+            if (country.Length != 2 || !country.All(char.IsAsciiLetterUpper))
+                throw new ReconciliationFailure("invalid-country");
+            return async (client, token) => CountryCoverage(
+                JsonSerializer.Deserialize<ExpansionQueue>(await Get(client, connectors + "coverage", token), JsonSerializerOptions.Web)!,
+                country);
+        }
         if (args is ["diff", var id])
         {
             var path = ReviewPath(id);
@@ -141,6 +174,9 @@ internal static class CountryConnectorCommand
     }
 
     private static string ReviewPath(string review) => $"v1/extraction/reviews/{Id(review)}";
+    private static string CountryCoverage(ExpansionQueue queue, string code) => JsonSerializer.Serialize(
+        queue.Countries.SingleOrDefault(row => row.Code == code) ?? throw new ReconciliationFailure("unknown-country", 404),
+        JsonSerializerOptions.Web);
     private static Guid Id(string raw) => Guid.TryParse(raw, out var id) && id != Guid.Empty
         ? id : throw new ReconciliationFailure("invalid-id");
     private static int Number(string raw) => int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var number)

@@ -1,0 +1,2 @@
+name,external-id,campus,status,authority-id,region,applicant-scope,citizenship-scope,residency-scope,qualification-country,intake-round,procedure,application-url,date-status,opens,cutoff,valid-from,valid-until,award-conditions,award-coverage,award-amount
+Fictional Studies,P01,Test Campus,active,IT-X,IT-45,international,non-eu,abroad,other,fall,borsa regionale,https://region.example.test/award,expected,2027-03-02,2027-06-18T17:00,2027-01-01,2027-12-31,Income review,Partial,500 EUR

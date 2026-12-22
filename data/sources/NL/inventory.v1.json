@@ -1,0 +1,97 @@
+{
+  "country": "NL",
+  "reviewed": "2026-12-22",
+  "nextReview": "2027-01-21",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "nl-rio",
+      "publisher": "DUO",
+      "language": "nl",
+      "category": "institutions",
+      "url": "https://onderwijsdata.duo.nl/datasets/ho_opleidingsoverzicht",
+      "licence": "CC BY",
+      "blocker": "Funded current and future programmes only. Registration pending",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "nl-study",
+      "publisher": "Nuffic",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://www.studyinnl.org/plan-your-stay/how-to-apply",
+      "licence": "Non-commercial restrictions",
+      "blocker": "No approved commercial use or catalogue feed",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "nl-cap",
+      "publisher": "University of Amsterdam",
+      "language": "nl",
+      "category": "admissions",
+      "url": "https://www.uva.nl/bachelor/bacheloropleidingen/psychologie/toelating-selectie-en-inschrijven/de-selectie",
+      "licence": "Unverified",
+      "blocker": "Programme and cycle specific selection",
+      "proposedIntervalHours": 24,
+      "enabled": false
+    },
+    {
+      "id": "nl-duo-fees",
+      "publisher": "DUO",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.duo.nl/particulier/tuition-fees.jsp",
+      "licence": "Unverified",
+      "blocker": "General statutory rules only",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "nl-uva-fees",
+      "publisher": "University of Amsterdam",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.uva.nl/en/education/fees-and-funding/tuition-fees",
+      "licence": "Unverified",
+      "blocker": "Institutional rates require programme and applicant scope",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "nl-funding",
+      "publisher": "Nuffic",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://www.studyinnl.org/finances/nl-scholarship",
+      "licence": "Non-commercial restrictions",
+      "blocker": "Host-specific conditions need separate review",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "nl-ind",
+      "publisher": "IND",
+      "language": "en",
+      "category": "visa",
+      "url": "https://ind.nl/en/residence-permits/study/student-residence-permit-for-university-or-higher-professional-education",
+      "licence": "Unverified",
+      "blocker": "No automated reuse or applicant access approved",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    },
+    {
+      "id": "nl-mvv",
+      "publisher": "NetherlandsWorldwide",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.netherlandsworldwide.nl/visa-the-netherlands/mvv-long-stay/apply-bangladesh",
+      "licence": "Unverified",
+      "blocker": "Local embassy procedure only",
+      "proposedIntervalHours": 168,
+      "enabled": false
+    }
+  ]
+}

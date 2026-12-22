@@ -1,0 +1,51 @@
+source-id,region,name,recognition-status,candidate-host,status
+gb-wls,GB-WLS,"Aberystwyth University (Prifysgol Aberystwyth)",recognised,www.aber.ac.uk,pending
+gb-wls,GB-WLS,"Bangor University (Prifysgol Bangor)",recognised,www.bangor.ac.uk,pending
+gb-wls,GB-WLS,"Cardiff Metropolitan University (Prifysgol Metropolitan Caerdydd)",recognised,www.cardiffmet.ac.uk,pending
+gb-wls,GB-WLS,"Cardiff University (Prifysgol Caerdydd)",recognised,www.cf.ac.uk,pending
+gb-wls,GB-WLS,"Open University, The",recognised,www.open.ac.uk,pending
+gb-wls,GB-WLS,"Royal College of Nursing",recognised,www.rcn.org.uk,pending
+gb-wls,GB-WLS,"University of South Wales (Prifysgol De Cymru)",recognised,www.southwales.ac.uk,pending
+gb-wls,GB-WLS,"Swansea University (Prifysgol Abertawe)",recognised,www.swan.ac.uk,pending
+gb-wls,GB-WLS,"University of Wales (Prifysgol Cymru)",recognised,www.wales.ac.uk,pending
+gb-wls,GB-WLS,"University of Wales Trinity Saint David (Prifysgol Cymru Y Drindod Dewi Sant)",recognised,www.uwtsd.ac.uk,pending
+gb-wls,GB-WLS,"Wrexham University (Prifysgol Wrecsam)",recognised,wrexham.ac.uk,pending
+gb-sct,GB-SCT,"University of Aberdeen",recognised,,pending
+gb-sct,GB-SCT,"Abertay University",recognised,,pending
+gb-sct,GB-SCT,"University of Dundee",recognised,,pending
+gb-sct,GB-SCT,"University of Edinburgh",recognised,,pending
+gb-sct,GB-SCT,"Edinburgh Napier University",recognised,,pending
+gb-sct,GB-SCT,"University of Glasgow",recognised,,pending
+gb-sct,GB-SCT,"Glasgow Caledonian University",recognised,,pending
+gb-sct,GB-SCT,"Heriot-Watt University",recognised,,pending
+gb-sct,GB-SCT,"University of the Highlands and Islands",recognised,,pending
+gb-sct,GB-SCT,"The Open University in Scotland",recognised,,pending
+gb-sct,GB-SCT,"Queen Margaret University",recognised,,pending
+gb-sct,GB-SCT,"Robert Gordon University",recognised,,pending
+gb-sct,GB-SCT,"Royal Conservatoire of Scotland",recognised,,pending
+gb-sct,GB-SCT,"Scotland’s Rural College",recognised,,pending
+gb-sct,GB-SCT,"University of St Andrews",recognised,,pending
+gb-sct,GB-SCT,"University of Stirling",recognised,,pending
+gb-sct,GB-SCT,"University of Strathclyde",recognised,,pending
+gb-sct,GB-SCT,"University of the West of Scotland",recognised,,pending
+gb-sct,GB-SCT,"The Glasgow School of Art",validated-by-other,,pending
+gb-nir,GB-NIR,"Queen’s University, Belfast",recognised,www.qub.ac.uk,pending
+gb-nir,GB-NIR,"Ulster University",recognised,www.ulster.ac.uk,pending
+gb-nir,GB-NIR,"Open University",recognised,www.open.ac.uk,pending
+gb-nir,GB-NIR,"Stranmillis University College",listed,www.stran.ac.uk,pending
+gb-nir,GB-NIR,"St Mary’s University College",listed,www.stmarys-belfast.ac.uk,pending
+gb-nir,GB-NIR,"Belfast Metropolitan College",listed,www.belfastmet.ac.uk,pending
+gb-nir,GB-NIR,"Northern Regional College",listed,www.nrc.ac.uk,pending
+gb-nir,GB-NIR,"North West Regional College",listed,www.nwrc.ac.uk,pending
+gb-nir,GB-NIR,"South Eastern Regional College",listed,www.serc.ac.uk,pending
+gb-nir,GB-NIR,"South West College",listed,swc.ac.uk,pending
+gb-nir,GB-NIR,"Southern Regional College",listed,www.src.ac.uk,pending
+gb-nir,GB-NIR,"Agri-food and Biosciences Institute",listed-pgr-only,www.afbini.gov.uk,pending
+gb-nir,GB-NIR,"Armagh Observatory and Planetarium",listed-pgr-only,armagh.space,pending
+gb-nir,GB-NIR,"College of Agriculture, Food and Rural Enterprise (CAFRE)",listed,www.cafre.ac.uk,pending
+gb-nir,GB-NIR,"Belfast School of Theology",listed,www.bst.ac.uk,pending
+gb-nir,GB-NIR,"Health & Social Care Leadership Centre",listed-pg-only,leadership.hscni.net,pending
+gb-nir,GB-NIR,"Irish Baptist College",listed,www.irishbaptistcollege.org,pending
+gb-nir,GB-NIR,"Queen’s University Belfast International Study Centre",listed,www.qubisc.com,pending
+gb-nir,GB-NIR,"Union Theological College",listed,www.union.ac.uk,pending
+gb-nir,GB-NIR,"Wave Trauma Centre",listed,wavetraumacentre.org.uk,pending

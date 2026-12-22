@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "DE",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-with-approved-evidence",
+  "format": "csv",
+  "locale": "de-DE",
+  "cycle": 2027,
+  "nameColumn": "institution-name",
+  "idColumn": "institution-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "institution",
+  "category": "institutions",
+  "fields": [
+    {
+      "column": "state",
+      "field": "state",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "institution-type",
+      "field": "institution-type",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "recognition-authority",
+      "field": "recognition-authority",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "recognition-evidence",
+      "field": "recognition-evidence",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "official-website",
+      "field": "official-website",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "registry",
+      "field": "registry",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    }
+  ]
+}

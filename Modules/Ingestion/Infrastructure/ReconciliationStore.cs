@@ -58,7 +58,7 @@ internal sealed record ExtractionEvent(Guid ReviewId, int Version, string Action
 internal sealed record ReconciledValue(string Category, int Cycle, string Field, string Value, bool Override, Guid Review);
 internal sealed record ReconciledBefore(bool Active, string[] Aliases, string Values, Guid? BoundTo, bool Withdrawn, string ReviewState);
 internal sealed record ReviewCapture(ExtractedSubject Subject, DateTimeOffset CapturedAt, int? MappingVersion = null,
-    string? ConnectorAttribution = null);
+    string? ConnectorAttribution = null, bool StableIdentityOnly = false);
 internal sealed record PreparedExtraction(AcquisitionRun Run, AcquisitionPage Page, Snapshot Snapshot, Source Source,
     SourceTerms Terms, string Batch, ExtractedSubject[] Records, Guid[] Existing);
 
@@ -133,14 +133,39 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         if (body == null || page.State is not ("acquired" or "unchanged") || SnapshotExtractor.Hash(body) != snapshot.Digest)
             throw new ReconciliationFailure("snapshot-unavailable", 409);
 
-        var batch = SnapshotExtractor.Hash(System.Text.Encoding.UTF8.GetBytes(Write(new
+        var germanScope = GermanyProgrammeEvidence.Applies(connector);
+        var italianScope = ItalyEvidence.Applies(connector);
+        var profileIdentity = Write(new
         {
             run.SourceId, run.RightsRevision, run.Format, snapshot.Digest,
             Profile = input with { Run = Guid.Empty, Page = 0, Fields = input.Fields.OrderBy(f => f.Field, StringComparer.Ordinal).ToArray() }
-        })));
+        });
+        var austrianScope = AustriaEvidence.Applies(connector);
+        var hungarianScope = HungaryEvidence.Applies(connector);
+        var frenchScope = FranceEvidence.Applies(connector);
+        var britishScope = UnitedKingdomEvidence.Applies(connector);
+        var dutchScope = NetherlandsEvidence.Applies(connector);
+        var polishScope = PolandEvidence.Applies(connector);
+        var finnishScope = FinlandEvidence.Applies(connector);
+        var swedishScope = SwedenEvidence.Applies(connector);
+        var prefix = swedishScope ? "se-v1:" : finnishScope ? "fi-v1:" : polishScope ? "pl-v1:" : dutchScope ? "nl-v1:" :
+            britishScope ? "gb-v1:" : frenchScope ? "fr-v1:" :
+            hungarianScope ? "hu-v1:" : austrianScope ? "at-v1:" :
+            italianScope ? "it-v1:" : germanScope ? "de-v1:" : "";
+        var batch = SnapshotExtractor.Hash(System.Text.Encoding.UTF8.GetBytes(prefix + profileIdentity));
         var existing = reuseExisting ? await Replay(batch, ct) : [];
         if (existing.Length > 0) return new(run, page, snapshot, source, terms, batch, [], existing);
         var records = await extractor.ExtractAsync(input, run.Format, body, snapshot.Digest, ct);
+        if (germanScope) records = records.Select(record => GermanyProgrammeEvidence.Normalize(record, input)).ToArray();
+        if (italianScope) records = records.Select(record => ItalyEvidence.Normalize(record, input)).ToArray();
+        if (austrianScope) records = records.Select(record => AustriaEvidence.Normalize(record, input)).ToArray();
+        if (hungarianScope) records = records.Select(record => HungaryEvidence.Normalize(record, input)).ToArray();
+        if (frenchScope) records = records.Select(record => FranceEvidence.Normalize(record, input)).ToArray();
+        if (britishScope) records = records.Select(record => UnitedKingdomEvidence.Normalize(record, input)).ToArray();
+        if (dutchScope) records = records.Select(record => NetherlandsEvidence.Normalize(record, input)).ToArray();
+        if (polishScope) records = records.Select(record => PolandEvidence.Normalize(record, input)).ToArray();
+        if (finnishScope) records = records.Select(record => FinlandEvidence.Normalize(record, input)).ToArray();
+        if (swedishScope) records = records.Select(record => SwedenEvidence.Normalize(record, input)).ToArray();
         if (records.Where(r => r.ExternalId != null).GroupBy(r => r.ExternalId).Any(g => g.Count() > 1))
             throw new ReconciliationFailure("duplicate-stable-id");
         if (connector != null && records.Any(record => record.ExternalId == null))
@@ -164,7 +189,11 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
             Batch = batch, Ordinal = ordinal, Destination = source.Destination, Institution = source.InstitutionId,
             Kind = input.SubjectKind, Category = input.Category, Cycle = input.Cycle, Digest = snapshot.Digest,
             Url = page.FinalUrl, Captured = Write(new ReviewCapture(record, snapshot.At, connector?.MappingVersion,
-                connector == null ? null : terms.Attribution))
+                connector == null ? null : terms.Attribution, GermanyProgrammeEvidence.Applies(connector) ||
+                ItalyEvidence.Applies(connector) || AustriaEvidence.Applies(connector) ||
+                HungaryEvidence.Applies(connector) || FranceEvidence.Applies(connector) ||
+                UnitedKingdomEvidence.Applies(connector) || NetherlandsEvidence.Applies(connector) ||
+                PolandEvidence.Applies(connector) || FinlandEvidence.Applies(connector) || SwedenEvidence.Applies(connector)))
         }).ToArray();
         db.AddRange(rows);
         db.AddRange(rows.Select(row => new ExtractionEvent(row.Id, 1, "stage", actor, clock.GetUtcNow(), "", null, null)));
@@ -237,7 +266,8 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         if (decision.Action is "approve" or "override" &&
             await db.Set<ExtractionEvent>().AnyAsync(e => e.ReviewId == row.Id && e.Version == 1 && e.Actor == actor, ct))
             throw new ReconciliationFailure("independent-reviewer-required", 403);
-        var capture = Capture(row).Subject;
+        var record = Capture(row);
+        var capture = record.Subject;
         var existing = await Identity(row, capture, ct);
         var target = await Target(row.Target, ct);
         ReconciledBefore? previous = null;
@@ -285,9 +315,10 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
             {
                 if (!capture.Withdrawn)
                 {
-                    if (approve) ApproveValues(row, capture, target, decision.AcceptConflicts);
+                    if (approve) ApproveValues(row, capture, target, decision.AcceptConflicts, record.StableIdentityOnly);
                     target.Active = true;
-                    target.Aliases = target.Aliases.Append(NormalizeEvidence.Key(capture.Name)).Distinct().ToArray();
+                    if (!record.StableIdentityOnly)
+                        target.Aliases = target.Aliases.Append(NormalizeEvidence.Key(capture.Name)).Distinct().ToArray();
                 }
                 if (capture.ExternalId != null)
                 {
@@ -301,7 +332,30 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
                 }
                 row.State = "approved";
             }
-            if (!approve) OverrideValue(row, capture, target, decision);
+            if (!approve)
+            {
+                if (record.StableIdentityOnly && row.Destination == "SE")
+                    throw new ReconciliationFailure("se-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "FI")
+                    throw new ReconciliationFailure("fi-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "PL")
+                    throw new ReconciliationFailure("pl-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "NL")
+                    throw new ReconciliationFailure("nl-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "GB")
+                    throw new ReconciliationFailure("gb-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "FR")
+                    throw new ReconciliationFailure("fr-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "HU")
+                    throw new ReconciliationFailure("hu-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "AT")
+                    throw new ReconciliationFailure("at-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "IT")
+                    throw new ReconciliationFailure("it-correct-source-required", 409);
+                if (record.StableIdentityOnly && GermanyProgrammeEvidence.ControlledField(decision.Field))
+                    throw new ReconciliationFailure("de-correct-source-required", 409);
+                OverrideValue(row, capture, target, decision);
+            }
             targetVersion = ++target.Version;
         }
         else if (decision.Action == "rollback")
@@ -335,9 +389,34 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         await transaction.CommitAsync(ct);
     }
 
-    private static void ApproveValues(ExtractionReview row, ExtractedSubject subject, ReconciledSubject target, bool acceptConflicts)
+    private static void ApproveValues(ExtractionReview row, ExtractedSubject subject, ReconciledSubject target, bool acceptConflicts,
+        bool stableIdentityOnly)
     {
         var values = Read<ReconciledValue[]>(target.Values).ToList();
+        if (stableIdentityOnly && row.Destination is "IT" or "AT" or "HU" or "FR" or "GB" or "NL" or "PL" or "FI" or "SE")
+        {
+            foreach (var missing in subject.Fields.Where(f => f.Value == null &&
+                (f.Field is "opens" or "cutoff" || row.Destination == "NL" && f.Field == "capacity" ||
+                 row.Destination == "SE" && f.Field is "fee-deadline" or "exemption-deadline" ||
+                 row.Destination is "NL" or "PL" or "FI" or "SE" && f.Field is "tuition" or "fee-period")))
+            {
+                var previous = values.Find(v => v.Category == row.Category && v.Cycle == row.Cycle && v.Field == missing.Field);
+                if (previous == null) continue;
+                if (previous.Override || !acceptConflicts) throw new ReconciliationFailure("review-conflict", 409);
+                values.Remove(previous);
+            }
+        }
+        if (stableIdentityOnly && row.Destination == "DE" && row.Category == "admissions" &&
+            subject.Fields.Any(field => field.Field == "application-route" && field.Value is "direct" or "uni-assist"))
+        {
+            var obsoleteVpd = values.Find(v => v.Category == row.Category && v.Cycle == row.Cycle && v.Field == "vpd-url");
+            if (obsoleteVpd != null)
+            {
+                if (obsoleteVpd.Override) throw new ReconciliationFailure("de-protected-portal-conflict", 409);
+                if (!acceptConflicts) throw new ReconciliationFailure("review-conflict", 409);
+                values.Remove(obsoleteVpd);
+            }
+        }
         foreach (var proposal in subject.Fields.Where(f => f.Value != null))
         {
             var old = values.Find(v => v.Category == row.Category && v.Cycle == row.Cycle && v.Field == proposal.Field);
@@ -371,7 +450,7 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         var alias = NormalizeEvidence.Key(subject.Name);
         var campus = NormalizeEvidence.Key(subject.Campus);
         if (stable != null) return [new(stable.Id, stable.Name, stable.Campus, "stable-id")];
-        if (campus.Length == 0) return [];
+        if (campus.Length == 0 || Capture(row).StableIdentityOnly) return [];
         return await db.Set<ReconciledSubject>().Where(t => t.Active && t.Destination == row.Destination &&
                 t.Institution == row.Institution && t.Kind == row.Kind && t.CampusKey == campus && t.Aliases.Contains(alias))
             .OrderBy(t => t.Id).Take(20).Select(t => new MatchOption(t.Id, t.Name, t.Campus, "scoped-alias")).ToArrayAsync(ct);

@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "DE",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-with-approved-evidence",
+  "format": "csv",
+  "locale": "de-DE",
+  "cycle": 2027,
+  "nameColumn": "programme-name",
+  "idColumn": "programme-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "admissions",
+  "fields": [
+    {
+      "column": "state",
+      "field": "state",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "applicant-scope",
+      "field": "applicant-scope",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "intake-round",
+      "field": "intake-round",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "qualification-country",
+      "field": "qualification-country",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "application-route",
+      "field": "application-route",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "application-url",
+      "field": "application-url",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "vpd-url",
+      "field": "vpd-url",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "degree-level",
+      "field": "degree-level",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "subject",
+      "field": "subject",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "study-mode",
+      "field": "study-mode",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "ects",
+      "field": "ects",
+      "kind": "text",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "programme-language",
+      "field": "programme-language",
+      "kind": "language",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "entry-qualification",
+      "field": "entry-qualification",
+      "kind": "condition",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "grade-rule",
+      "field": "grade-rule",
+      "kind": "condition",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "language-tests",
+      "field": "language-tests",
+      "kind": "condition",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "moi",
+      "field": "moi",
+      "kind": "condition",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "opens",
+      "field": "opens",
+      "kind": "date",
+      "currency": null,
+      "zone": "Europe/Berlin"
+    },
+    {
+      "column": "cutoff",
+      "field": "cutoff",
+      "kind": "date",
+      "currency": null,
+      "zone": "Europe/Berlin"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date",
+      "currency": null,
+      "zone": null
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date",
+      "currency": null,
+      "zone": null
+    }
+  ]
+}
