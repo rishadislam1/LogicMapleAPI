@@ -24,4 +24,7 @@
   <Project Path="Modules/Learning/Application/Learning.Application.csproj" />
   <Project Path="Modules/Learning/Domain/Learning.Domain.csproj" />
   <Project Path="Modules/Learning/Infrastructure/Learning.Infrastructure.csproj" />
+  <Project Path="Modules/Commerce/Application/Commerce.Application.csproj" />
+  <Project Path="Modules/Commerce/Domain/Commerce.Domain.csproj" />
+  <Project Path="Modules/Commerce/Infrastructure/Commerce.Infrastructure.csproj" />
 </Solution>

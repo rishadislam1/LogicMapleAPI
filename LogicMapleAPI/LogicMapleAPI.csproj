@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="../Modules/Accounts/Infrastructure/Accounts.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Admissions/Infrastructure/Admissions.Infrastructure.csproj" />
+    <ProjectReference Include="../Modules/Commerce/Infrastructure/Commerce.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Learning/Infrastructure/Learning.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Publishing/Infrastructure/Publishing.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Directory/Infrastructure/Directory.Infrastructure.csproj" />

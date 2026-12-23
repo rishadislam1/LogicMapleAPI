@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http.Json;
 using System.Threading;
@@ -146,6 +147,12 @@ public sealed partial class DirectoryPostgresTests
         await Save(admin, Change(1, "submit"));
         await Save(admin, Change(2, "approve"));
         Assert.Contains("Art bundle", await (await guest.Get(root)).Content.ReadAsStringAsync());
+        var retail = scope.ServiceProvider.GetRequiredService<LogicMaple.Modules.Commerce.Application.IRetailSource>();
+        var package = (await retail.Offers(default)).Single(o => o.Product.Id == bundle.Id);
+        Assert.Equal(2, package.Grants.Length);
+        Assert.Contains(package.Grants, g => g.Product.Id == first.Id && g.Edition == 3);
+        Assert.Contains((await retail.Owned(learner.Id, default)), p => p.Id == first.Id);
+        Assert.Single(await retail.History(first.Id, default));
         item = original;
         await Save(author, Change(3, "draft"));
         Assert.Equal(HttpStatusCode.Conflict, (await author.Post(studio, Change(3, "draft"))).StatusCode);

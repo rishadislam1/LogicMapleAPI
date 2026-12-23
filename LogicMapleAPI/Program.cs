@@ -2,6 +2,8 @@ using LogicMaple.Modules.Media.Infrastructure;
 using LogicMaple.Modules.Admissions.Infrastructure;
 using LogicMaple.Modules.Publishing.Infrastructure;
 using LogicMaple.Modules.Learning.Infrastructure;
+using LogicMaple.Modules.Commerce.Application;
+using LogicMaple.Modules.Commerce.Infrastructure;
 using LogicMaple.Modules.Learning.Application;
 using LogicMaple.Modules.Ingestion.Infrastructure;
 using LogicMaple.Modules.Notifications.Infrastructure;
@@ -46,6 +48,7 @@ public static class Program
             await scope.ServiceProvider.GetRequiredService<NotificationsDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<IngestionDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<AdmissionsDb>().Database.MigrateAsync();
+            await scope.ServiceProvider.GetRequiredService<CommerceDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<LearningDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<PublishingDb>().Database.MigrateAsync();
             return;
@@ -103,6 +106,13 @@ public static class Program
         {
             if (!string.IsNullOrWhiteSpace(connection)) LearningDb.Configure(options, connection);
         });
+        builder.Services.AddDbContext<CommerceDb>(options =>
+        {
+            if (!string.IsNullOrWhiteSpace(connection)) CommerceDb.Configure(options, connection);
+        });
+        builder.Services.AddScoped<IRetailSource, AcademyProducts>();
+        builder.Services.AddScoped<CheckoutStore>();
+        builder.Services.AddSingleton(new RetailPolicy(builder.Configuration.GetValue<decimal?>("Commerce:TaxPercent")));
         builder.Services.AddScoped<AcademyStore>();
         builder.Services.AddScoped<AcademyMedia>();
         builder.Services.AddScoped<ICourseMedia, CourseMedia>();
@@ -159,6 +169,7 @@ public static class Program
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));
         app.MapAdmissions(!string.IsNullOrWhiteSpace(connection));
+        app.MapRetail(!string.IsNullOrWhiteSpace(connection));
         app.MapAcademy(!string.IsNullOrWhiteSpace(connection));
         app.MapPublishing(!string.IsNullOrWhiteSpace(connection));
         app.MapPublicSearch(!string.IsNullOrWhiteSpace(connection));

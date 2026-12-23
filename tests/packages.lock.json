@@ -530,6 +530,26 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
       },
+      "commerce.application": {
+        "type": "Project",
+        "dependencies": {
+          "Commerce.Domain": "[1.0.0, )"
+        }
+      },
+      "commerce.domain": {
+        "type": "Project",
+        "dependencies": {
+          "LogicMaple.Contracts": "[1.0.0, )"
+        }
+      },
+      "commerce.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Commerce.Application": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
+      },
       "directory.application": {
         "type": "Project",
         "dependencies": {
@@ -597,6 +617,7 @@
         "dependencies": {
           "Accounts.Infrastructure": "[1.0.0, )",
           "Admissions.Infrastructure": "[1.0.0, )",
+          "Commerce.Infrastructure": "[1.0.0, )",
           "Directory.Infrastructure": "[1.0.0, )",
           "Ingestion.Infrastructure": "[1.0.0, )",
           "Learning.Infrastructure": "[1.0.0, )",

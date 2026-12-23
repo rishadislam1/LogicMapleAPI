@@ -17,6 +17,13 @@ public sealed class AcademyMedia(MediaDb db, TimeProvider clock)
             .Concat(assets.Select(a => (a.Id, a.Name, "resource"))).ToArray();
     }
 
+    public Task<Guid[]> OwnedCourses(Guid member, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        return db.Entitlements.Where(e => e.Member == member && e.Kind == Library.Paid && e.Until > now)
+            .Select(e => e.Product).ToArrayAsync(ct);
+    }
+
     public Task<bool> HasAccess(Guid member, Guid product, CancellationToken ct)
     {
         var now = clock.GetUtcNow();

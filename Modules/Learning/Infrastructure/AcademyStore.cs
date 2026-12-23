@@ -117,6 +117,13 @@ public sealed class AcademyStore(LearningDb db, ICourseMedia media, TimeProvider
             !Rows.Any(n => n.Id == r.Id && n.Revision > r.Revision && n.State == "archived" && n.Written < r.Release));
     }
 
+    public async Task<(string Title, int Revision, DateTimeOffset Release, CoursePrice[] Prices)[]> PriceHistory(Guid id, CancellationToken ct)
+    {
+        var versions = await Rows.Where(r => r.Id == id && r.State == "approved")
+            .OrderByDescending(r => r.Revision).ToArrayAsync(ct);
+        return versions.Select(r => (r.Title, r.Revision, r.Release!.Value, Draft(r).Prices)).ToArray();
+    }
+
     public async Task<CourseOffer[]> Catalogue(CancellationToken ct)
     {
         var released = Released();
