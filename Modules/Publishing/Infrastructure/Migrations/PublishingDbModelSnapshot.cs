@@ -137,6 +137,40 @@ namespace Publishing.Infrastructure.Migrations
                     b.ToTable("discussion_blocks", "publishing");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.ContentEvent", b =>
+                {
+                    b.Property<string>("Kind")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("Subject")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("Sent")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<Guid>("Topic")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Kind", "Subject");
+
+                    b.HasIndex("Created")
+                        .HasFilter("\"Sent\" IS NULL");
+
+                    b.ToTable("content_events", "publishing", t =>
+                        {
+                            t.HasCheckConstraint("ck_content_kind", "\"Kind\" IN ('chapter','video')");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.Decision", b =>
                 {
                     b.Property<Guid>("Post")
@@ -236,6 +270,27 @@ namespace Publishing.Infrastructure.Migrations
                     b.ToTable("discussion_actions", "publishing");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.MenuRevision", b =>
+                {
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<string[]>("Footer")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.PrimitiveCollection<string[]>("Header")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.HasKey("Version");
+
+                    b.ToTable("site_menu", "publishing");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.PostRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -315,6 +370,61 @@ namespace Publishing.Infrastructure.Migrations
                     b.ToTable("reading_libraries", "publishing", t =>
                         {
                             t.HasCheckConstraint("ck_reading_revision", "\"Revision\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.TicketAudit", b =>
+                {
+                    b.Property<Guid>("Ticket")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Ticket", "Version");
+
+                    b.ToTable("ticket_audit", "publishing");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.TicketRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Owner")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Updated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Owner", "Updated");
+
+                    b.HasIndex("Status", "Updated");
+
+                    b.ToTable("support_ticket", "publishing", t =>
+                        {
+                            t.HasCheckConstraint("ck_ticket_status", "\"Status\" IN ('open','answered','resolved')");
                         });
                 });
 

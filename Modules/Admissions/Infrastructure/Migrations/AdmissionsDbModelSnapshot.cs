@@ -421,6 +421,94 @@ namespace Admissions.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.ToolHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Feature")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Member", "Created");
+
+                    b.ToTable("tool_history", "admissions");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.ToolPolicy", b =>
+                {
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Budget")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Daily")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("External")
+                        .HasColumnType("boolean");
+
+                    b.PrimitiveCollection<string[]>("Features")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Prompt")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Version");
+
+                    b.ToTable("tool_policies", "admissions", t =>
+                        {
+                            t.HasCheckConstraint("tool_limits", "\"Daily\" >= 0 AND \"Budget\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.ToolUsage", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Units")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Day", "Member");
+
+                    b.ToTable("tool_usage", "admissions", t =>
+                        {
+                            t.HasCheckConstraint("positive_usage", "\"Count\" >= 0 AND \"Units\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Admissions.Infrastructure.CalendarWatch", b =>
                 {
                     b.HasOne("LogicMaple.Modules.Admissions.Infrastructure.CalendarRevision", null)

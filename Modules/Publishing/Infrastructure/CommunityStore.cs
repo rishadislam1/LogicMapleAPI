@@ -26,7 +26,7 @@ public sealed class CommunityStore(PublishingDb db, TimeProvider clock, ICommuni
             "article" => await articles.Published(topic, ct),
             "tutorial" => await db.Set<TutorialRow>().AnyAsync(x => x.Id == topic && x.Live != null, ct),
             "video" => (await videos.Browse(ct)).Videos.Any(x => x.Id == topic),
-            "experience" or "correction" => topic == Guid.Empty,
+            "story" or "experience" or "correction" => topic == Guid.Empty,
             _ => false
         };
         if (!exists) throw new KeyNotFoundException();
@@ -89,7 +89,7 @@ public sealed class CommunityStore(PublishingDb db, TimeProvider clock, ICommuni
             if (!access.Allowed) throw new UnauthorizedAccessException();
             if (post != null)
             {
-                if (kind is "experience" or "correction" || !await Visible(post, ct)) throw new UnauthorizedAccessException();
+                if (kind is "story" or "experience" or "correction" || !await Visible(post, ct)) throw new UnauthorizedAccessException();
                 var parent = post;
                 for (int i = 1; parent.Parent != null; i++)
                 {
@@ -97,6 +97,7 @@ public sealed class CommunityStore(PublishingDb db, TimeProvider clock, ICommuni
                     parent = await Posts.SingleAsync(x => x.Id == parent.Parent, ct);
                 }
             }
+            if (kind == "story" && !input.Consent) throw new ArgumentException("Public story consent required.");
             if (kind == "experience" && (!input.Consent || !Discussion.Experiences.Contains(input.Text))) throw new ArgumentException("Choose a topic and opt in.");
             if (kind == "review" && post == null && input.Rating is < 1 or > 5) throw new ArgumentException("Choose one to five.");
             var text = Discussion.Text(input.Text);
@@ -106,7 +107,7 @@ public sealed class CommunityStore(PublishingDb db, TimeProvider clock, ICommuni
             var row = new PostRow(Guid.NewGuid(), kind, topic, member, post?.Id, text, kind == "review" && post == null ? input.Rating : 0,
                 access.Teacher, "pending", 1, now);
             Posts.Add(row);
-            Audit(row, member, kind == "experience" ? "opt-in" : "post", "");
+            Audit(row, member, kind is "story" or "experience" ? "opt-in" : "post", "");
         }
         else if (post == null) throw new KeyNotFoundException();
         else if (action is "like" or "report")
@@ -126,7 +127,7 @@ public sealed class CommunityStore(PublishingDb db, TimeProvider clock, ICommuni
             if (post.Author != member) throw new UnauthorizedAccessException();
             if (action == "withdraw" && post.State != "withdrawn") Update(post, member, "withdrawn", action, "", "");
             else if (action == "appeal" && post.State == "rejected") Update(post, member, "appealed", action, Discussion.Text(input.Text), post.Body);
-            else if (action == "edit" && kind != "experience" && post.State is "pending" or "approved")
+            else if (action == "edit" && kind is not ("experience" or "story") && post.State is "pending" or "approved")
                 Update(post, member, "pending", action, "", Discussion.Text(input.Text));
             else throw new ArgumentException("Invalid action.");
         }

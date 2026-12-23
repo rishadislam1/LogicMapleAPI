@@ -282,7 +282,7 @@ public sealed class AccountRelay(IServiceScopeFactory scopes, RealtimeSignals si
         {
             var store = scope.ServiceProvider.GetRequiredService<INoticeStore>();
             await scope.ServiceProvider.GetRequiredService<AccountEvents>().RelayAsync(async (e, ct) =>
-                delivered.Add((e, await store.RecordAsync(e.MemberId, Kind(e.Kind), e.Detail, e.Id, ct))), 50, token);
+                delivered.Add((e, (await store.AnnounceAsync(new(e.MemberId, Kind(e.Kind), e.Detail, e.Id), ct))!.Notice)), 50, token);
         }
         foreach (var (e, notice) in delivered)
         {
@@ -382,8 +382,9 @@ internal static class RealtimeEndpoints
         app.MapHub<NotificationHub>("/hubs/notifications", Hub).RequireAuthorization().RequireRateLimiting("realtime");
         app.MapHub<JobHub>("/hubs/jobs", Hub).RequireAuthorization().RequireRateLimiting("realtime");
         var notices = app.MapGroup("/v1/notifications").RequireAuthorization().RequireRateLimiting("realtime");
-        notices.MapGet("", async (long? after, int? limit, ClaimsPrincipal user, INoticeStore store, CancellationToken ct) =>
-            after is < 0 || limit is < 1 or > 50 ? Results.BadRequest() : Results.Ok(await store.PageAsync(Me(user), after ?? 0, limit ?? 20, ct)))
+        notices.MapGet("", async (long? after, long? before, int? limit, string? topic, bool? unread, ClaimsPrincipal user, INoticeStore store, CancellationToken ct) =>
+            after is < 0 || before is < 1 || limit is < 1 or > 50 || topic != null && !Topics.All.Contains(topic) ? Results.BadRequest() :
+                Results.Ok(await store.PageAsync(Me(user), new(after ?? 0, before, limit ?? 20, topic, unread ?? false), ct)))
             .Produces<NoticePage>();
         notices.MapPost("/{id:guid}/read", async (Guid id, ClaimsPrincipal user, INoticeStore store, CancellationToken ct) =>
             await store.MarkReadAsync(Me(user), id, ct) ? Results.NoContent() : Results.NotFound());

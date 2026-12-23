@@ -23,19 +23,170 @@ namespace Notifications.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("LogicMaple.Modules.Notifications.Infrastructure.Broadcast", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Bangla")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("English")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Reached")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("State", "Created");
+
+                    b.ToTable("broadcasts", "notifications", t =>
+                        {
+                            t.HasCheckConstraint("ck_broadcast_state", "\"State\" IN ('queued','sent')");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Notifications.Infrastructure.Contact", b =>
+                {
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("EmailOn")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("News")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("OptedOut")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Stop")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Member");
+
+                    b.HasIndex("Stop")
+                        .IsUnique();
+
+                    b.ToTable("contact_preferences", "notifications", t =>
+                        {
+                            t.HasCheckConstraint("ck_contact_revision", "\"Revision\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Notifications.Infrastructure.Delivery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("Due")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("Finished")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Member", "Created");
+
+                    b.HasIndex("Member", "Due")
+                        .IsUnique()
+                        .HasFilter("\"State\" = 'pending'");
+
+                    b.HasIndex("State", "Due");
+
+                    b.ToTable("mail_deliveries", "notifications", t =>
+                        {
+                            t.HasCheckConstraint("ck_delivery_state", "\"State\" IN ('pending','sending','sent','failed','bounced','complained','cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Notifications.Infrastructure.FeedCursor", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Position")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("feed_cursors", "notifications");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Notifications.Infrastructure.Notice", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Changes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasDefaultValue("");
+
                     b.Property<DateTimeOffset>("Created")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("Delivery")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Detail")
                         .IsRequired()
-                        .HasMaxLength(48)
-                        .HasColumnType("character varying(48)");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -57,9 +208,23 @@ namespace Notifications.Infrastructure.Migrations
                     b.Property<Guid>("Source")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasDefaultValue("");
+
+                    b.Property<bool>("Visible")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.HasKey("Id");
 
                     b.HasAlternateKey("Seq");
+
+                    b.HasIndex("Delivery");
 
                     b.HasIndex("Source")
                         .IsUnique();
@@ -68,8 +233,36 @@ namespace Notifications.Infrastructure.Migrations
 
                     b.ToTable("Notices", "notifications", t =>
                         {
-                            t.HasCheckConstraint("ck_notice_kind", "\"Kind\" IN ('role-invited','role-changed','session-ended','order-receipt','study-reminder')");
+                            t.HasCheckConstraint("ck_notice_kind", "\"Kind\" IN ('role-invited','role-changed','session-ended','order-receipt','study-reminder','programme-changed','deadline-changed','deadline-alarm','chapter-added','video-added','processing-finished','news')");
                         });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Notifications.Infrastructure.Suppression", b =>
+                {
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Member");
+
+                    b.ToTable("mail_suppressions", "notifications", t =>
+                        {
+                            t.HasCheckConstraint("ck_suppression_reason", "\"Reason\" IN ('bounce','complaint')");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Notifications.Infrastructure.Notice", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Notifications.Infrastructure.Delivery", null)
+                        .WithMany()
+                        .HasForeignKey("Delivery")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 #pragma warning restore 612, 618
         }

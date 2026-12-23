@@ -90,6 +90,8 @@ services:
     environment:
       Media__ClamHost: scanner
       Accounts__Mailpit: 'true'
+      Notifications__Mail__Mode: mailpit
+      Notifications__PublicOrigin: https://localhost:${HTTPS_PORT:-8443}
       ConnectionStrings__Redis: redis:6379
       ConnectionStrings__Postgres: Host=postgres;Database=logicmaple_dev;Username=logicmaple;Password=${DB_PASSWORD:?required};Timeout=2;Command Timeout=2
     healthcheck:

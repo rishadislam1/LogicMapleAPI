@@ -24,6 +24,9 @@ internal static class AdmissionsEndpoints
         services.AddDbContext<AdmissionsDb>(o => { if (!string.IsNullOrWhiteSpace(connection)) AdmissionsDb.Configure(o, connection); });
         services.AddScoped<IInstitutions, CatalogueInstitutions>();
         services.AddScoped<ProgrammeCatalogue>();
+        services.AddScoped<IToolCipher, ToolCipher>();
+        services.AddScoped<IToolEvidence, ToolEvidence>();
+        services.AddScoped<StudentToolStore>();
         services.AddScoped<EligibilityStorage>();
         services.AddScoped<GradeLibrary>();
         services.AddScoped<ShortlistStore>();
@@ -46,6 +49,8 @@ internal static class AdmissionsEndpoints
                 return Results.Problem(statusCode: 403);
             if (!configured) return Results.Problem(statusCode: 503);
             try { return await next(context); }
+            catch (ToolLimit) { return Results.Problem(statusCode: 429); }
+            catch (ToolDisabled) { return Results.Problem(statusCode: 503); }
             catch (InvalidProgramme error) { return Results.Problem(statusCode: 400, title: error.Message); }
             catch (ArgumentException error) { return Results.Problem(statusCode: 400, title: error.Message); }
             catch (TimeZoneNotFoundException) { return Results.Problem(statusCode: 400, title: "Unknown time zone."); }
@@ -59,6 +64,7 @@ internal static class AdmissionsEndpoints
             { return Results.Problem(statusCode: 503); }
         });
 
+        root.MapStudentTools();
         root.MapGet("/programmes", (Guid? institution, string? q, Guid? after, ProgrammeCatalogue catalogue, CancellationToken ct) =>
             catalogue.List(false, institution, q, after, ct));
         root.MapGet("/programmes/{id:guid}", async (Guid id, ProgrammeCatalogue catalogue, CancellationToken ct) =>

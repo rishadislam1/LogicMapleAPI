@@ -13,9 +13,9 @@ internal sealed class StudyWorker(IServiceScopeFactory scopes, ILogger<StudyWork
             try
             {
                 await using var scope = scopes.CreateAsyncScope();
-                var inbox = scope.ServiceProvider.GetRequiredService<INoticeStore>();
+                var inbox = scope.ServiceProvider.GetRequiredService<NoticePublisher>();
                 await scope.ServiceProvider.GetRequiredService<StudyReminders>().Send(
-                    (member, course, key, ct) => inbox.RecordAsync(member, "study-reminder", course.ToString(), key, ct), stoppingToken);
+                    (member, course, key, ct) => inbox.PublishAsync(new(member, "study-reminder", course.ToString(), key), ct), stoppingToken);
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {

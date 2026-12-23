@@ -175,13 +175,13 @@ public sealed partial class DirectoryPostgresTests
         var reminders = new StudyReminders(learning, scope.ServiceProvider.GetRequiredService<ICourseMedia>(), clock);
         var notices = scope.ServiceProvider.GetRequiredService<LogicMaple.Modules.Notifications.Application.INoticeStore>();
         Task SendDue() => reminders.Send((member, product, key, ct) =>
-            notices.RecordAsync(member, "study-reminder", product.ToString(), key, ct), default);
+            notices.AnnounceAsync(new(member, "study-reminder", product.ToString(), key), ct), default);
         await SendDue();
-        Assert.Empty((await notices.PageAsync(buyer.Id, 0, 10, default)).Items);
+        Assert.Empty((await notices.PageAsync(buyer.Id, new(Limit: 10), default)).Items);
         clock.Now = DateTimeOffset.UtcNow.AddDays(2);
         await SendDue();
         await SendDue();
-        Assert.Equal(first.Id.ToString(), Assert.Single((await notices.PageAsync(buyer.Id, 0, 10, default)).Items).Detail);
+        Assert.Equal(first.Id.ToString(), Assert.Single((await notices.PageAsync(buyer.Id, new(Limit: 10), default)).Items).Detail);
         media.Entitlements.Add(new(learner.Id, first.Id, Library.Paid, DateTimeOffset.UtcNow.AddDays(1)));
         await media.SaveChangesAsync();
         (await learner.Get(asset)).EnsureSuccessStatusCode();

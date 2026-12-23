@@ -21,6 +21,21 @@ public sealed class PublishingDb(DbContextOptions<PublishingDb> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("publishing");
+        model.Entity<MenuRevision>().ToTable("site_menu").HasKey(x => x.Version);
+        model.Entity<MenuRevision>().Property(x => x.Version).ValueGeneratedNever();
+        model.Entity<TicketAudit>().ToTable("ticket_audit").HasKey(x => new { x.Ticket, x.Version });
+        var tickets = model.Entity<TicketRow>();
+        tickets.ToTable("support_ticket", t => t.HasCheckConstraint("ck_ticket_status", "\"Status\" IN ('open','answered','resolved')"));
+        tickets.HasKey(x => x.Id);
+        tickets.Property(x => x.Version).IsConcurrencyToken();
+        tickets.HasIndex(x => new { x.Owner, x.Updated });
+        tickets.HasIndex(x => new { x.Status, x.Updated });
+        var events = model.Entity<ContentEvent>();
+        events.ToTable("content_events", t => t.HasCheckConstraint("ck_content_kind", "\"Kind\" IN ('chapter','video')"));
+        events.HasKey(x => new { x.Kind, x.Subject });
+        events.Property(x => x.Kind).HasMaxLength(16);
+        events.Property(x => x.Title).HasMaxLength(400);
+        events.HasIndex(x => x.Created).HasFilter("\"Sent\" IS NULL");
         var posts = model.Entity<PostRow>();
         posts.ToTable("discussion", t => t.HasCheckConstraint("discussion_state", "\"State\" IN ('pending','approved','reported','rejected','appealed','withdrawn','resolved') AND \"Rating\" BETWEEN 0 AND 5"));
         posts.HasKey(x => x.Id);

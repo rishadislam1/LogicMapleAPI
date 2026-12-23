@@ -60,10 +60,23 @@ public sealed class TutorialStore(PublishingDb db)
             JsonSerializer.Serialize(input.Book), release?.Title ?? (input.Action == "save" ? old?.LiveTitle : null),
             release != null ? JsonSerializer.Serialize(release) : input.Action == "save" ? old?.Live : null,
             actor, DateTimeOffset.UtcNow);
+        if (release != null && old?.Live is { } live) await Announce(row.Id, release, live, row.Updated, ct);
         if (old is null) db.Add(row);
         else db.Entry(old).CurrentValues.SetValues(row);
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { throw new RevisionConflict(); }
         return new(row.Id, row.Revision, input.Book);
+    }
+
+    // Saved in the same transaction as the release. A new book has no readers to tell.
+    private async Task Announce(Guid book, Tutorial release, string live, DateTimeOffset now, CancellationToken ct)
+    {
+        var known = ContentAlerts.Chapters(live).Select(c => c.Id).ToHashSet();
+        var added = release.Parts.SelectMany(p => p.Chapters).Where(c => !known.Contains(c.Id)).ToArray();
+        if (added.Length == 0) return;
+        var ids = added.Select(c => c.Id).ToArray();
+        var announced = await db.Set<ContentEvent>().Where(e => e.Kind == "chapter" && ids.Contains(e.Subject)).Select(e => e.Subject).ToListAsync(ct);
+        foreach (var chapter in added.Where(c => !announced.Contains(c.Id)))
+            db.Add(new ContentEvent { Kind = "chapter", Subject = chapter.Id, Topic = book, Title = $"{release.Title} · {chapter.Title}", Created = now });
     }
 }

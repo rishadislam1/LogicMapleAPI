@@ -12,7 +12,7 @@ public sealed class VideoJob(MediaDb db, IMalwareScanner scanner, IVideoEncoder 
         var now = clock.GetUtcNow();
         var stale = now.AddMinutes(-20);
         await db.Set<VideoRow>().Where(x => x.State == "encoding" && x.Changed < stale && x.Attempts >= 3)
-            .ExecuteUpdateAsync(s => s.SetProperty(x => x.State, "failed"), ct);
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.State, "failed").SetProperty(x => x.Changed, now), ct);
         var row = await db.Set<VideoRow>().Where(x => x.Attempts < 3 &&
             (x.State == "queued" || x.State == "encoding" && x.Changed < stale))
             .OrderBy(x => x.Changed).FirstOrDefaultAsync(ct);
@@ -37,6 +37,7 @@ public sealed class VideoJob(MediaDb db, IMalwareScanner scanner, IVideoEncoder 
             if (!await scanner.CleanAsync(source, ct))
             {
                 row.State = "rejected";
+                row.Changed = clock.GetUtcNow();
                 await db.SaveChangesAsync(ct);
                 return true;
             }
@@ -56,7 +57,7 @@ public sealed class VideoJob(MediaDb db, IMalwareScanner scanner, IVideoEncoder 
         {
             log.LogWarning("Video {Id} attempt {Attempt} failed ({Failure})", row.Id, row.Attempts, ex.GetType().Name);
             await db.Set<VideoRow>().Where(x => x.Id == row.Id && x.State == "encoding" && x.Attempts == row.Attempts)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.State, "failed"), ct);
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.State, "failed").SetProperty(x => x.Changed, clock.GetUtcNow()), ct);
         }
         return true;
     }

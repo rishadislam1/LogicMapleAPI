@@ -237,10 +237,11 @@ public sealed partial class DirectoryPostgresTests
         {
             var store = scope.ServiceProvider.GetRequiredService<INoticeStore>();
             var source = Guid.NewGuid();
-            var once = await store.RecordAsync(bob.Id, NoticeKinds.RoleChanged, "", source, default);
-            var twice = await store.RecordAsync(bob.Id, NoticeKinds.RoleChanged, "", source, default);
-            Assert.Equal(once, twice);
-            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => store.RecordAsync(bob.Id, "free-text", "", Guid.NewGuid(), default));
+            var once = await store.AnnounceAsync(new(bob.Id, NoticeKinds.RoleChanged, "", source), default);
+            var twice = await store.AnnounceAsync(new(bob.Id, NoticeKinds.RoleChanged, "", source), default);
+            Assert.Equal(once!.Notice, twice!.Notice);
+            Assert.Equal((true, false), (once.Fresh, twice.Fresh));
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => store.AnnounceAsync(new(bob.Id, "free-text", "", Guid.NewGuid()), default));
         }
 
         // Dropped events: changes while disconnected are recovered from the durable sequence on reconnect.

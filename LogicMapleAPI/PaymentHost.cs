@@ -1,7 +1,6 @@
 using LogicMaple.Modules.Commerce.Application;
 using LogicMaple.Modules.Commerce.Infrastructure;
 using LogicMaple.Modules.Media.Application;
-using LogicMaple.Modules.Notifications.Application;
 using Microsoft.EntityFrameworkCore;
 
 namespace LogicMaple.Api;
@@ -12,10 +11,10 @@ internal sealed class CourseRights(PaidCourses rights) : ICourseRights
     public Task<bool> Allows(Guid member, Guid product, CancellationToken ct) => rights.Allows(member, product, ct);
 }
 
-internal sealed class ReceiptDelivery(INoticeStore notices) : IReceiptDelivery
+internal sealed class ReceiptDelivery(NoticePublisher notices) : IReceiptDelivery
 {
     public async Task Deliver(Guid member, Guid order, Guid message, CancellationToken ct) =>
-        await notices.RecordAsync(member, "order-receipt", order.ToString(), message, ct);
+        await notices.PublishAsync(new(member, "order-receipt", order.ToString(), message), ct);
 }
 
 internal sealed class ReceiptWorker(IServiceScopeFactory scopes, ILogger<ReceiptWorker> log) : BackgroundService

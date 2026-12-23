@@ -60,3 +60,7 @@ The first command drops unpublished account events. The second removes every not
 ## Tests
 
 `RealtimeDeliveryAndRevocation` uses real WebSockets through TestServer and PostgreSQL. It covers two users, anonymous and cross-site refusal, duplicate redelivery, missed events recovered after a reconnect, cross-user read denial, monitor denial, job version markers, replay audit, role revocation, heartbeat revalidation and logout disposal. `RealtimeAcrossTwoInstances` needs `REALTIME_TEST_REDIS`. It starts two API instances on one database and Redis, proves cross-instance delivery with exactly one notice per event and closes a socket on one instance from a revocation raised on the other. CI provides a disposable Redis container.
+
+## Step 38 additions
+
+`GET /v1/notifications` also accepts `before`, `topic` and `unread`, and returns `more`. Order receipts, study reminders and all new alert kinds signal the member after commit. See [Notifications.md](Notifications.md).

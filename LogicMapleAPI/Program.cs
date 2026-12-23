@@ -125,6 +125,8 @@ public static class Program
         builder.Services.AddScoped<ArticleStore>();
         builder.Services.AddScoped<LogicMaple.Modules.Publishing.Application.ICommunityCourses, CommunityCourses>();
         builder.Services.AddScoped<CommunityStore>();
+        builder.Services.AddScoped<SupportStore>();
+        builder.Services.AddScoped<LogicMaple.Modules.Publishing.Application.ISupportCipher,SupportCipher>();
         builder.Services.AddScoped<TutorialStore>();
         builder.Services.AddScoped<ReadingStore>();
         builder.Services.AddMedia(connection);
@@ -136,6 +138,7 @@ public static class Program
         builder.Services.AddCountryExpansion(builder.Configuration);
         builder.Services.AddScoped<DataQualityStore>();
         builder.Services.AddRealtime(builder.Configuration, connection);
+        builder.AddCommunication(connection);
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ICountryAccess, CountryAccess>();
@@ -172,6 +175,7 @@ public static class Program
         app.MapCountryExpansion();
         app.MapDataQuality();
         app.MapRealtime();
+        app.MapCommunication();
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));
         app.MapAdmissions(!string.IsNullOrWhiteSpace(connection));

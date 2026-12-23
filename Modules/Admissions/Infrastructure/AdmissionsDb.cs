@@ -21,6 +21,9 @@ public sealed class SavedApplicantProfile
     public string Payload { get; set; } = "";
 }
 
+internal sealed record ToolPolicy(int Version, Guid Actor, DateTimeOffset Created, bool Enabled, bool External, int Daily, int Budget, string Prompt, string[] Features);
+internal sealed record ToolUsage(Guid Member, DateOnly Day, int Count, int Units);
+internal sealed record ToolHistory(Guid Id, Guid Member, DateTimeOffset Created, string Feature, string Payload);
 public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbContext(options)
 {
     public static void Configure(DbContextOptionsBuilder builder, string connection) =>
@@ -29,6 +32,16 @@ public sealed class AdmissionsDb(DbContextOptions<AdmissionsDb> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("admissions");
+        var policy = model.Entity<ToolPolicy>();
+        policy.ToTable("tool_policies", t => t.HasCheckConstraint("tool_limits", "\"Daily\" >= 0 AND \"Budget\" >= 0"));
+        policy.HasKey(x => x.Version);
+        policy.Property(x => x.Version).ValueGeneratedNever();
+        var usage = model.Entity<ToolUsage>();
+        usage.ToTable("tool_usage", t => t.HasCheckConstraint("positive_usage", "\"Count\" >= 0 AND \"Units\" >= 0"));
+        usage.HasKey(x => new { x.Day, x.Member });
+        var history = model.Entity<ToolHistory>();
+        history.ToTable("tool_history").HasKey(x => x.Id);
+        history.HasIndex(x => new { x.Member, x.Created });
         model.Entity<PlanRow>().ToTable("personal_plans", t => t.HasCheckConstraint("ck_plan_version", "\"Version\" > 0"))
             .HasKey(x => new { x.Owner, x.Id });
         model.Entity<PlanRow>().Property(x => x.Version).IsConcurrencyToken();
