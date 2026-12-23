@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "learning.domain": {
+        "type": "Project",
+        "dependencies": {
+          "LogicMaple.Contracts": "[1.0.0, )"
+        }
+      },
+      "logicmaple.contracts": {
+        "type": "Project"
+      }
+    }
+  }
+}

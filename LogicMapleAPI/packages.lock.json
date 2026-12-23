@@ -239,6 +239,26 @@
           "PdfPig": "[0.1.16, )"
         }
       },
+      "learning.application": {
+        "type": "Project",
+        "dependencies": {
+          "Learning.Domain": "[1.0.0, )"
+        }
+      },
+      "learning.domain": {
+        "type": "Project",
+        "dependencies": {
+          "LogicMaple.Contracts": "[1.0.0, )"
+        }
+      },
+      "learning.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Learning.Application": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
+      },
       "logicmaple.contracts": {
         "type": "Project"
       },

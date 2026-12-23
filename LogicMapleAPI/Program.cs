@@ -1,6 +1,8 @@
 using LogicMaple.Modules.Media.Infrastructure;
 using LogicMaple.Modules.Admissions.Infrastructure;
 using LogicMaple.Modules.Publishing.Infrastructure;
+using LogicMaple.Modules.Learning.Infrastructure;
+using LogicMaple.Modules.Learning.Application;
 using LogicMaple.Modules.Ingestion.Infrastructure;
 using LogicMaple.Modules.Notifications.Infrastructure;
 using LogicMaple.Modules.Accounts.Infrastructure;
@@ -44,6 +46,7 @@ public static class Program
             await scope.ServiceProvider.GetRequiredService<NotificationsDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<IngestionDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<AdmissionsDb>().Database.MigrateAsync();
+            await scope.ServiceProvider.GetRequiredService<LearningDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<PublishingDb>().Database.MigrateAsync();
             return;
         }
@@ -96,6 +99,13 @@ public static class Program
         {
             if (!string.IsNullOrWhiteSpace(connection)) PublishingDb.Configure(options, connection);
         });
+        builder.Services.AddDbContext<LearningDb>(options =>
+        {
+            if (!string.IsNullOrWhiteSpace(connection)) LearningDb.Configure(options, connection);
+        });
+        builder.Services.AddScoped<AcademyStore>();
+        builder.Services.AddScoped<AcademyMedia>();
+        builder.Services.AddScoped<ICourseMedia, CourseMedia>();
         builder.Services.AddScoped<HubStore>();
         builder.Services.AddScoped<PublicPlayback>();
         builder.Services.AddScoped<ArticleStore>();
@@ -149,6 +159,7 @@ public static class Program
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));
         app.MapAdmissions(!string.IsNullOrWhiteSpace(connection));
+        app.MapAcademy(!string.IsNullOrWhiteSpace(connection));
         app.MapPublishing(!string.IsNullOrWhiteSpace(connection));
         app.MapPublicSearch(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())

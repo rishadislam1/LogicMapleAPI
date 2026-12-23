@@ -21,4 +21,7 @@
   <Project Path="tests/Foundation.Tests.csproj" />
   <Project Path="LogicMapleAPI/LogicMapleAPI.csproj" />
   <Project Path="Worker/Worker.csproj" />
+  <Project Path="Modules/Learning/Application/Learning.Application.csproj" />
+  <Project Path="Modules/Learning/Domain/Learning.Domain.csproj" />
+  <Project Path="Modules/Learning/Infrastructure/Learning.Infrastructure.csproj" />
 </Solution>
