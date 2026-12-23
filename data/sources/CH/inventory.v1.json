@@ -1,0 +1,105 @@
+{
+  "country": "CH",
+  "reviewed": "2026-12-23",
+  "nextReview": "2027-01-22",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "ch-bl-schools",
+      "publisher": "Kanton Basel-Landschaft",
+      "language": "de",
+      "category": "institutions",
+      "url": "https://opendata.swiss/en/dataset/adressen-der-berufs-mittel-und-hochschulen",
+      "blocker": "Open use, source must be named. Awaiting independent review. Covers one canton region only; no federal institute.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Kanton Basel-Landschaft"
+    },
+    {
+      "id": "ch-bfs-statistics",
+      "publisher": "Federal Statistical Office (BFS)",
+      "language": "de",
+      "category": "institutions",
+      "url": "https://opendata.swiss/en/organization/bundesamt-fur-statistik-bfs",
+      "blocker": "Open use, source must be named. dam-api.bfs.admin.ch and pxweb.bfs.admin.ch did not accept connections, so no file was read.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Federal Statistical Office (BFS)"
+    },
+    {
+      "id": "ch-swissuniversities",
+      "publisher": "swissuniversities",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.swissuniversities.ch/",
+      "blocker": "Starting point. No data reuse grant found; the guessed legal notice address returned 404.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "swissuniversities"
+    },
+    {
+      "id": "ch-studyprogrammes",
+      "publisher": "studyprogrammes.ch",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyprogrammes.ch/en/start",
+      "blocker": "Reuse terms not verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "studyprogrammes.ch"
+    },
+    {
+      "id": "ch-institution-fees",
+      "publisher": "ETH Domain and cantonal institutions",
+      "language": "de",
+      "category": "fees",
+      "url": "https://www.swissuniversities.ch/",
+      "blocker": "Each institution publishes its own CHF fees. None cleared.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "ETH Domain and cantonal institutions"
+    },
+    {
+      "id": "ch-accreditation",
+      "publisher": "AAQ",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://aaq.ch/en/",
+      "blocker": "Accreditation context only. No reuse grant verified.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "AAQ"
+    },
+    {
+      "id": "ch-excellence-awards",
+      "publisher": "State Secretariat for Education, Research and Innovation (SERI)",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships",
+      "blocker": "Reuse terms not verified. Eligibility depends on country of origin and the current call.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "State Secretariat for Education, Research and Innovation (SERI)"
+    },
+    {
+      "id": "ch-visa",
+      "publisher": "State Secretariat for Migration and cantonal migration offices",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.sem.admin.ch/",
+      "blocker": "Page tried returned 404. No rule or amount verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "State Secretariat for Migration and cantonal migration offices"
+    }
+  ]
+}
