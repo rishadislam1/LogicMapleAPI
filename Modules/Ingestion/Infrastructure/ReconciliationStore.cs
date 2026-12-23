@@ -149,7 +149,8 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         var finnishScope = FinlandEvidence.Applies(connector);
         var swedishScope = SwedenEvidence.Applies(connector);
         var danishScope = DenmarkEvidence.Applies(connector);
-        var prefix = danishScope ? "dk-v1:" : swedishScope ? "se-v1:" : finnishScope ? "fi-v1:" : polishScope ? "pl-v1:" : dutchScope ? "nl-v1:" :
+        var norwegianScope = NorwayEvidence.Applies(connector);
+        var prefix = norwegianScope ? "no-v1:" : danishScope ? "dk-v1:" : swedishScope ? "se-v1:" : finnishScope ? "fi-v1:" : polishScope ? "pl-v1:" : dutchScope ? "nl-v1:" :
             britishScope ? "gb-v1:" : frenchScope ? "fr-v1:" :
             hungarianScope ? "hu-v1:" : austrianScope ? "at-v1:" :
             italianScope ? "it-v1:" : germanScope ? "de-v1:" : "";
@@ -168,6 +169,7 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         if (finnishScope) records = records.Select(record => FinlandEvidence.Normalize(record, input)).ToArray();
         if (swedishScope) records = records.Select(record => SwedenEvidence.Normalize(record, input)).ToArray();
         if (danishScope) records = records.Select(record => DenmarkEvidence.Normalize(record, input)).ToArray();
+        if (norwegianScope) records = records.Select(record => NorwayEvidence.Normalize(record, input)).ToArray();
         if (records.Where(r => r.ExternalId != null).GroupBy(r => r.ExternalId).Any(g => g.Count() > 1))
             throw new ReconciliationFailure("duplicate-stable-id");
         if (connector != null && records.Any(record => record.ExternalId == null))
@@ -196,7 +198,7 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
                 HungaryEvidence.Applies(connector) || FranceEvidence.Applies(connector) ||
                 UnitedKingdomEvidence.Applies(connector) || NetherlandsEvidence.Applies(connector) ||
                 PolandEvidence.Applies(connector) || FinlandEvidence.Applies(connector) || SwedenEvidence.Applies(connector) ||
-                DenmarkEvidence.Applies(connector)))
+                DenmarkEvidence.Applies(connector) || NorwayEvidence.Applies(connector)))
         }).ToArray();
         db.AddRange(rows);
         db.AddRange(rows.Select(row => new ExtractionEvent(row.Id, 1, "stage", actor, clock.GetUtcNow(), "", null, null)));

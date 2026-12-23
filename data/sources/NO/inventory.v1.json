@@ -1,0 +1,141 @@
+{
+  "country": "NO",
+  "reviewed": "2026-12-23",
+  "nextReview": "2027-01-22",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "no-nokut-institutions",
+      "publisher": "NOKUT (Norwegian Agency for Quality Assurance in Education)",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.nokut.no/en/higher-education/higher-education-institutions/",
+      "blocker": "Official accredited higher education institutions guidance only. No open bulk export or reuse licence verified.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "NOKUT (Norwegian Agency for Quality Assurance in Education)"
+    },
+    {
+      "id": "no-dbh-institutions",
+      "publisher": "HK-dir (Database for Statistics on Higher Education / DBH)",
+      "language": "nb",
+      "category": "institutions",
+      "url": "https://dbh.hkdir.no/dbhapiklient/",
+      "blocker": "Statistical database (Table 211). Read-only API POST probe returned HTTP 400 and independent NLOD reuse review is pending.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "HK-dir, Database for statistikk om høyere utdanning (DBH)"
+    },
+    {
+      "id": "no-studyinnorway-programmes",
+      "publisher": "HK-dir (Study in Norway)",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyinnorway.no/study-opportunities",
+      "blocker": "robots.txt disallows /search/ and /search?. No bulk export or republication licence verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Norway, Norwegian Directorate for Higher Education and Skills (HK-dir)"
+    },
+    {
+      "id": "no-studyinnorway-costs",
+      "publisher": "HK-dir (Study in Norway)",
+      "language": "en",
+      "category": "fees",
+      "url": "https://studyinnorway.no/cost-and-requirements",
+      "blocker": "General guidance on non-EU tuition, exemptions, mandatory semester fee (~NOK 1,000/semester) and 2026-2027 living costs (NOK 15,488/month, NOK 170,368/year). Exact fees belong to each institution. No reuse clearance.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Norway, Norwegian Directorate for Higher Education and Skills (HK-dir)"
+    },
+    {
+      "id": "no-samordnaopptak",
+      "publisher": "HK-dir (Norwegian Universities and Colleges Admission Service / Samordna opptak)",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.samordnaopptak.no/english/",
+      "blocker": "National undergraduate admission portal (NUCAS). No automated reuse or export permission verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Samordna opptak, HK-dir"
+    },
+    {
+      "id": "no-hkdir-gsu",
+      "publisher": "HK-dir (ENIC-NARIC Norway)",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://hkdir.no/en/foreign-education/lists-and-databases/higher-education-entrance-qualification-gsu",
+      "blocker": "GSU list for foreign upper-secondary qualifications. hkdir.no robots.txt returned 404 and no reuse licence verified.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Norwegian Directorate for Higher Education and Skills (HK-dir)"
+    },
+    {
+      "id": "no-uio-master-admissions",
+      "publisher": "University of Oslo (UiO)",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.uio.no/english/studies/admission/master/index.html",
+      "blocker": "Single-institution master admission reference only. No bulk reuse clearance verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of Oslo"
+    },
+    {
+      "id": "no-uio-tuition",
+      "publisher": "University of Oslo (UiO)",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.uio.no/english/studies/admission/tuition/",
+      "blocker": "Single-institution reference distinguishing pre-2023 continuing students and exchange/exempt statuses from 2023-onwards non-EU tuition payers. Rates adjusted annually; no licensed course-level export verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of Oslo"
+    },
+    {
+      "id": "no-studyinnorway-scholarships",
+      "publisher": "HK-dir (Study in Norway)",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://studyinnorway.no/scholarships-degree-students",
+      "blocker": "Confirms no universal Norwegian government degree scholarship; lists Erasmus Mundus Joint Masters and Erasmus+ Master Degree Loans. No licensed feed verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Norway, Norwegian Directorate for Higher Education and Skills (HK-dir)"
+    },
+    {
+      "id": "no-udi-study-permit",
+      "publisher": "Norwegian Directorate of Immigration (UDI)",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.udi.no/en/want-to-apply/studies/studietillatelse/",
+      "blocker": "Study permit funds (NOK 15,488/month, NOK 170,368/year; NOK 77,440 autumn / NOK 92,928 spring) and tuition-payment/exemption proof guidance only. No open reuse licence verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Norwegian Directorate of Immigration (UDI)"
+    },
+    {
+      "id": "no-mission-dhaka",
+      "publisher": "Royal Norwegian Embassy in Dhaka",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.norway.no/en/bangladesh/",
+      "blocker": "Local consular jurisdiction example only. No automated reuse clearance verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Royal Norwegian Embassy in Dhaka"
+    }
+  ]
+}
