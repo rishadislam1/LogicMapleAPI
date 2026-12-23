@@ -43,6 +43,7 @@ internal static class PublishingEndpoints
         books.MapGet("/", (string? q, int? page, TutorialStore store, CancellationToken ct) =>
             store.List(false, false, q, page ?? 0, ct));
         books.MapGet("/{id:guid}", (Guid id, TutorialStore store, CancellationToken ct) => store.Read(id, false, ct));
+        books.MapPost("/{id:guid}/check/{lesson:guid}", (Guid id, Guid lesson, [FromBody] string answer, TutorialStore store, CancellationToken ct) => store.Check(id, lesson, answer, ct));
         var edits = books.MapGroup("/cms").RequireAuthorization();
         edits.AddEndpointFilter(async (context, next) =>
         {

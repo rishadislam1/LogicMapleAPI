@@ -28,7 +28,26 @@ public sealed class TutorialStore(PublishingDb db)
     public async Task<BookEdition> Read(Guid id, bool cms, CancellationToken ct)
     {
         var row = await Rows(cms).SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new KeyNotFoundException();
-        return new(id, cms ? row.Revision : 0, JsonSerializer.Deserialize<Tutorial>(cms ? row.Draft : row.Live!)!);
+        var book = JsonSerializer.Deserialize<Tutorial>(cms ? row.Draft : row.Live!)!;
+        if (!cms) book = book with
+        {
+            Parts = book.Parts.Select(p => p with
+            {
+                Chapters = p.Chapters.Select(c =>
+            c with { Pages = c.Pages.Select(l => l with { Answer = "" }).ToArray() }).ToArray()
+            }).ToArray()
+        };
+        return new(id, cms ? row.Revision : 0, book);
+    }
+
+    public async Task<bool> Check(Guid id, Guid lesson, string answer, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(answer) || answer.Length > 2000) throw new ArgumentException();
+        var row = await Rows(false).SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new KeyNotFoundException();
+        var page = JsonSerializer.Deserialize<Tutorial>(row.Live!)!.Parts.Where(p => p.Visible)
+            .SelectMany(p => p.Chapters).Where(c => c.Visible).SelectMany(c => c.Pages)
+            .SingleOrDefault(l => l.Visible && l.Id == lesson) ?? throw new KeyNotFoundException();
+        return string.Equals(page.Answer.Trim(), answer.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     public async Task<BookEdition> Save(SaveBook input, Guid actor, bool publisher, CancellationToken ct)

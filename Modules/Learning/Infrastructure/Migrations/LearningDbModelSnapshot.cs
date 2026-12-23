@@ -23,6 +23,46 @@ namespace Learning.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.Award", b =>
+                {
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Product")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Edition")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Issued")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Issuer")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("RevokedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Shared")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("Token")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Member", "Product", "Edition");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("Product", "Edition");
+
+                    b.ToTable("certificates", "learning");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.EditionRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -123,6 +163,88 @@ namespace Learning.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.ExamRow", b =>
+                {
+                    b.Property<Guid>("Product")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Edition")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Lesson")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Author")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Bank")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("Product", "Edition", "Lesson");
+
+                    b.ToTable("assessments", "learning");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.Sitting", b =>
+                {
+                    b.Property<Guid>("Product")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Edition")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Lesson")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Assignment")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Feedback")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Passed")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Pool")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Responses")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("Reviewer")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Until")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Product", "Edition", "Lesson", "Member", "Number");
+
+                    b.HasIndex("Member", "Product", "Edition");
+
+                    b.ToTable("attempts", "learning", t =>
+                        {
+                            t.HasCheckConstraint("valid_score", "\"Score\" BETWEEN 0 AND 100 AND \"Number\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.TeacherRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -165,12 +287,30 @@ namespace Learning.Infrastructure.Migrations
                     b.ToTable("wishlist", "learning");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.Award", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Learning.Infrastructure.EditionRow", null)
+                        .WithMany()
+                        .HasForeignKey("Product", "Edition")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.Enrollment", b =>
                 {
                     b.HasOne("LogicMaple.Modules.Learning.Infrastructure.EditionRow", null)
                         .WithMany()
                         .HasForeignKey("Product", "Edition")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.Sitting", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Learning.Infrastructure.ExamRow", null)
+                        .WithMany()
+                        .HasForeignKey("Product", "Edition", "Lesson")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

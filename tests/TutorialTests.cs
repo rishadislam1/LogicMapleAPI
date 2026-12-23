@@ -1,5 +1,8 @@
 using System;
 using System.Linq;
+using LogicMaple.Modules.Learning.Application;
+using LogicMaple.Modules.Learning.Domain;
+using LogicMaple.Modules.Learning.Infrastructure;
 using System.Net;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
@@ -35,10 +38,28 @@ public sealed partial class DirectoryPostgresTests
         var link = Assert.Single((await (await guest.Get(root + "?q=literacy")).Content.ReadFromJsonAsync<BookList>())!.Items);
         var path = root + "/" + link.Id;
         async Task<Tutorial> Read() => (await (await guest.Get(path)).Content.ReadFromJsonAsync<BookEdition>())!.Book;
-        var book = await Read();
+        Assert.All((await Read()).Parts.SelectMany(p => p.Chapters).SelectMany(c => c.Pages), p => Assert.Empty(p.Answer));
+        var book = (await (await editor.Get(cms + "/" + link.Id)).Content.ReadFromJsonAsync<BookEdition>())!.Book;
         var part = Assert.Single(book.Parts);
         Assert.Equal(3, part.Chapters.Length);
         var pages = part.Chapters[0].Pages;
+        var check = path + "/check/" + pages[0].Id;
+        Assert.True(await (await editor.Post(check, pages[0].Answer)).EnsureSuccessStatusCode().Content.ReadFromJsonAsync<bool>());
+        Assert.False(await (await editor.Post(check, "incorrect")).EnsureSuccessStatusCode().Content.ReadFromJsonAsync<bool>());
+        await scope.ServiceProvider.GetRequiredService<LearningDb>().Database.MigrateAsync();
+        var admin = new Visitor(app);
+        await admin.SignIn("free36@example.test", await Member(app, "free36@example.test", "administrator"));
+        var target = new ExamTarget(link.Id, 0, pages[0].Id);
+        var publish = new PublishExam(target, new ExamBank([new("One","single",["a","b"],["a"],"First"),
+            new("Two","short",[],["b"],"Second")], 1, 100, 1, 10, ""));
+        (await admin.Post("v1/courses/studio/exams", publish)).EnsureSuccessStatusCode();
+        var start = new ExamChange(target, "start", 0, 0, [], "");
+        const string exams = "v1/courses/exams";
+        var attempt = (await (await editor.Post(exams, start)).EnsureSuccessStatusCode().Content.ReadFromJsonAsync<ExamView>())!;
+        Assert.Single(attempt.Questions);
+        var failed = (await (await editor.Post(exams, start with { Action = "submit", Number = 1, Revision = 1, Answers = [["wrong"]] })).EnsureSuccessStatusCode().Content.ReadFromJsonAsync<ExamView>())!;
+        Assert.Equal("failed", failed.State);
+        Assert.Equal(HttpStatusCode.Conflict, (await editor.Post(exams, start with { Number = 1, Revision = 2 })).StatusCode);
         var bookmark = pages[1].Id;
         var save = new SaveBook(link.Id, 1, "publish", book);
         Assert.Equal(HttpStatusCode.Forbidden, (await editor.Post(cms, save)).StatusCode);

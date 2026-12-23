@@ -11,6 +11,12 @@ internal sealed record Wish(Guid Member, Guid Product);
 internal sealed record Enrollment(Guid Member, Guid Product, int Edition, int Revision, string Work,
     int Completed, int Total, DateTimeOffset Updated, DateTimeOffset? Due, string Zone, Guid Reminder);
 
+internal sealed record ExamRow(Guid Lesson, Guid Product, int Edition, string Bank, Guid Author);
+internal sealed record Sitting(Guid Member, Guid Lesson, Guid Product, int Edition, int Number, int Revision,
+    DateTimeOffset Until, string Pool, string Responses, string Assignment, int? Score, bool Passed, string Feedback, Guid? Reviewer);
+internal sealed record Award(Guid Member, Guid Product, int Edition, Guid Token, DateTimeOffset Issued, Guid Issuer,
+    bool Shared, Guid? RevokedBy, int Revision);
+
 public sealed class LearningDb(DbContextOptions<LearningDb> options) : DbContext(options)
 {
     public static void Configure(DbContextOptionsBuilder options, string connection) =>
@@ -19,6 +25,20 @@ public sealed class LearningDb(DbContextOptions<LearningDb> options) : DbContext
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("learning");
+        var banks = model.Entity<ExamRow>();
+        banks.ToTable("assessments").HasKey(x => new { x.Product, x.Edition, x.Lesson });
+        banks.Property(x => x.Bank).HasColumnType("jsonb");
+        var attempts = model.Entity<Sitting>();
+        attempts.ToTable("attempts", t => t.HasCheckConstraint("valid_score", "\"Score\" BETWEEN 0 AND 100 AND \"Number\" > 0"));
+        attempts.HasKey(x => new { x.Product, x.Edition, x.Lesson, x.Member, x.Number });
+        attempts.HasOne<ExamRow>().WithMany().HasForeignKey(x => new { x.Product, x.Edition, x.Lesson });
+        attempts.Property(x => x.Revision).IsConcurrencyToken();
+        attempts.HasIndex(x => new { x.Member, x.Product, x.Edition });
+        var awards = model.Entity<Award>();
+        awards.ToTable("certificates").HasKey(x => new { x.Member, x.Product, x.Edition });
+        awards.HasIndex(x => x.Token).IsUnique();
+        awards.Property(x => x.Revision).IsConcurrencyToken();
+        awards.HasOne<EditionRow>().WithMany().HasForeignKey(x => new { x.Product, x.Edition }).OnDelete(DeleteBehavior.Restrict);
         var studies = model.Entity<Enrollment>();
         studies.ToTable("enrolments", t => t.HasCheckConstraint("progress_bounds",
             "\"Revision\" > 0 AND \"Total\" > 0 AND \"Completed\" BETWEEN 0 AND \"Total\""));

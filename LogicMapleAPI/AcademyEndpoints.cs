@@ -40,6 +40,25 @@ internal static class AcademyEndpoints
         });
         group.MapGet("/", (AcademyStore store, CancellationToken ct) => store.Catalogue(ct));
         var member = group.MapGroup("").RequireAuthorization();
+        group.MapGet("/verify/{token:guid}", (Guid token, AcademyStore store, CancellationToken ct) => store.Verify(token, ct));
+        member.MapGet("/exams/{product:guid}/{edition:int}/{lesson:guid}", (Guid product, int edition, Guid lesson, ClaimsPrincipal user, AcademyStore store, CancellationToken ct) =>
+            store.Exam(Actor(user).Id, new(product, edition, lesson), null, ct));
+        member.MapPost("/exams", (ExamChange input, ClaimsPrincipal user, AcademyStore store, CancellationToken ct) =>
+            store.Exam(Actor(user).Id, input.Target, input, ct));
+        member.MapGet("/studio/exams", (ClaimsPrincipal user, AcademyStore store, CancellationToken ct) => store.Desk(Actor(user), ct));
+        member.MapPost("/studio/exams", async (PublishExam input, ClaimsPrincipal user, AcademyStore store, LogicMaple.Modules.Publishing.Infrastructure.TutorialStore books, CancellationToken ct) =>
+        {
+            if (input.Target is { Edition: 0 } t)
+            {
+                if (!Actor(user).Admin) throw new UnauthorizedAccessException();
+                var book = await books.Read(t.Product, false, ct);
+                if (!book.Book.Parts.Any(p => p.Visible && p.Chapters.Any(c => c.Visible && c.Pages.Any(l => l.Visible && l.Id == t.Lesson))))
+                    throw new KeyNotFoundException();
+            }
+            return await store.Publish(Actor(user), input, ct);
+        });
+        member.MapPost("/studio/mark", (MarkExam input, ClaimsPrincipal user, AcademyStore store, CancellationToken ct) => store.Mark(Actor(user), input, ct));
+        member.MapPost("/certificates", (CertificateAction input, ClaimsPrincipal user, AcademyStore store, CancellationToken ct) => store.Certificate(Actor(user), input, ct));
         member.MapGet("/learning", (ClaimsPrincipal user, AcademyStore store, CancellationToken ct) =>
             store.Library(Actor(user).Id, ct));
         member.MapGet("/learning/{id:guid}", (Guid id, Guid? lesson, ClaimsPrincipal user, AcademyStore store, CancellationToken ct) =>

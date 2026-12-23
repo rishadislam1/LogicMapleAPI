@@ -53,7 +53,13 @@ public sealed partial class AcademyStore
             reminder = Guid.NewGuid();
         }
         else if (command != null && !upgrade)
+        {
+            if (command.Action == "complete" && command.Lesson is Guid target &&
+                await db.Set<ExamRow>().AnyAsync(x => x.Product == id && x.Edition == edition && x.Lesson == target, ct)
+                && !await Attempts(new(id, edition, target)).AnyAsync(x => x.Member == member && x.Passed, ct))
+                throw new ArgumentException("Pass the assessment before completing this lesson.");
             work = work.Record(command.Lesson ?? Guid.Empty, lessons, command.Action, command.Note);
+        }
         if (work.Finished.Count == lessons.Length) due = null;
         if (command != null)
         {
