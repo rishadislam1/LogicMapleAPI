@@ -11,6 +11,8 @@ public sealed class ArticleStore(PublishingDb db, TimeProvider clock)
     IQueryable<ArticleRow> Editable(Guid? author) => Rows.Where(r => author == null ||
         Rows.Any(first => first.Id == r.Id && first.Revision == 1 && first.Actor == author));
 
+    public Task<bool> Published(Guid id, CancellationToken ct) => Public().AnyAsync(x => x.Id == id, ct);
+
     IQueryable<ArticleRow> Public()
     {
         var now = clock.GetUtcNow();

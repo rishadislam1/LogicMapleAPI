@@ -120,6 +120,50 @@ namespace Publishing.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.CommunityBlock", b =>
+                {
+                    b.Property<Guid>("Member")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Member");
+
+                    b.ToTable("discussion_blocks", "publishing");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.Decision", b =>
+                {
+                    b.Property<Guid>("Post")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Post", "Revision");
+
+                    b.ToTable("discussion_history", "publishing");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.HubReportRow", b =>
                 {
                     b.Property<Guid>("Video")
@@ -166,6 +210,89 @@ namespace Publishing.Infrastructure.Migrations
                     b.ToTable("video_hub", "publishing", t =>
                         {
                             t.HasCheckConstraint("ck_hub_revision", "\"Revision\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.Interaction", b =>
+                {
+                    b.Property<Guid>("Post")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Post", "Member", "Kind");
+
+                    b.ToTable("discussion_actions", "publishing");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.PostRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Author")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Instructor")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("Parent")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Topic")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Parent");
+
+                    b.HasIndex("Author", "Created");
+
+                    b.HasIndex("State", "Created");
+
+                    b.HasIndex("Author", "Topic", "Kind")
+                        .IsUnique()
+                        .HasFilter("\"Kind\" IN ('review','experience') AND \"Parent\" IS NULL AND \"State\" <> 'withdrawn'");
+
+                    b.HasIndex("Kind", "Topic", "Created");
+
+                    b.ToTable("discussion", "publishing", t =>
+                        {
+                            t.HasCheckConstraint("discussion_state", "\"State\" IN ('pending','approved','reported','rejected','appealed','withdrawn','resolved') AND \"Rating\" BETWEEN 0 AND 5");
                         });
                 });
 
@@ -229,6 +356,32 @@ namespace Publishing.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_tutorial_revision", "\"Revision\" > 0");
                         });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.Decision", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Publishing.Infrastructure.PostRow", null)
+                        .WithMany()
+                        .HasForeignKey("Post")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.Interaction", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Publishing.Infrastructure.PostRow", null)
+                        .WithMany()
+                        .HasForeignKey("Post")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Publishing.Infrastructure.PostRow", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Publishing.Infrastructure.PostRow", null)
+                        .WithMany()
+                        .HasForeignKey("Parent")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 #pragma warning restore 612, 618
         }

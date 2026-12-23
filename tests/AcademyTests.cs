@@ -40,7 +40,12 @@ public sealed partial class DirectoryPostgresTests
     }
 
     [PostgreSqlFact]
-    public Task AcademyPublication() => WithDatabaseAsync(async (_, connection) =>
+    public Task AcademyPublication() => AcademyScenario(false);
+
+    [PostgreSqlFact]
+    public Task AcademyDiscussion() => AcademyScenario(true);
+
+    Task AcademyScenario(bool discussion) => WithDatabaseAsync(async (_, connection) =>
     {
         await using var app = Api.Program.CreateApp(["--environment", "Testing", "--Payments:Mode", "simulator", "--ConnectionStrings:Postgres", connection], h =>
             h.UseTestServer().ConfigureServices(s =>
@@ -50,6 +55,7 @@ public sealed partial class DirectoryPostgresTests
             }));
         await app.StartAsync();
         await using var scope = app.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<LogicMaple.Modules.Publishing.Infrastructure.PublishingDb>().Database.MigrateAsync();
         var accounts = scope.ServiceProvider.GetRequiredService<AccountsDb>();
         var media = scope.ServiceProvider.GetRequiredService<MediaDb>();
         var learning = scope.ServiceProvider.GetRequiredService<LearningDb>();
@@ -144,6 +150,13 @@ public sealed partial class DirectoryPostgresTests
         var pay = "orders/" + quote.Id + "/payment";
         foreach (var action in new[] { "start", "success" })
             (await buyer.Post("v1/retail/" + pay, new PaymentCommand(Guid.NewGuid(), action, null, null))).EnsureSuccessStatusCode();
+        if (discussion)
+        {
+            await DiscussionChecks(buyer, learner, author, await User("moderator"), guest, first.Id);
+            (await admin.Post("v1/retail/admin/" + pay, new PaymentCommand(Guid.NewGuid(), "refund", null, null))).EnsureSuccessStatusCode();
+            Assert.Equal(HttpStatusCode.Forbidden, (await buyer.Get("v1/community/qa/" + first.Id)).StatusCode);
+            return;
+        }
         Assert.Contains(first.Id.ToString(), await (await buyer.Get(root + "/learning")).Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.Forbidden, (await buyer.Get(study + "?lesson=" + next.Id)).StatusCode);
         Assert.DoesNotContain("Locked text", await (await buyer.Get(content)).Content.ReadAsStringAsync());
@@ -261,6 +274,7 @@ public sealed partial class DirectoryPostgresTests
         Assert.Contains("revoked", await (await guest.Get(verify)).Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.Conflict, (await buyer.Post(exams, start with { Number = 2, Revision = 4 })).StatusCode);
         (await admin.Post("v1/retail/admin/" + pay, new PaymentCommand(Guid.NewGuid(), "refund", null, null))).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Forbidden, (await buyer.Get("v1/community/qa/" + first.Id)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await buyer.Get(study)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await buyer.Post(study, note)).StatusCode);
         await Save(admin, Change(9, "archive"));

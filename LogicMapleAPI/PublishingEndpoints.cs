@@ -26,11 +26,13 @@ internal static class PublishingEndpoints
             catch (KeyNotFoundException) { return Results.NotFound(); }
             catch (UnauthorizedAccessException) { return Results.Forbid(); }
             catch (ArgumentException ex) { return Results.Problem(statusCode: 400, title: ex.Message); }
+            catch (DbUpdateConcurrencyException) { return Results.Conflict(); }
             catch (RevisionConflict) { return Results.Conflict(); }
             catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
             { return Results.Conflict(); }
             catch (NpgsqlException) { return Results.Problem(statusCode: 503); }
         });
+        publishing.MapCommunity();
         publishing.MapVideoHub();
         var library = publishing.MapGroup("/me/reading").RequireAuthorization();
         library.MapGet("/", (ClaimsPrincipal user, ReadingStore store, CancellationToken ct) =>

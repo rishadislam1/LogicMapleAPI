@@ -123,6 +123,8 @@ public static class Program
         builder.Services.AddScoped<HubStore>();
         builder.Services.AddScoped<PublicPlayback>();
         builder.Services.AddScoped<ArticleStore>();
+        builder.Services.AddScoped<LogicMaple.Modules.Publishing.Application.ICommunityCourses, CommunityCourses>();
+        builder.Services.AddScoped<CommunityStore>();
         builder.Services.AddScoped<TutorialStore>();
         builder.Services.AddScoped<ReadingStore>();
         builder.Services.AddMedia(connection);

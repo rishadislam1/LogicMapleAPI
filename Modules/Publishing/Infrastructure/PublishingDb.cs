@@ -7,6 +7,12 @@ internal sealed record ArticleRow(Guid Id, int Revision, Guid Family, string Lan
     string Summary, string Author, string Topic, string Tags, string Series, int Minutes, string Search,
     string Payload, Guid Actor, string Action, DateTimeOffset Written, DateTimeOffset? Release);
 internal sealed record ArticlePath(string Language, string Slug, Guid Id);
+internal sealed record PostRow(Guid Id, string Kind, Guid Topic, Guid Author, Guid? Parent, string Body, int Rating,
+    bool Instructor, string State, int Revision, DateTimeOffset Created);
+internal sealed record Interaction(Guid Post, Guid Member, string Kind, string Reason, DateTimeOffset Created);
+internal sealed record Decision(Guid Post, int Revision, Guid Actor, string Action, string Reason, DateTimeOffset Created);
+internal sealed record CommunityBlock(Guid Member, Guid Actor, DateTimeOffset Created);
+
 public sealed class PublishingDb(DbContextOptions<PublishingDb> options) : DbContext(options)
 {
     public static void Configure(DbContextOptionsBuilder builder, string connection) =>
@@ -15,6 +21,20 @@ public sealed class PublishingDb(DbContextOptions<PublishingDb> options) : DbCon
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("publishing");
+        var posts = model.Entity<PostRow>();
+        posts.ToTable("discussion", t => t.HasCheckConstraint("discussion_state", "\"State\" IN ('pending','approved','reported','rejected','appealed','withdrawn','resolved') AND \"Rating\" BETWEEN 0 AND 5"));
+        posts.HasKey(x => x.Id);
+        posts.Property(x => x.Revision).IsConcurrencyToken();
+        posts.HasIndex(x => new { x.Kind, x.Topic, x.Created });
+        posts.HasIndex(x => new { x.State, x.Created });
+        posts.HasIndex(x => new { x.Author, x.Created });
+        posts.HasIndex(x => new { x.Author, x.Topic, x.Kind }).IsUnique().HasFilter("\"Kind\" IN ('review','experience') AND \"Parent\" IS NULL AND \"State\" <> 'withdrawn'");
+        posts.HasOne<PostRow>().WithMany().HasForeignKey(x => x.Parent).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<Interaction>().ToTable("discussion_actions").HasKey(x => new { x.Post, x.Member, x.Kind });
+        model.Entity<Interaction>().HasOne<PostRow>().WithMany().HasForeignKey(x => x.Post);
+        model.Entity<Decision>().ToTable("discussion_history").HasKey(x => new { x.Post, x.Revision });
+        model.Entity<Decision>().HasOne<PostRow>().WithMany().HasForeignKey(x => x.Post);
+        model.Entity<CommunityBlock>().ToTable("discussion_blocks").HasKey(x => x.Member);
         var hub = model.Entity<HubRow>();
         hub.ToTable("video_hub", t => t.HasCheckConstraint("ck_hub_revision", "\"Revision\" > 0"));
         hub.HasKey(x => x.Key);

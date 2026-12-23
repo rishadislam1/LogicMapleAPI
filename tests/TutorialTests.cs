@@ -49,6 +49,17 @@ public sealed partial class DirectoryPostgresTests
         await scope.ServiceProvider.GetRequiredService<LearningDb>().Database.MigrateAsync();
         var admin = new Visitor(app);
         await admin.SignIn("free36@example.test", await Member(app, "free36@example.test", "administrator"));
+        var comments = "v1/community/tutorial/" + link.Id;
+        var comment = new PostChange("post", null, 0, "Can I use a spreadsheet?", 0, false);
+        (await editor.Post(comments, comment)).EnsureSuccessStatusCode();
+        Assert.Empty((await (await guest.Get(comments)).Content.ReadFromJsonAsync<ThreadPage>())!.Entries);
+        var pending = Assert.Single((await (await editor.Get(comments)).Content.ReadFromJsonAsync<ThreadPage>())!.Entries);
+        var decision = new ModerationChange(pending.Id, pending.Revision, "approve", "Useful question", "");
+        (await admin.Post("v1/community/queue", decision)).EnsureSuccessStatusCode();
+        var published = await (await guest.Get(comments)).Content.ReadAsStringAsync();
+        Assert.Contains(comment.Text, published);
+        Assert.DoesNotContain(editor.Id.ToString(), published);
+        Assert.Equal(HttpStatusCode.Conflict, (await admin.Post("v1/community/queue", decision)).StatusCode);
         var target = new ExamTarget(link.Id, 0, pages[0].Id);
         var publish = new PublishExam(target, new ExamBank([new("One","single",["a","b"],["a"],"First"),
             new("Two","short",[],["b"],"Second")], 1, 100, 1, 10, ""));
@@ -78,5 +89,6 @@ public sealed partial class DirectoryPostgresTests
         Assert.Throws<ArgumentException>(() => (book with { Parts = [part, part] }).Validate(true));
         (await reviewer.Post(cms, save with { Expected = 3, Action = "archive" })).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.NotFound, (await guest.Get(path)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await guest.Get(comments)).StatusCode);
     });
 }

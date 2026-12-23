@@ -110,6 +110,10 @@ public sealed partial class AcademyStore(LearningDb db, ICourseMedia media, Time
         return Version(next);
     }
 
+    public async Task<bool> Teaches(Guid member, Guid course, CancellationToken ct) =>
+        await Released().Where(x => x.Id == course).OrderByDescending(x => x.Revision).Select(x => x.Instructor).FirstOrDefaultAsync(ct) == member &&
+        await db.Set<TeacherRow>().AnyAsync(x => x.Id == member && x.Active, ct);
+
     IQueryable<EditionRow> Released()
     {
         var now = clock.GetUtcNow();
