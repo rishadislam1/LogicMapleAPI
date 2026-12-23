@@ -10,6 +10,8 @@
     <None Update="fixtures/baseline/*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/country-expansion/*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/germany/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/dk/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/DK/manual-*.v1.json" Link="fixtures/dk/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/se/*.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../data/sources/SE/manual-*.v1.json" Link="fixtures/se/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/fi/*.csv" CopyToOutputDirectory="PreserveNewest" />

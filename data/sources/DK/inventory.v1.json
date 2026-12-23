@@ -1,0 +1,153 @@
+{
+  "country": "DK",
+  "reviewed": "2026-12-23",
+  "nextReview": "2027-01-22",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "dk-hei-register",
+      "publisher": "Danish Agency for Higher Education and Science (Uddannelses- og Forskningsstyrelsen)",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://ufsn.dk/english/education/the-higher-education-system/hei-list/",
+      "blocker": "Recognised higher education institutions database since 2000 embedded via Azure app. ufsn.dk robots.txt declares NOFOLLOW and disallows /data/. No open bulk reuse licence verified.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Danish Agency for Higher Education and Science (Uddannelses- og Forskningsstyrelsen)"
+    },
+    {
+      "id": "dk-accreditation",
+      "publisher": "Danish Accreditation Institution (Danmarks Akkrediteringsinstitution)",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://akkr.dk/en/accreditation-in-denmark/",
+      "blocker": "Institutional and programme accreditation framework context only. robots.txt restricts PDF, DOC and upload directories. No bulk open data licence verified.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Danish Accreditation Institution (Danmarks Akkrediteringsinstitution)"
+    },
+    {
+      "id": "dk-portal",
+      "publisher": "Danish Ministry of Science, Higher Education and Digital Affairs (Study in Denmark)",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyindenmark.dk/portal",
+      "blocker": "Portal carries a revision notice and renders client-side. No open bulk export licence or republication permission verified. Contact institutions for authoritative programme terms.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Denmark, Danish Ministry of Science, Higher Education and Digital Affairs"
+    },
+    {
+      "id": "dk-how-to-apply",
+      "publisher": "Danish Ministry of Science, Higher Education and Digital Affairs (Study in Denmark)",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://studyindenmark.dk/study-options/how-to-apply",
+      "blocker": "General guidance on KOT Quota 1 (5 July 12:00) and Quota 2 / non-Danish qualifications (15 March 12:00). No reuse clearance for automated extraction.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Denmark, Danish Ministry of Science, Higher Education and Digital Affairs"
+    },
+    {
+      "id": "dk-optagelse",
+      "publisher": "Optagelse.dk (Coordinated Admission / KOT)",
+      "language": "da",
+      "category": "admissions",
+      "url": "https://www.optagelse.dk/",
+      "blocker": "National undergraduate application portal returned HTTP 503 during 2026-12-23 review (ug.dk also returned HTTP 503). No automated reuse or export clearance verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Optagelse.dk"
+    },
+    {
+      "id": "dk-tuition-overview",
+      "publisher": "Danish Ministry of Science, Higher Education and Digital Affairs (Study in Denmark)",
+      "language": "en",
+      "category": "fees",
+      "url": "https://studyindenmark.dk/study-options/tuition-fees-and-scholarships",
+      "blocker": "Indicative non-EU annual tuition range (EUR 6,000-16,000 / DKK 45,000-120,000) and exemption guidance only. Exact fees and exemption decisions belong to each institution. No reuse clearance.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Denmark, Danish Ministry of Science, Higher Education and Digital Affairs"
+    },
+    {
+      "id": "dk-ucph-deadlines",
+      "publisher": "University of Copenhagen (UCPH)",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.ku.dk/studies/admission/masters-important-dates-and-deadlines",
+      "blocker": "Single-institution reference showing separate September and February intakes and distinct non-EU vs EU/EEA deadlines. No bulk reuse clearance verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of Copenhagen"
+    },
+    {
+      "id": "dk-ucph-fees",
+      "publisher": "University of Copenhagen (UCPH)",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.ku.dk/studies/admission/application-and-tuition-fees",
+      "blocker": "Single-institution reference for non-EU application fee (DKK 1,120) and tuition fee policy. No licensed course-level fee export verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of Copenhagen"
+    },
+    {
+      "id": "dk-recognition",
+      "publisher": "Danish Agency for Higher Education and Science (ENIC-NARIC Denmark)",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://ufsn.dk/english/education/recognition-and-transparency/recognition-guide/admission-he",
+      "blocker": "General foreign qualification assessment guidance only; institutions make individual admission decisions. robots.txt declares NOFOLLOW and no reuse grant verified.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Danish Agency for Higher Education and Science (ENIC-NARIC Denmark)"
+    },
+    {
+      "id": "dk-scholarships",
+      "publisher": "Danish Ministry of Science, Higher Education and Digital Affairs (Study in Denmark)",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://studyindenmark.dk/study-options/scholarships",
+      "blocker": "Overview of Danish Government Scholarships, Nordplus, Erasmus Mundus and SU equal-status guidance. Non-EU government scholarships are administered per institution. No licensed feed verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Denmark, Danish Ministry of Science, Higher Education and Digital Affairs"
+    },
+    {
+      "id": "dk-residence-siri",
+      "publisher": "Danish Agency for International Recruitment and Integration (SIRI)",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Study/Higher-education",
+      "blocker": "Higher education residence permit conditions, fee and self-support guidance only. No open reuse licence verified and robots.txt returned 404.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Danish Agency for International Recruitment and Integration (SIRI), New to Denmark"
+    },
+    {
+      "id": "dk-mission-dhaka",
+      "publisher": "Ministry of Foreign Affairs of Denmark (Embassy of Denmark in Dhaka)",
+      "language": "en",
+      "category": "visa",
+      "url": "https://um.dk/bangladesh/en/travel-and-residence",
+      "blocker": "Local consular jurisdiction example only; um.dk robots.txt declares NOFOLLOW and no automated reuse grant verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Foreign Affairs of Denmark"
+    }
+  ]
+}
