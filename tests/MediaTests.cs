@@ -65,6 +65,7 @@ public sealed partial class DirectoryPostgresTests
         var accounts = services.GetRequiredService<AccountsDb>();
         var db = services.GetRequiredService<MediaDb>();
         await accounts.Database.MigrateAsync();
+        await scope.ServiceProvider.GetRequiredService<LogicMaple.Modules.Commerce.Infrastructure.CommerceDb>().Database.MigrateAsync();
         await db.Database.MigrateAsync();
         var manager = services.GetRequiredService<UserManager<Member>>();
         var password = Guid.NewGuid() + "Ab1!";

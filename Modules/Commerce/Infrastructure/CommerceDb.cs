@@ -18,6 +18,29 @@ public sealed class CommerceDb(DbContextOptions<CommerceDb> options) : DbContext
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("commerce");
+        var payments = model.Entity<PaymentRow>();
+        payments.ToTable("payments").HasKey(p => p.Order);
+        payments.HasIndex(p => p.Transaction).IsUnique();
+        payments.HasIndex(p => p.Bank).IsUnique();
+        payments.Property(p => p.Revision).IsConcurrencyToken();
+        payments.HasOne<OrderRow>().WithOne().HasForeignKey<PaymentRow>(p => p.Order).OnDelete(DeleteBehavior.Restrict);
+        var rights = model.Entity<RightRow>();
+        rights.ToTable("rights").HasKey(r => new { r.Order, r.Line, r.Product });
+        rights.HasIndex(r => new { r.Member, r.Product, r.Active });
+        rights.HasOne<PaymentRow>().WithMany().HasForeignKey(r => r.Order).OnDelete(DeleteBehavior.Restrict);
+        var events = model.Entity<PaymentEvent>();
+        events.ToTable("payment_events").HasKey(e => e.Id);
+        events.HasIndex(e => new { e.Order, e.Created });
+        events.HasIndex(e => e.External).IsUnique();
+        events.Property(e => e.Amount).HasPrecision(18, 2);
+        var messages = model.Entity<ReceiptMessage>();
+        messages.ToTable("receipt_outbox").HasKey(m => m.Id);
+        messages.HasIndex(m => new { m.Sent, m.Due });
+        var refunds = model.Entity<RefundRow>();
+        refunds.ToTable("refunds", t => t.HasCheckConstraint("refund_positive", "\"Amount\" > 0")).HasKey(r => r.Id);
+        refunds.Property(r => r.Amount).HasPrecision(18, 2);
+        refunds.HasIndex(r => r.Reference).IsUnique();
+        refunds.HasIndex(r => new { r.Order, r.State });
         var quotes = model.Entity<QuoteRow>();
         quotes.ToTable("quotes").HasKey(x => x.Id);
         quotes.HasIndex(x => x.Expires);

@@ -51,6 +51,7 @@ public sealed partial class DirectoryPostgresTests
         var accounts = scope.ServiceProvider.GetRequiredService<AccountsDb>();
         var media = scope.ServiceProvider.GetRequiredService<MediaDb>();
         await accounts.Database.MigrateAsync();
+        await scope.ServiceProvider.GetRequiredService<LogicMaple.Modules.Commerce.Infrastructure.CommerceDb>().Database.MigrateAsync();
         await media.Database.MigrateAsync();
         Assert.False(media.Database.HasPendingModelChanges());
         var manager = new Visitor(app);

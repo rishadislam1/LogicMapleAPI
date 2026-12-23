@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LogicMaple.Modules.Media.Infrastructure;
 
-public sealed class AcademyMedia(MediaDb db, TimeProvider clock)
+public sealed class AcademyMedia(MediaDb db, TimeProvider clock, ICourseRights purchases)
 {
     public async Task<(Guid Id, string Label, string Kind)[]> Choices(Guid product, CancellationToken ct)
     {
@@ -17,16 +17,17 @@ public sealed class AcademyMedia(MediaDb db, TimeProvider clock)
             .Concat(assets.Select(a => (a.Id, a.Name, "resource"))).ToArray();
     }
 
-    public Task<Guid[]> OwnedCourses(Guid member, CancellationToken ct)
+    public async Task<Guid[]> OwnedCourses(Guid member, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        return db.Entitlements.Where(e => e.Member == member && e.Kind == Library.Paid && e.Until > now)
+        var original = await db.Entitlements.Where(e => e.Member == member && e.Kind == Library.Paid && e.Until > now)
             .Select(e => e.Product).ToArrayAsync(ct);
+        return original.Union(await purchases.List(member, ct)).ToArray();
     }
 
-    public Task<bool> HasAccess(Guid member, Guid product, CancellationToken ct)
+    public async Task<bool> HasAccess(Guid member, Guid product, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        return db.Entitlements.AnyAsync(e => e.Member == member && e.Product == product && e.Kind == Library.Paid && e.Until > now, ct);
+        return await purchases.Allows(member, product, ct) || await db.Entitlements.AnyAsync(e => e.Member == member && e.Product == product && e.Kind == Library.Paid && e.Until > now, ct);
     }
 }

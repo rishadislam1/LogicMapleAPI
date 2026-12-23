@@ -108,6 +108,86 @@ namespace Commerce.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.PaymentEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("External")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Order")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("External")
+                        .IsUnique();
+
+                    b.HasIndex("Order", "Created");
+
+                    b.ToTable("payment_events", "commerce");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.PaymentRow", b =>
+                {
+                    b.Property<Guid>("Order")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Bank")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Gateway")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Redirect")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Session")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Simulated")
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Transaction")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Order");
+
+                    b.HasIndex("Bank")
+                        .IsUnique();
+
+                    b.HasIndex("Transaction")
+                        .IsUnique();
+
+                    b.ToTable("payments", "commerce");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.QuoteRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -131,6 +211,34 @@ namespace Commerce.Infrastructure.Migrations
                     b.ToTable("quotes", "commerce");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.ReceiptMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Due")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Order")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Sent")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Sent", "Due");
+
+                    b.ToTable("receipt_outbox", "commerce");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.Redemption", b =>
                 {
                     b.Property<string>("Code")
@@ -149,6 +257,81 @@ namespace Commerce.Infrastructure.Migrations
                     b.ToTable("redemptions", "commerce");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.RefundRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid?>("Line")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Order")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reference")
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Reference")
+                        .IsUnique();
+
+                    b.HasIndex("Order", "State");
+
+                    b.ToTable("refunds", "commerce", t =>
+                        {
+                            t.HasCheckConstraint("refund_positive", "\"Amount\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.RightRow", b =>
+                {
+                    b.Property<Guid>("Order")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Line")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Product")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Edition")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Order", "Line", "Product");
+
+                    b.HasIndex("Member", "Product", "Active");
+
+                    b.ToTable("rights", "commerce");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.PaymentRow", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.OrderRow", null)
+                        .WithOne()
+                        .HasForeignKey("LogicMaple.Modules.Commerce.Infrastructure.PaymentRow", "Order")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.Redemption", b =>
                 {
                     b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.CouponRow", null)
@@ -158,6 +341,15 @@ namespace Commerce.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.OrderRow", null)
+                        .WithMany()
+                        .HasForeignKey("Order")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.RightRow", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.PaymentRow", null)
                         .WithMany()
                         .HasForeignKey("Order")
                         .OnDelete(DeleteBehavior.Restrict)

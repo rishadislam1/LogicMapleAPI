@@ -44,6 +44,9 @@ internal static class RetailEndpoints
             try { return await next(context); }
             catch (KeyNotFoundException) { return Results.NotFound(); }
             catch (ArgumentException ex) { return Results.Problem(statusCode: 400, title: ex.Message); }
+            catch (GatewayUnavailable) { return Results.Problem(statusCode: 503); }
+            catch (VerificationFailed) { return Results.BadRequest(); }
+            catch (UnauthorizedAccessException) { return Results.Forbid(); }
             catch (CheckoutConflict) { return Results.Conflict(); }
             catch (DbUpdateConcurrencyException) { return Results.Conflict(); }
             catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" }) { return Results.Conflict(); }
@@ -60,6 +63,14 @@ internal static class RetailEndpoints
         admin.AddEndpointFilter(async (context, next) =>
             new[] { "owner", "administrator", "finance" }.Any(role => Access.HasRole(context.HttpContext.User, role))
                 ? await next(context) : Results.Forbid());
+        group.MapGet("/orders/{id:guid}/payment", (Guid id, ClaimsPrincipal user, PaymentStore store, CancellationToken ct) =>
+            store.View(id, Buyer(user), ct));
+        group.MapPost("/orders/{id:guid}/payment", (Guid id, PaymentCommand command, ClaimsPrincipal user, PaymentStore store, CancellationToken ct) =>
+            store.Apply(id, Buyer(user), false, command, ct));
+        admin.MapGet("/orders/{id:guid}/payment", (Guid id, PaymentStore store, CancellationToken ct) =>
+            store.View(id, null, ct));
+        admin.MapPost("/orders/{id:guid}/payment", (Guid id, PaymentCommand command, ClaimsPrincipal user, PaymentStore store, CancellationToken ct) =>
+            store.Apply(id, Buyer(user), true, command, ct));
         admin.MapGet("/orders", (int page, string? q, CheckoutStore store, CancellationToken ct) => store.Orders(null, q, page, ct));
         admin.MapGet("/orders/{id:guid}", (Guid id, CheckoutStore store, CancellationToken ct) => store.Receipt(null, id, ct));
         admin.MapGet("/prices/{id:guid}", (Guid id, IRetailSource source, CancellationToken ct) => source.History(id, ct));

@@ -52,6 +52,7 @@ public sealed partial class DirectoryPostgresTests
         var media = scope.ServiceProvider.GetRequiredService<MediaDb>();
         var learning = scope.ServiceProvider.GetRequiredService<LearningDb>();
         await accounts.Database.MigrateAsync();
+        await scope.ServiceProvider.GetRequiredService<LogicMaple.Modules.Commerce.Infrastructure.CommerceDb>().Database.MigrateAsync();
         await media.Database.MigrateAsync();
         await learning.Database.MigrateAsync();
         Assert.False(learning.Database.HasPendingModelChanges());

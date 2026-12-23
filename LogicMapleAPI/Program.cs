@@ -112,6 +112,7 @@ public static class Program
         });
         builder.Services.AddScoped<IRetailSource, AcademyProducts>();
         builder.Services.AddScoped<CheckoutStore>();
+        builder.AddRetailPayments(connection);
         builder.Services.AddSingleton(new RetailPolicy(builder.Configuration.GetValue<decimal?>("Commerce:TaxPercent")));
         builder.Services.AddScoped<AcademyStore>();
         builder.Services.AddScoped<AcademyMedia>();
@@ -169,6 +170,7 @@ public static class Program
         app.MapCountries(!string.IsNullOrWhiteSpace(connection));
         app.MapCatalogue(!string.IsNullOrWhiteSpace(connection));
         app.MapAdmissions(!string.IsNullOrWhiteSpace(connection));
+        app.MapPaymentCallbacks();
         app.MapRetail(!string.IsNullOrWhiteSpace(connection));
         app.MapAcademy(!string.IsNullOrWhiteSpace(connection));
         app.MapPublishing(!string.IsNullOrWhiteSpace(connection));

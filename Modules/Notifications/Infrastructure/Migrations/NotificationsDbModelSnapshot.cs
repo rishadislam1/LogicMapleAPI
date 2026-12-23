@@ -68,7 +68,7 @@ namespace Notifications.Infrastructure.Migrations
 
                     b.ToTable("Notices", "notifications", t =>
                         {
-                            t.HasCheckConstraint("ck_notice_kind", "\"Kind\" IN ('role-invited','role-changed','session-ended')");
+                            t.HasCheckConstraint("ck_notice_kind", "\"Kind\" IN ('role-invited','role-changed','session-ended','order-receipt')");
                         });
                 });
 #pragma warning restore 612, 618

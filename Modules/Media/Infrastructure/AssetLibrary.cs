@@ -7,7 +7,7 @@ using Npgsql;
 
 namespace LogicMaple.Modules.Media.Infrastructure;
 
-public sealed class AssetLibrary(MediaDb db, IScopedAccess scopes, IMalwareScanner scanner, ISignedAccess links, TimeProvider clock)
+public sealed class AssetLibrary(MediaDb db, IScopedAccess scopes, IMalwareScanner scanner, ISignedAccess links, TimeProvider clock, ICourseRights purchases)
 {
     private static readonly SemaphoreSlim ScanSlots = new(2);
     private DateTimeOffset Now => clock.GetUtcNow();
@@ -38,6 +38,7 @@ public sealed class AssetLibrary(MediaDb db, IScopedAccess scopes, IMalwareScann
         }
         if (kind is not (Library.Paid or Library.Release)) return false;
         if (await scopes.AllowsAsync(user, new(ScopeKind.Product, scope!.Value), "product-manager", ct)) return true;
+        if (!manage && kind == Library.Paid && await purchases.Allows(member.Value, scope!.Value, ct)) return true;
         return !manage && await db.Entitlements.AnyAsync(e => e.Member == member && e.Product == scope &&
             e.Kind == kind && e.Until > Now, ct);
     }

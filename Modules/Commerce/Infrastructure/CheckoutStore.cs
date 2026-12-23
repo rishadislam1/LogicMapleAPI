@@ -76,14 +76,18 @@ public sealed class CheckoutStore(CommerceDb db, IRetailSource source, RetailPol
                 rows.Where(o => o.Invoice.ToUpper().Contains(term) || o.Coupon == term);
         }
         return await rows.OrderByDescending(o => o.Created).ThenBy(o => o.Id).Skip(page * 25).Take(25)
-            .Select(o => new OrderSummary(o.Id, o.Invoice, o.Created, o.Currency, o.Total, o.Coupon)).ToArrayAsync(ct);
+            .Select(o => new OrderSummary(o.Id, o.Invoice, o.Created, o.Currency, o.Total, o.Coupon,
+                db.Set<PaymentRow>().Where(p => p.Order == o.Id).Select(p => p.State).FirstOrDefault() ?? "unpaid",
+                db.Set<PaymentEvent>().Where(e => e.Order == o.Id && (e.Kind == "request" || e.Kind == "refund" || e.Kind == "decline"))
+                    .OrderByDescending(e => e.Created).Select(e => e.Kind).FirstOrDefault() == "request")).ToArrayAsync(ct);
     }
 
     public async Task<OrderReceipt> Receipt(Guid? owner, Guid id, CancellationToken ct)
     {
         var row = await db.Set<OrderRow>().AsNoTracking().SingleOrDefaultAsync(o => o.Id == id &&
             (owner == null || o.Buyer == owner), ct) ?? throw new KeyNotFoundException();
-        return JsonSerializer.Deserialize<OrderReceipt>(row.Payload)!;
+        var state = await db.Set<PaymentRow>().Where(p => p.Order == id).Select(p => p.State).SingleOrDefaultAsync(ct);
+        return JsonSerializer.Deserialize<OrderReceipt>(row.Payload)! with { Status = state ?? "unpaid" };
     }
 
     public Task<CouponUsage[]> Coupons(CancellationToken ct) =>
