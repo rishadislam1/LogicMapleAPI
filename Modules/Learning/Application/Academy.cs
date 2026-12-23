@@ -7,6 +7,8 @@ public sealed record AcademyActor(Guid Id, bool Admin, bool Instructor);
 public sealed record CourseAsset(Guid Id, string Label, string Kind);
 public interface ICourseMedia
 {
+    Task<Guid[]> Owned(Guid member, CancellationToken ct);
+    Task<int?> Purchased(Guid member, Guid product, CancellationToken ct);
     Task<CourseAsset[]> Choices(Guid product, CancellationToken ct);
     Task<bool> HasAccess(Guid member, Guid product, CancellationToken ct);
 }

@@ -115,6 +115,9 @@ public static class Program
         builder.AddRetailPayments(connection);
         builder.Services.AddSingleton(new RetailPolicy(builder.Configuration.GetValue<decimal?>("Commerce:TaxPercent")));
         builder.Services.AddScoped<AcademyStore>();
+        builder.Services.AddScoped<StudyReminders>();
+        if (!string.IsNullOrWhiteSpace(connection) && !builder.Environment.IsEnvironment("Testing"))
+            builder.Services.AddHostedService<StudyWorker>();
         builder.Services.AddScoped<AcademyMedia>();
         builder.Services.AddScoped<ICourseMedia, CourseMedia>();
         builder.Services.AddScoped<HubStore>();

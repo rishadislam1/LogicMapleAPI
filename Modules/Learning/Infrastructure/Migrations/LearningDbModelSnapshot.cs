@@ -73,6 +73,56 @@ namespace Learning.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.Enrollment", b =>
+                {
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Product")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Completed")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("Due")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Edition")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Reminder")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Updated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Work")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Zone")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Member", "Product");
+
+                    b.HasIndex("Due");
+
+                    b.HasIndex("Product", "Edition");
+
+                    b.ToTable("enrolments", "learning", t =>
+                        {
+                            t.HasCheckConstraint("progress_bounds", "\"Revision\" > 0 AND \"Total\" > 0 AND \"Completed\" BETWEEN 0 AND \"Total\"");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.TeacherRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -113,6 +163,15 @@ namespace Learning.Infrastructure.Migrations
                     b.HasKey("Member", "Product");
 
                     b.ToTable("wishlist", "learning");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Learning.Infrastructure.Enrollment", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Learning.Infrastructure.EditionRow", null)
+                        .WithMany()
+                        .HasForeignKey("Product", "Edition")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

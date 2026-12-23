@@ -7,6 +7,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using LogicMaple.Modules.Accounts.Application;
 using LogicMaple.Modules.Accounts.Infrastructure;
+using LogicMaple.Modules.Commerce.Application;
+using LogicMaple.Modules.Commerce.Domain;
 using LogicMaple.Modules.Learning.Domain;
 using LogicMaple.Modules.Learning.Application;
 using LogicMaple.Modules.Learning.Infrastructure;
@@ -40,7 +42,7 @@ public sealed partial class DirectoryPostgresTests
     [PostgreSqlFact]
     public Task AcademyPublication() => WithDatabaseAsync(async (_, connection) =>
     {
-        await using var app = Api.Program.CreateApp(["--ConnectionStrings:Postgres", connection], h =>
+        await using var app = Api.Program.CreateApp(["--environment", "Testing", "--Payments:Mode", "simulator", "--ConnectionStrings:Postgres", connection], h =>
             h.UseTestServer().ConfigureServices(s =>
             {
                 s.AddSingleton<IMalwareScanner>(new Verdict());
@@ -55,6 +57,7 @@ public sealed partial class DirectoryPostgresTests
         await scope.ServiceProvider.GetRequiredService<LogicMaple.Modules.Commerce.Infrastructure.CommerceDb>().Database.MigrateAsync();
         await media.Database.MigrateAsync();
         await learning.Database.MigrateAsync();
+        await scope.ServiceProvider.GetRequiredService<LogicMaple.Modules.Notifications.Infrastructure.NotificationsDb>().Database.MigrateAsync();
         Assert.False(learning.Database.HasPendingModelChanges());
         var guest = new Visitor(app);
         async Task<Visitor> User(string role)
@@ -110,7 +113,8 @@ public sealed partial class DirectoryPostgresTests
         media.Assets.Add(resource);
         await media.SaveChangesAsync();
         var lesson = new CourseLesson(Guid.NewGuid(), "Shapes", 10, "Private content", paid, [resource.Id]);
-        item = item with { Preview = paid, Sections = [new("First", [lesson])] };
+        var next = new CourseLesson(Guid.NewGuid(), "Finish", 5, "Locked text", null, [], Guid.NewGuid());
+        item = item with { Preview = paid, Sections = [new("First", [lesson, next])] };
         Assert.Equal(HttpStatusCode.BadRequest, (await author.Post(studio, Change(1, "submit"))).StatusCode);
         item = item with { Preview = preview };
         await Save(author, Change(1, "submit"));
@@ -130,6 +134,41 @@ public sealed partial class DirectoryPostgresTests
             Assert.False((await guest.Get(url)).IsSuccessStatusCode);
             Assert.False((await learner.Get(url)).IsSuccessStatusCode);
         }
+        var buyer = new Visitor(app);
+        await buyer.SignIn("student35@example.test", await Member(app, "student35@example.test"));
+        var study = root + "/learning/" + first.Id;
+        Assert.Equal(HttpStatusCode.Forbidden, (await buyer.Get(study)).StatusCode);
+        var cart = new CartInput([new ProductRef(RetailKind.Course, first.Id)], "BDT", null);
+        var quote = (await (await buyer.Post("v1/retail/quotes", cart)).EnsureSuccessStatusCode().Content.ReadFromJsonAsync<RetailQuote>())!;
+        (await buyer.Post("v1/retail/orders", new ConfirmOrder(quote.Id, quote.Totals.Total, "BDT", new("Fixture", "Test", "BD", null)))).EnsureSuccessStatusCode();
+        var pay = "orders/" + quote.Id + "/payment";
+        foreach (var action in new[] { "start", "success" })
+            (await buyer.Post("v1/retail/" + pay, new PaymentCommand(Guid.NewGuid(), action, null, null))).EnsureSuccessStatusCode();
+        Assert.Contains(first.Id.ToString(), await (await buyer.Get(root + "/learning")).Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.Forbidden, (await buyer.Get(study + "?lesson=" + next.Id)).StatusCode);
+        Assert.DoesNotContain("Locked text", await (await buyer.Get(content)).Content.ReadAsStringAsync());
+        var note = new StudyCommand(0, 3, "note", lesson.Id, "personal journal", null, null);
+        (await buyer.Post(study, note)).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Conflict, (await buyer.Post(study, note)).StatusCode);
+        var complete = note with { Revision = 1, Action = "complete" };
+        (await buyer.Post(study, complete)).EnsureSuccessStatusCode();
+        Assert.Contains("Locked text", await (await buyer.Get(study + "?lesson=" + next.Id)).Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.Forbidden, (await buyer.Get(studio + "/progress")).StatusCode);
+        var report = await (await author.Get(studio + "/progress")).EnsureSuccessStatusCode().Content.ReadAsStringAsync();
+        Assert.DoesNotContain("personal journal", report);
+        Assert.Contains("50", report);
+        (await buyer.Post(study, complete with { Revision = 2, Action = "schedule", Due = DateTimeOffset.UtcNow.AddDays(1), Zone = "Asia/Dhaka" })).EnsureSuccessStatusCode();
+        var clock = new MediaClock();
+        var reminders = new StudyReminders(learning, scope.ServiceProvider.GetRequiredService<ICourseMedia>(), clock);
+        var notices = scope.ServiceProvider.GetRequiredService<LogicMaple.Modules.Notifications.Application.INoticeStore>();
+        Task SendDue() => reminders.Send((member, product, key, ct) =>
+            notices.RecordAsync(member, "study-reminder", product.ToString(), key, ct), default);
+        await SendDue();
+        Assert.Empty((await notices.PageAsync(buyer.Id, 0, 10, default)).Items);
+        clock.Now = DateTimeOffset.UtcNow.AddDays(2);
+        await SendDue();
+        await SendDue();
+        Assert.Equal(first.Id.ToString(), Assert.Single((await notices.PageAsync(buyer.Id, 0, 10, default)).Items).Detail);
         media.Entitlements.Add(new(learner.Id, first.Id, Library.Paid, DateTimeOffset.UtcNow.AddDays(1)));
         await media.SaveChangesAsync();
         (await learner.Get(asset)).EnsureSuccessStatusCode();
@@ -157,11 +196,25 @@ public sealed partial class DirectoryPostgresTests
         item = original;
         await Save(author, Change(3, "draft"));
         Assert.Equal(HttpStatusCode.Conflict, (await author.Post(studio, Change(3, "draft"))).StatusCode);
+        (await learner.Post(study, note with { Action = "open" })).EnsureSuccessStatusCode();
         Assert.Contains("Design", await (await learner.Get(content)).Content.ReadAsStringAsync());
         await Save(author, Change(4, "submit"));
         await Save(admin, Change(5, "approve") with { Release = DateTimeOffset.UtcNow.AddDays(1) });
         Assert.DoesNotContain("New title", await (await guest.Get(root)).Content.ReadAsStringAsync());
-        await Save(admin, Change(6, "archive"));
+        item = item with { Sections = [new("Changed", [lesson with { Body = "Revised text" }])] };
+        await Save(author, Change(6, "draft"));
+        await Save(author, Change(7, "submit"));
+        await Save(admin, Change(8, "approve"));
+        Assert.DoesNotContain("Revised text", await (await buyer.Get(study)).Content.ReadAsStringAsync());
+        var upgraded = (await (await buyer.Post(study, note with { Revision = 4, Action = "upgrade" })).EnsureSuccessStatusCode().Content.ReadFromJsonAsync<StudyView>())!;
+        Assert.Equal(9, upgraded.Card.Edition);
+        Assert.Empty(upgraded.Finished);
+        Assert.Equal("personal journal", upgraded.Notes[lesson.Id]);
+        Assert.Equal(HttpStatusCode.Conflict, (await buyer.Post(study, complete with { Revision = 5 })).StatusCode);
+        (await admin.Post("v1/retail/admin/" + pay, new PaymentCommand(Guid.NewGuid(), "refund", null, null))).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Forbidden, (await buyer.Get(study)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await buyer.Post(study, note)).StatusCode);
+        await Save(admin, Change(9, "archive"));
         var remaining = await (await guest.Get(root)).Content.ReadAsStringAsync();
         Assert.DoesNotContain("Art bundle", remaining);
         Assert.DoesNotContain(first.Id.ToString(), remaining);

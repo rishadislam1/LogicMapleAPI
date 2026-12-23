@@ -8,6 +8,9 @@ internal sealed record EditionRow(Guid Id, int Revision, Guid Instructor, string
 internal sealed record TeacherRow(Guid Id, string Name, string Bio, bool Active, int Revision, Guid Actor);
 internal sealed record Wish(Guid Member, Guid Product);
 
+internal sealed record Enrollment(Guid Member, Guid Product, int Edition, int Revision, string Work,
+    int Completed, int Total, DateTimeOffset Updated, DateTimeOffset? Due, string Zone, Guid Reminder);
+
 public sealed class LearningDb(DbContextOptions<LearningDb> options) : DbContext(options)
 {
     public static void Configure(DbContextOptionsBuilder options, string connection) =>
@@ -16,6 +19,14 @@ public sealed class LearningDb(DbContextOptions<LearningDb> options) : DbContext
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("learning");
+        var studies = model.Entity<Enrollment>();
+        studies.ToTable("enrolments", t => t.HasCheckConstraint("progress_bounds",
+            "\"Revision\" > 0 AND \"Total\" > 0 AND \"Completed\" BETWEEN 0 AND \"Total\""));
+        studies.HasKey(x => new { x.Member, x.Product });
+        studies.HasOne<EditionRow>().WithMany().HasForeignKey(x => new { x.Product, x.Edition }).OnDelete(DeleteBehavior.Restrict);
+        studies.Property(x => x.Revision).IsConcurrencyToken();
+        studies.Property(x => x.Work).HasColumnType("jsonb");
+        studies.HasIndex(x => x.Due);
         var editions = model.Entity<EditionRow>();
         editions.ToTable("editions", t =>
         {

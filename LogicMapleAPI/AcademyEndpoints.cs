@@ -8,8 +8,10 @@ using Npgsql;
 
 namespace LogicMaple.Api;
 
-internal sealed class CourseMedia(AcademyMedia media) : ICourseMedia
+internal sealed class CourseMedia(AcademyMedia media, LogicMaple.Modules.Commerce.Infrastructure.PaidCourses paid) : ICourseMedia
 {
+    public Task<Guid[]> Owned(Guid member, CancellationToken ct) => media.OwnedCourses(member, ct);
+    public Task<int?> Purchased(Guid member, Guid product, CancellationToken ct) => paid.Purchased(member, product, ct);
     public async Task<CourseAsset[]> Choices(Guid product, CancellationToken ct) =>
         (await media.Choices(product, ct)).Select(a => new CourseAsset(a.Id, a.Label, a.Kind)).ToArray();
     public Task<bool> HasAccess(Guid member, Guid product, CancellationToken ct) => media.HasAccess(member, product, ct);
@@ -38,6 +40,14 @@ internal static class AcademyEndpoints
         });
         group.MapGet("/", (AcademyStore store, CancellationToken ct) => store.Catalogue(ct));
         var member = group.MapGroup("").RequireAuthorization();
+        member.MapGet("/learning", (ClaimsPrincipal user, AcademyStore store, CancellationToken ct) =>
+            store.Library(Actor(user).Id, ct));
+        member.MapGet("/learning/{id:guid}", (Guid id, Guid? lesson, ClaimsPrincipal user, AcademyStore store, CancellationToken ct) =>
+            store.Study(Actor(user).Id, id, lesson, null, ct));
+        member.MapPost("/learning/{id:guid}", (Guid id, StudyCommand input, ClaimsPrincipal user, AcademyStore store, CancellationToken ct) =>
+            store.Study(Actor(user).Id, id, null, input, ct));
+        member.MapGet("/studio/progress", (ClaimsPrincipal user, AcademyStore store, CancellationToken ct) =>
+            store.Reports(Actor(user), ct));
         member.MapGet("/{id:guid}/content", (Guid id, int? edition, ClaimsPrincipal user, AcademyStore store, CancellationToken ct) =>
             store.Learn(Actor(user).Id, id, edition, ct));
         member.MapGet("/wishlist", (ClaimsPrincipal user, AcademyStore store, CancellationToken ct) =>

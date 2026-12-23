@@ -34,7 +34,7 @@ public sealed class NotificationsDb(DbContextOptions<NotificationsDb> options) :
         notice.HasIndex(n => new { n.MemberId, n.Seq });
         notice.Property(n => n.Kind).HasMaxLength(48);
         notice.Property(n => n.Detail).HasMaxLength(48);
-        notice.ToTable(t => t.HasCheckConstraint("ck_notice_kind", "\"Kind\" IN ('role-invited','role-changed','session-ended','order-receipt')"));
+        notice.ToTable(t => t.HasCheckConstraint("ck_notice_kind", "\"Kind\" IN ('role-invited','role-changed','session-ended','order-receipt','study-reminder')"));
     }
 }
 

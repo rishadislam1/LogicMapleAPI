@@ -5,6 +5,10 @@ namespace LogicMaple.Modules.Commerce.Infrastructure;
 
 public sealed class PaidCourses(CommerceDb db)
 {
+    public Task<int?> Purchased(Guid member, Guid product, CancellationToken ct) =>
+        db.Set<RightRow>().Where(r => r.Member == member && r.Product == product && r.Active)
+            .MinAsync(r => (int?)r.Edition, ct);
+
     public Task<Guid[]> List(Guid member, CancellationToken ct) => db.Set<RightRow>().Where(r => r.Member == member && r.Active)
         .Select(r => r.Product).Distinct().ToArrayAsync(ct);
     public Task<bool> Allows(Guid member, Guid product, CancellationToken ct) =>

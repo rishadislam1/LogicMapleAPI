@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LogicMaple.Modules.Learning.Infrastructure;
 
-public sealed class AcademyStore(LearningDb db, ICourseMedia media, TimeProvider clock)
+public sealed partial class AcademyStore(LearningDb db, ICourseMedia media, TimeProvider clock)
 {
     IQueryable<EditionRow> Rows => db.Set<EditionRow>().AsNoTracking();
     static CourseDraft Draft(EditionRow row) => JsonSerializer.Deserialize<CourseDraft>(row.Content)!;
@@ -145,10 +145,9 @@ public sealed class AcademyStore(LearningDb db, ICourseMedia media, TimeProvider
 
     public async Task<CourseDraft> Learn(Guid member, Guid id, int? edition, CancellationToken ct)
     {
-        if (!await media.HasAccess(member, id, ct)) throw new UnauthorizedAccessException();
-        var released = Released().Where(r => r.Id == id && (!edition.HasValue || r.Revision == edition));
-        var row = await released.OrderByDescending(r => r.Revision).FirstOrDefaultAsync(ct) ?? throw new KeyNotFoundException();
-        return Draft(row);
+        var view = await Study(member, id, null, null, ct);
+        if (edition.HasValue && edition != view.Card.Edition) throw new KeyNotFoundException();
+        return view.Course;
     }
 
     public async Task<Guid[]> Wishlist(Guid member, WishlistChange? input, CancellationToken ct)

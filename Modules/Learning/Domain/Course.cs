@@ -2,7 +2,7 @@ namespace LogicMaple.Modules.Learning.Domain;
 
 public sealed record CoursePrice(string Currency, decimal Amount);
 public sealed record CourseFaq(string Question, string Answer);
-public sealed record CourseLesson(Guid Id, string Title, int Minutes, string Body, Guid? Video, Guid[] Resources);
+public sealed record CourseLesson(Guid Id, string Title, int Minutes, string Body, Guid? Video, Guid[] Resources, Guid? Book = null);
 public sealed record CourseSection(string Title, CourseLesson[] Lessons);
 public sealed record CourseDraft(Guid Id, Guid Instructor, string Title, string Summary, string Subject,
     string Language, string Level, string[] Outcomes, string[] Prerequisites, CourseFaq[] Faq,
@@ -35,7 +35,7 @@ public sealed record CourseDraft(Guid Id, Guid Instructor, string Title, string 
                 if (lesson == null || lesson.Id == Guid.Empty || !ids.Add(lesson.Id) || Missing(lesson.Title) ||
                     lesson.Minutes is < 1 or > 1440 || lesson.Body == null || lesson.Body.Length > 40000 ||
                     lesson.Resources is not { Length: <= 20 } || lesson.Resources.Distinct().Count() != lesson.Resources.Length ||
-                    review && lesson.Video == null && string.IsNullOrWhiteSpace(lesson.Body))
+                    lesson.Book == Guid.Empty || review && lesson.Book == null && lesson.Video == null && string.IsNullOrWhiteSpace(lesson.Body))
                     throw new ArgumentException("Each lesson needs a title, duration and content.");
         }
     }
