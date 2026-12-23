@@ -71,6 +71,7 @@ public sealed class CountryExpansion(IngestionDb db, ReconciliationStore reviews
         SwedenEvidence.Validate(connector);
         DenmarkEvidence.Validate(connector);
         NorwayEvidence.Validate(connector);
+        PortugalEvidence.Validate(connector);
         if (connector.Fields.Any(field => field.Kind == "fee" &&
             (field.Currency is not { Length: 3 } || !field.Currency.All(char.IsAsciiLetterUpper))))
             throw new ReconciliationFailure("invalid-connector-currency");

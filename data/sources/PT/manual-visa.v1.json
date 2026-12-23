@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "PT",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "pt-PT",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "visa",
+  "fields": [
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "region",
+      "field": "region",
+      "kind": "text"
+    },
+    {
+      "column": "applicant-scope",
+      "field": "applicant-scope",
+      "kind": "text"
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text"
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text"
+    },
+    {
+      "column": "qualification-country",
+      "field": "qualification-country",
+      "kind": "text"
+    },
+    {
+      "column": "intake-round",
+      "field": "intake-round",
+      "kind": "text"
+    },
+    {
+      "column": "procedure",
+      "field": "procedure",
+      "kind": "text"
+    },
+    {
+      "column": "application-url",
+      "field": "application-url",
+      "kind": "text"
+    },
+    {
+      "column": "date-status",
+      "field": "date-status",
+      "kind": "text"
+    },
+    {
+      "column": "opens",
+      "field": "opens",
+      "kind": "date",
+      "zone": "Europe/Lisbon"
+    },
+    {
+      "column": "cutoff",
+      "field": "cutoff",
+      "kind": "date",
+      "zone": "Europe/Lisbon"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    },
+    {
+      "column": "visa-condition",
+      "field": "visa-condition",
+      "kind": "condition"
+    },
+    {
+      "column": "embassy-url",
+      "field": "embassy-url",
+      "kind": "text"
+    }
+  ]
+}

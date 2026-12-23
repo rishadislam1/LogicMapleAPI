@@ -1,0 +1,117 @@
+{
+  "country": "PT",
+  "reviewed": "2026-12-23",
+  "nextReview": "2027-01-22",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "pt-arquivo-institutions",
+      "publisher": "Arquivo.pt (FCT)",
+      "language": "pt",
+      "category": "institutions",
+      "url": "https://dados.gov.pt/pt/datasets/universidades-e-institutos-politecnicos-websites-e-historico-no-arquivo-pt/",
+      "blocker": "CC BY declared. Awaiting independent review. A web-archive list of institutions and units, not an official register. Type and locality columns are inconsistent and were not used.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Arquivo.pt (FCT)"
+    },
+    {
+      "id": "pt-dgeec-register",
+      "publisher": "DGEEC",
+      "language": "pt",
+      "category": "institutions",
+      "url": "https://dados.gov.pt/pt/datasets/rede-de-estabelecimentos-do-ensino-superior/",
+      "blocker": "Listed as other public domain, last modified 2019. File not sampled.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "DGEEC"
+    },
+    {
+      "id": "pt-dges",
+      "publisher": "Direção-Geral do Ensino Superior (DGES)",
+      "language": "pt",
+      "category": "admissions",
+      "url": "https://www.dges.gov.pt/pt/pagina/concurso-especial-para-estudantes-internacionais",
+      "blocker": "Starting point. Requests timed out. Reuse terms not verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Direção-Geral do Ensino Superior (DGES)"
+    },
+    {
+      "id": "pt-law",
+      "publisher": "Diário da República",
+      "language": "pt",
+      "category": "admissions",
+      "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/36-2014-572431",
+      "blocker": "Decree-Law 36/2014, international student status, amended by 20/2025. Legal context only, consolidated text not reviewed.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Diário da República"
+    },
+    {
+      "id": "pt-institution-calls",
+      "publisher": "Individual institutions",
+      "language": "pt",
+      "category": "fees",
+      "url": "https://www.dges.gov.pt/pt/pagina/concurso-especial-para-estudantes-internacionais",
+      "blocker": "Each institution sets its own phases, deadlines and tuition. Permission needed per publisher.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Individual institutions"
+    },
+    {
+      "id": "pt-a3es",
+      "publisher": "A3ES accreditation agency",
+      "language": "pt",
+      "category": "programmes",
+      "url": "https://a3es.pt/pt/avisos-legais/",
+      "blocker": "Legal notice read. No data reuse grant found.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "A3ES accreditation agency"
+    },
+    {
+      "id": "pt-study",
+      "publisher": "Study and Research in Portugal",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://study-research.pt/",
+      "blocker": "No reuse grant verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study and Research in Portugal"
+    },
+    {
+      "id": "pt-awards",
+      "publisher": "DGES and individual institutions",
+      "language": "pt",
+      "category": "scholarships",
+      "url": "https://www.dges.gov.pt/",
+      "blocker": "No scholarship source reviewed or cleared.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "DGES and individual institutions"
+    },
+    {
+      "id": "pt-visa",
+      "publisher": "AIMA and Ministry of Foreign Affairs",
+      "language": "pt",
+      "category": "visa",
+      "url": "https://aima.gov.pt/pt",
+      "blocker": "Home page only. vistos.mne.gov.pt timed out. No rule or amount verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "AIMA and Ministry of Foreign Affairs"
+    }
+  ]
+}

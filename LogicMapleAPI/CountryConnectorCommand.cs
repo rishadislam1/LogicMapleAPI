@@ -23,6 +23,7 @@ internal static class CountryConnectorCommand
         {
             Console.WriteLine("""
                 --country coverage [COUNTRY]
+                --country coverage PT --local
                 --country coverage DE --local
                 --country coverage DK --local
                 --country coverage NO --local
@@ -52,7 +53,7 @@ internal static class CountryConnectorCommand
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         try
         {
-            if (args is ["coverage", "DE" or "IT" or "AT" or "HU" or "FR" or "GB" or "NL" or "PL" or "FI" or "SE" or "DK" or "NO", "--local"])
+            if (args is ["coverage", "DE" or "PT" or "IT" or "AT" or "HU" or "FR" or "GB" or "NL" or "PL" or "FI" or "SE" or "DK" or "NO", "--local"])
             {
                 await using var app = Program.CreateApp([]);
                 var connection = app.Configuration.GetConnectionString("Postgres");
