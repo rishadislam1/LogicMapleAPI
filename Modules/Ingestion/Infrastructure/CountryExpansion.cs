@@ -72,6 +72,7 @@ public sealed class CountryExpansion(IngestionDb db, ReconciliationStore reviews
         DenmarkEvidence.Validate(connector);
         NorwayEvidence.Validate(connector);
         SwitzerlandEvidence.Validate(connector);
+        GreeceEvidence.Validate(connector);
         CyprusEvidence.Validate(connector);
         PortugalEvidence.Validate(connector);
         if (connector.Fields.Any(field => field.Kind == "fee" &&
