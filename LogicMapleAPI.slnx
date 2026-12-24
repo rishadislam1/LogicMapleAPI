@@ -27,4 +27,6 @@
   <Project Path="Modules/Commerce/Application/Commerce.Application.csproj" />
   <Project Path="Modules/Commerce/Domain/Commerce.Domain.csproj" />
   <Project Path="Modules/Commerce/Infrastructure/Commerce.Infrastructure.csproj" />
+  <Project Path="tools/CsvCleanup/CsvCleanup.csproj" />
+  <Project Path="tools/CsvCleanup.Tests/CsvCleanup.Tests.csproj" />
 </Solution>

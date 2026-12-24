@@ -1,0 +1,35 @@
+name: Release CSV Cleanup
+# Started by hand only. Add required reviewers to the "release" environment to enforce a second approval.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact version being approved, for example 1.0.0
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tools/CsvCleanup.Tests
+      - shell: pwsh
+        env:
+          APPROVED_VERSION: ${{ inputs.version }}
+        run: ./tools/CsvCleanup/package.ps1 -ApproveVersion $env:APPROVED_VERSION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: logicmaple-csv
+          path: |
+            tools/CsvCleanup/bin/package/*.zip
+            tools/CsvCleanup/bin/package/*.sha256
+          if-no-files-found: error

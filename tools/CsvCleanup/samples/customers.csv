@@ -1,0 +1,5 @@
+name,email,city,note
+  Ada   Example ,ada@example.test,Dhaka,"Likes quoted, commas"
+Bo Sample,bo@example.test,München,"=HYPERLINK(""x"")"
+Ada Example,ADA@example.test,Dhaka,second copy
+Chi Demo,chi@example.test,ঢাকা,-42
