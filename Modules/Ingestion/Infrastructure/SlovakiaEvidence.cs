@@ -26,10 +26,15 @@ internal static class SlovakiaEvidence
         var listing = connector.Category == "programmes";
         var funding = connector.Category == "scholarships";
         var keys = funding ? Funding : listing ? Offering : Call;
+        bool CrossesSourceBoundary(string name) => funding
+            ? name.StartsWith("tuition", StringComparison.OrdinalIgnoreCase) ||
+              name.StartsWith("catalogue-", StringComparison.OrdinalIgnoreCase) ||
+              name.Equals("fee-period", StringComparison.OrdinalIgnoreCase)
+            : name.StartsWith("award-", StringComparison.OrdinalIgnoreCase) ||
+              name.Equals("scheme-id", StringComparison.OrdinalIgnoreCase);
         if (connector.SubjectKind != "programme" || !funding && connector.CampusColumn == null ||
             !keys.Append("source-role").All(k => maps.TryGetValue(k, out var map) && map.Kind == "text") ||
-            maps.Keys.Any(k => funding ? k.StartsWith("tuition") || k.StartsWith("catalogue-") || k == "fee-period"
-                : k.StartsWith("award-") || k == "scheme-id") ||
+            connector.Fields.Any(map => CrossesSourceBoundary(map.Field) || CrossesSourceBoundary(map.Column)) ||
             !funding && (!maps.ContainsKey("teaching-languages") || !maps.ContainsKey("catalogue-url")) ||
             (listing ? !maps.ContainsKey("official-site") :
                 !new[] { "application-url", "date-status", "opens", "cutoff" }.All(maps.ContainsKey) ||

@@ -53,3 +53,9 @@ Use authenticated staff access via LOGICMAPLE_COUNTRY_ORIGIN and /admin/data/exp
 ## Synthetic results
 
 Five admissions variants and a separate scholarship used fictional sources. The scholarship shared the name and external ID of a catalogue record. It retained a separate EUR 600 monthly award and April deadline. Explicit review changed tuition from EUR 900 to 950 per year and January 20 to January 22. Replay reused review IDs. Missing price and cutoff stayed null. Broken CSV did not overwrite the accepted record. Reversed dates, role swaps, missing proof, unapproved rights and scheduling were rejected. Four pending, three reconciled, one failed run, zero scheduled and no published fields.
+
+## SK recheck · 24 December 2026
+
+A second bounded ministry XLSX download returned HTTP 200 and 80,007 bytes (SHA-256 4ef9b45f94899e5cff2f47ac657a960f0c9cf679279f2884dce02fbe41a78ebc). Row order changed. Comparing the seven-column values with duplicate counts preserved showed identical content. Regrouping produced the same 25 candidate names and counts. No database writes or new seeds. The research viewer could not reopen SAIA during this check. The existing rights restriction remains in effect.
+
+Check both the incoming column name and its mapped field. Catalogue tuition and fee-period columns cannot be remapped as scholarship amounts or periods. Scholarship award columns cannot supply catalogue charges. These checks ignore case. Independently review nonstandard column names and source permissions before import.

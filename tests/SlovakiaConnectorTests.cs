@@ -206,16 +206,39 @@ public sealed partial class DirectoryPostgresTests
         var version = (await Read<SourceDetail>(fundPath)).Source.Version;
         Assert.Equal(HttpStatusCode.NoContent, (await reviewer.Post(fundPath + "/decisions", decision with { Version = version })).StatusCode);
         funding = funding with { Source = fund };
+        foreach (var (profile, field, column) in new[]
+        {
+            (funding, "award-amount", "Tuition"),
+            (funding, "award-period", "fee-period"),
+            (admissions, "tuition", "award-amount"),
+            (admissions, "fee-period", "Award-Period")
+        })
+        {
+            var invalid = profile with
+            {
+                Fields = profile.Fields.Select(map => map.Field == field ? map with { Column = column } : map).ToArray()
+            };
+            Assert.Equal(HttpStatusCode.BadRequest, (await steward.Post(endpoint + "verify", invalid)).StatusCode);
+        }
         var award = await Upload("funding.csv", owner: fund);
         var sample = Assert.Single((await Run<ConnectorPreview>("dry-run", funding, award.Run)).Sample);
         Assert.NotEqual(preview.Sample[0].ExternalId, sample.ExternalId);
         Assert.Equal("EUR 600", Value(sample, "award-amount"));
+        Assert.Equal("2027-04-30T16:00+02:00 [Europe/Bratislava]", Value(sample, "cutoff"));
         Assert.DoesNotContain(sample.Fields, f => f.Field == "tuition");
         var grant = Assert.Single((await Run<Staged>("stage", funding, award.Run)).Reviews);
         Assert.Empty((await Detail(grant)).Matches);
         Assert.Equal(HttpStatusCode.NoContent, await Decide(grant, "split"));
         Assert.Equal(HttpStatusCode.NoContent, await Decide(grant, "approve"));
         Assert.True((await Run<Staged>("stage", funding, award.Run)).Replay);
+        var missing = await Upload("funding.csv", text => text.Replace("600 EUR", "").Replace("2027-04-30T16:00", ""), fund);
+        var incomplete = Assert.Single((await Run<ConnectorPreview>("dry-run", funding, missing.Run)).Sample);
+        Assert.Null(Value(incomplete, "award-amount"));
+        Assert.Null(Value(incomplete, "cutoff"));
+        Assert.Equal("unknown", Value(incomplete, "date-status"));
+        Assert.Equal("EUR 600", (await Detail(grant)).Current.Single(f => f.Field == "award-amount").Value);
+        Assert.Equal("2027-01-22T15:00+01:00 [Europe/Bratislava]",
+            (await Detail(updated)).Current.Single(f => f.Field == "cutoff").Value);
         Assert.Equal("EUR 950", (await Detail(updated)).Current.Single(f => f.Field == "tuition").Value);
         var mixed = await Upload("funding.csv", text => text.Replace(",scholarship,", ",catalogue,"), fund);
         Assert.Equal(HttpStatusCode.Conflict, (await steward.Post(endpoint + "stage", new CountryImport(funding, mixed.Run, 0))).StatusCode);
