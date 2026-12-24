@@ -73,6 +73,7 @@ public sealed class CountryExpansion(IngestionDb db, ReconciliationStore reviews
         NorwayEvidence.Validate(connector);
         SwitzerlandEvidence.Validate(connector);
         SloveniaEvidence.Validate(connector);
+        SlovakiaEvidence.Validate(connector);
         CroatiaEvidence.Validate(connector);
         GreeceEvidence.Validate(connector);
         CyprusEvidence.Validate(connector);

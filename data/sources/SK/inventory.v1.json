@@ -1,0 +1,132 @@
+{
+  "country": "SK",
+  "reviewed": "2026-12-24",
+  "nextReview": "2027-01-23",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "sk-export",
+      "publisher": "Slovak Ministry of Education, Research, Development and Youth",
+      "language": "sk",
+      "category": "programmes",
+      "url": "https://www.minedu.sk/dataset-e-prihlaska-na-vs-prehlad-otvaranych-studijnych-programov-na-vs/",
+      "proposedIntervalHours": 24,
+      "blocker": "CC BY for linked XLSX only. No cycle column or stable programme IDs. Internal review pending.",
+      "rightsUrl": "https://www.minedu.sk/dataset-e-prihlaska-na-vs-prehlad-otvaranych-studijnych-programov-na-vs/",
+      "permittedFields": [
+        "B"
+      ],
+      "enabled": false,
+      "attribution": "Slovak Ministry of Education, Research, Development and Youth",
+      "downloadUrl": "https://www.portalvs.sk/sk/hladat?from=menu1&exportxls=1",
+      "sha256": "44d30b40524dd0df70745af3f002a084006060fe85f197ffc4fd4fe34f028c2b",
+      "licence": "CC BY",
+      "transform": "Grouped normalized column B by name and counted rows. Added local IDs and pending labels."
+    },
+    {
+      "id": "sk-institutions",
+      "publisher": "Portál VŠ",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.portalvs.sk/en/informacie-o-vysokych-skolach",
+      "proposedIntervalHours": 720,
+      "blocker": "Discovery only. Portal copyright restricts reuse. Automated reuse unverified.",
+      "rightsUrl": "https://www.portalvs.sk/en/autorske-prava",
+      "permittedFields": [],
+      "enabled": false,
+      "attribution": "Portál VŠ"
+    },
+    {
+      "id": "sk-programmes",
+      "publisher": "Portál VŠ",
+      "language": "sk",
+      "category": "programmes",
+      "url": "https://www.portalvs.sk/sk/o-portali",
+      "proposedIntervalHours": 168,
+      "blocker": "Contact operator before automated XML exchange. Automated reuse unverified.",
+      "rightsUrl": "https://www.portalvs.sk/en/autorske-prava",
+      "permittedFields": [],
+      "enabled": false,
+      "attribution": "Portál VŠ"
+    },
+    {
+      "id": "sk-admissions",
+      "publisher": "Comenius University Faculty of Medicine",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.fmed.uniba.sk/en/study/for-applicants/admission-process/",
+      "proposedIntervalHours": 24,
+      "blocker": "Check programme, test, application and intake separately. Automated reuse unverified.",
+      "rightsUrl": "https://www.fmed.uniba.sk/en/study/for-applicants/admission-process/",
+      "permittedFields": [],
+      "enabled": false,
+      "attribution": "Comenius University Faculty of Medicine"
+    },
+    {
+      "id": "sk-tuition",
+      "publisher": "Comenius University Faculty of Medicine",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.fmed.uniba.sk/en/study/for-applicants/admission-process/",
+      "proposedIntervalHours": 168,
+      "blocker": "Same notice as admissions. Share one capture if authorized. Verify year and exceptions. Automated reuse unverified.",
+      "rightsUrl": "https://www.fmed.uniba.sk/en/study/for-applicants/admission-process/",
+      "permittedFields": [],
+      "enabled": false,
+      "attribution": "Comenius University Faculty of Medicine"
+    },
+    {
+      "id": "sk-grants",
+      "publisher": "SAIA, n.o.",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://www.saia.sk/en/main/scholarships-and-grants-slovakia/",
+      "proposedIntervalHours": 168,
+      "blocker": "All rights reserved. Funding discovery only. Automated reuse unverified.",
+      "rightsUrl": "https://www.saia.sk/en/main/scholarships-and-grants-slovakia/",
+      "permittedFields": [],
+      "enabled": false,
+      "attribution": "SAIA, n.o."
+    },
+    {
+      "id": "sk-nsp",
+      "publisher": "National Scholarship Programme",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://www.scholarships.sk/en/main/programme-terms-and-conditions/foreign-applicants",
+      "proposedIntervalHours": 168,
+      "blocker": "Foreign applicant page unavailable to research viewer. Verify current mobility call. Automated reuse unverified.",
+      "rightsUrl": "https://www.scholarships.sk/en/main/programme-terms-and-conditions/foreign-applicants",
+      "permittedFields": [],
+      "enabled": false,
+      "attribution": "National Scholarship Programme"
+    },
+    {
+      "id": "sk-visa",
+      "publisher": "Slovak Embassy in New Delhi",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.mzv.sk/en/web/dilli-en/visa-and-services/national-visa/study",
+      "proposedIntervalHours": 168,
+      "blocker": "Study visa example only. Confirm jurisdiction. Automated reuse unverified.",
+      "rightsUrl": "https://www.mzv.sk/en/web/dilli-en/visa-and-services/national-visa/study",
+      "permittedFields": [],
+      "enabled": false,
+      "attribution": "Slovak Embassy in New Delhi"
+    },
+    {
+      "id": "sk-residence",
+      "publisher": "Slovak Embassy in New Delhi",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.mzv.sk/en/web/dilli-en/-visa-and-services/residence",
+      "proposedIntervalHours": 168,
+      "blocker": "Check residence separately from entry. Automated reuse unverified.",
+      "rightsUrl": "https://www.mzv.sk/en/web/dilli-en/-visa-and-services/residence",
+      "permittedFields": [],
+      "enabled": false,
+      "attribution": "Slovak Embassy in New Delhi"
+    }
+  ]
+}
