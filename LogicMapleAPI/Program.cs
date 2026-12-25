@@ -111,6 +111,8 @@ public static class Program
             if (!string.IsNullOrWhiteSpace(connection)) CommerceDb.Configure(options, connection);
         });
         builder.Services.AddScoped<IRetailSource, AcademyProducts>();
+        builder.Services.AddScoped<AutomationStore>();
+        builder.Services.AddScoped<IToolTutorials, FreeTutorials>();
         builder.Services.AddScoped<CheckoutStore>();
         builder.AddRetailPayments(connection);
         builder.Services.AddSingleton(new RetailPolicy(builder.Configuration.GetValue<decimal?>("Commerce:TaxPercent")));
@@ -181,6 +183,7 @@ public static class Program
         app.MapAdmissions(!string.IsNullOrWhiteSpace(connection));
         app.MapPaymentCallbacks();
         app.MapRetail(!string.IsNullOrWhiteSpace(connection));
+        app.MapAutomation(!string.IsNullOrWhiteSpace(connection));
         app.MapAcademy(!string.IsNullOrWhiteSpace(connection));
         app.MapPublishing(!string.IsNullOrWhiteSpace(connection));
         app.MapPublicSearch(!string.IsNullOrWhiteSpace(connection));

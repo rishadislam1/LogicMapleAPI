@@ -323,6 +323,86 @@ namespace Commerce.Infrastructure.Migrations
                     b.ToTable("rights", "commerce");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.ToolRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Author")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Changes")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<string[]>("Formats")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal>("PriceBdt")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<string>("Release")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<string[]>("Systems")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UseCase")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id", "Revision");
+
+                    b.HasIndex("Id", "Release")
+                        .IsUnique();
+
+                    b.HasIndex("Slug", "Revision")
+                        .IsUnique();
+
+                    b.HasIndex("State", "Title");
+
+                    b.ToTable("tool_revisions", "commerce", t =>
+                        {
+                            t.HasCheckConstraint("tool_revision_bounds", "\"Revision\" > 0 AND \"PriceBdt\" >= 0 AND \"State\" IN ('draft','review','published','archived')");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.PaymentRow", b =>
                 {
                     b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.OrderRow", null)
