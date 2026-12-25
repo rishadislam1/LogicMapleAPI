@@ -124,7 +124,7 @@ namespace StudioProjects.Infrastructure.Migrations
 
                     b.ToTable("briefs", "studio", t =>
                         {
-                            t.HasCheckConstraint("ck_briefs_state", "\"State\" IN ('draft','submitted','in-review','needs-info','declined','withdrawn')");
+                            t.HasCheckConstraint("ck_briefs_state", "\"State\" IN ('draft','submitted','in-review','needs-info','declined','withdrawn','accepted')");
                         });
                 });
 
@@ -161,6 +161,95 @@ namespace StudioProjects.Infrastructure.Migrations
                     b.HasIndex("Brief");
 
                     b.ToTable("brief_files", "studio");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.ProjectRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Brief")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Client")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("Manager")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Quote")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Brief")
+                        .IsUnique();
+
+                    b.HasIndex("Quote")
+                        .IsUnique();
+
+                    b.ToTable("projects", "studio");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.QuoteRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("Approver")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Author")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Brief")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClientNote")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("Decided")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("Sent")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Brief", "Number")
+                        .IsUnique();
+
+                    b.ToTable("quotes", "studio", t =>
+                        {
+                            t.HasCheckConstraint("ck_quotes_state", "\"State\" IN ('draft','sent','superseded','expired','accepted','declined')");
+                        });
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.SampleRow", b =>

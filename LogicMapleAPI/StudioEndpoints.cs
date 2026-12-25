@@ -57,6 +57,11 @@ internal static class StudioEndpoints
             return Results.File(stored.Content, stored.Type, stored.Name);
         });
 
+        var quotes = root.MapGroup("/quotes").RequireAuthorization().RequireRateLimiting("account");
+        quotes.MapGet("/", (ClaimsPrincipal user, QuoteStore store, CancellationToken ct) => store.Mine(Member(user), ct));
+        quotes.MapPost("/{id:guid}/decision", (Guid id, QuoteDecision input, ClaimsPrincipal user, QuoteStore store, CancellationToken ct) =>
+            store.Decide(Member(user), id, input, ct));
+
         var staff = app.MapGroup("/v1/admin/studio").WithTags("Studio").RequireAuthorization().RequireRateLimiting("public-search");
         staff.AddEndpointFilter((context, next) => DeskOf(context.HttpContext.User) != null
             ? Guard(context, next, configured) : ValueTask.FromResult<object?>(Results.Forbid()));
@@ -71,6 +76,13 @@ internal static class StudioEndpoints
                 && await users.IsInRoleAsync(found, "project-manager")) assignee = found.Id;
             return await store.Triage(desk, id, input, assignee, ct);
         });
+        staff.MapGet("/briefs/{brief:guid}/quotes", (Guid brief, ClaimsPrincipal user, QuoteStore store, CancellationToken ct) =>
+            store.ForBrief(DeskOf(user)!, brief, ct));
+        staff.MapPut("/quotes/{id:guid}", (Guid id, SaveQuote input, ClaimsPrincipal user, QuoteStore store, CancellationToken ct) =>
+            store.Save(DeskOf(user)!, id, input, ct));
+        staff.MapPost("/quotes/{id:guid}", async (Guid id, QuoteStep input, ClaimsPrincipal user, QuoteStore store, CancellationToken ct) =>
+            await store.Step(DeskOf(user)!, id, input, ct) is { } view ? Results.Ok(view) : Results.NoContent())
+            .Produces<QuoteView>().Produces(204);
         var content = staff.MapGroup("");
         content.AddEndpointFilter((context, next) => Lead(context.HttpContext.User)
             ? next(context) : ValueTask.FromResult<object?>(Results.Forbid()));
@@ -92,6 +104,7 @@ internal static class StudioEndpoints
         catch (UnauthorizedAccessException) { return Results.Forbid(); }
         catch (ArgumentException e) { return Results.Problem(statusCode: 400, title: e.Message); }
         catch (BriefLimit e) { return Results.Problem(statusCode: 429, title: e.Message); }
+        catch (QuoteExpired) { return Results.Problem(statusCode: 410, title: "This quote has expired. Ask for a new one."); }
         catch (BriefConflict) { return Results.Problem(statusCode: 409, title: "This changed. Reload and try again."); }
         catch (DbUpdateConcurrencyException) { return Results.Problem(statusCode: 409, title: "This changed. Reload and try again."); }
         catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: "23505" })

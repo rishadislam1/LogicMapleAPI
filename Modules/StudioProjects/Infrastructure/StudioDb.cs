@@ -10,6 +10,8 @@ public sealed class StudioDb(DbContextOptions<StudioDb> options) : DbContext(opt
     internal DbSet<BriefRow> Briefs => Set<BriefRow>();
     internal DbSet<FileRow> Files => Set<FileRow>();
     internal DbSet<BriefEvent> Events => Set<BriefEvent>();
+    internal DbSet<QuoteRow> Quotes => Set<QuoteRow>();
+    internal DbSet<ProjectRow> Projects => Set<ProjectRow>();
 
     public static void Configure(DbContextOptionsBuilder builder, string connection) =>
         builder.UseNpgsql(connection, o => o.MigrationsHistoryTable("__EFMigrationsHistory", "studio"));
@@ -29,7 +31,7 @@ public sealed class StudioDb(DbContextOptions<StudioDb> options) : DbContext(opt
         model.Entity<BriefRow>(x =>
         {
             x.ToTable("briefs", t => t.HasCheckConstraint("ck_briefs_state",
-                "\"State\" IN ('draft','submitted','in-review','needs-info','declined','withdrawn')"));
+                "\"State\" IN ('draft','submitted','in-review','needs-info','declined','withdrawn','accepted')"));
             x.HasKey(y => y.Id);
             x.Property(y => y.Revision).IsConcurrencyToken();
             x.Property(y => y.BudgetFrom).HasPrecision(14, 2);
@@ -38,6 +40,22 @@ public sealed class StudioDb(DbContextOptions<StudioDb> options) : DbContext(opt
             x.HasIndex(y => new { y.State, y.Assignee, y.Submitted });
         });
         model.Entity<FileRow>(x => { x.ToTable("brief_files"); x.HasKey(y => y.Id); x.HasIndex(y => y.Brief); });
+        model.Entity<QuoteRow>(x =>
+        {
+            x.ToTable("quotes", t => t.HasCheckConstraint("ck_quotes_state",
+                "\"State\" IN ('draft','sent','superseded','expired','accepted','declined')"));
+            x.HasKey(y => y.Id);
+            x.Property(y => y.Revision).IsConcurrencyToken();
+            x.HasIndex(y => new { y.Brief, y.Number }).IsUnique();
+        });
+        model.Entity<ProjectRow>(x =>
+        {
+            x.ToTable("projects");
+            x.HasKey(y => y.Id);
+            // One accepted quote, one project; and an enquiry never becomes two.
+            x.HasIndex(y => y.Quote).IsUnique();
+            x.HasIndex(y => y.Brief).IsUnique();
+        });
         model.Entity<BriefEvent>(x => { x.ToTable("brief_events"); x.HasKey(y => y.Id); x.HasIndex(y => y.Brief); });
     }
 }
@@ -103,6 +121,31 @@ internal sealed class FileRow
     public long Size { get; set; }
     public required string State { get; set; }
     public required byte[] Content { get; set; }
+}
+internal sealed class QuoteRow
+{
+    public Guid Id { get; set; }
+    public Guid Brief { get; set; }
+    public int Number { get; set; }
+    public int Revision { get; set; }
+    public required string State { get; set; }
+    public required string Content { get; set; }
+    public required string Hash { get; set; }
+    public Guid Author { get; set; }
+    public Guid? Approver { get; set; }
+    public DateTimeOffset? Sent { get; set; }
+    public DateTimeOffset? ExpiresAt { get; set; }
+    public DateTimeOffset? Decided { get; set; }
+    public string? ClientNote { get; set; }
+}
+internal sealed class ProjectRow
+{
+    public Guid Id { get; set; }
+    public Guid Brief { get; set; }
+    public Guid Quote { get; set; }
+    public Guid Client { get; set; }
+    public Guid? Manager { get; set; }
+    public DateTimeOffset Created { get; set; }
 }
 internal sealed class BriefEvent
 {

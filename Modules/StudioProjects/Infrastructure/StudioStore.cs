@@ -178,9 +178,17 @@ public sealed class StudioStore(StudioDb db, TimeProvider clock, IStudioScanner 
             ("", "", "", null, null, null, null, null);
         Log(row, owner, "withdraw");
         await db.SaveChangesAsync(ct);
+        await CloseQuotes(id, ct);
         await db.Files.Where(x => x.Brief == id).ExecuteDeleteAsync(ct);
         await transaction.CommitAsync(ct);
         return await View(row, owner, true, ct);
+    }
+
+    private async Task CloseQuotes(Guid brief, CancellationToken ct)
+    {
+        await db.Quotes.Where(x => x.Brief == brief && x.State == "sent")
+            .ExecuteUpdateAsync(x => x.SetProperty(y => y.State, "superseded").SetProperty(y => y.Revision, y => y.Revision + 1), ct);
+        await db.Quotes.Where(x => x.Brief == brief && x.State == "draft").ExecuteDeleteAsync(ct);
     }
 
     public async Task<BriefView> Attach(Guid owner, Guid id, string name, string type, byte[] content, CancellationToken ct)
@@ -242,7 +250,7 @@ public sealed class StudioStore(StudioDb db, TimeProvider clock, IStudioScanner 
     {
         var row = await db.Briefs.SingleOrDefaultAsync(x => x.Id == id && x.State != "draft", ct) ?? throw new KeyNotFoundException();
         if (!desk.Lead && row.Assignee != desk.Member && row.Assignee != null) throw new KeyNotFoundException();
-        if (row.Revision != input.Revision || row.State is "withdrawn" or "declined") throw new BriefConflict();
+        if (row.Revision != input.Revision || row.State is "withdrawn" or "declined" or "accepted") throw new BriefConflict();
         if (input.Action == "claim")
         {
             if (row.Assignee != null) throw new BriefConflict();
@@ -264,6 +272,7 @@ public sealed class StudioStore(StudioDb db, TimeProvider clock, IStudioScanner 
         }
         Log(row, desk.Member, input.Action);
         await db.SaveChangesAsync(ct);
+        if (row.State == "declined") await CloseQuotes(id, ct);
         return await View(row, desk.Member, desk.Lead || row.Assignee == desk.Member, ct);
     }
 }

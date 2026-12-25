@@ -26,4 +26,5 @@ public sealed record StoredFile(string Name, string Type, byte[] Content);
 public sealed record Desk(Guid Member, bool Lead);
 
 public sealed class BriefConflict : Exception;
+public sealed class QuoteExpired : Exception;
 public sealed class BriefLimit(string message) : Exception(message);

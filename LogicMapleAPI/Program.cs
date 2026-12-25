@@ -120,6 +120,7 @@ public static class Program
         });
         builder.Services.AddScoped<IStudioScanner, StudioScanner>();
         builder.Services.AddScoped<StudioStore>();
+        builder.Services.AddScoped<QuoteStore>();
         builder.Services.AddDbContext<LearningDb>(options =>
         {
             if (!string.IsNullOrWhiteSpace(connection)) LearningDb.Configure(options, connection);
