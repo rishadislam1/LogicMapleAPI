@@ -34,8 +34,8 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock, ISourceCa
             "verified" => sources.Where(s => s.Permission == Permission.Granted && !s.Paused && s.ReviewBy >= today),
             "expired" => sources.Where(s => s.Permission == Permission.Granted && !s.Paused && s.ReviewBy < today),
             "pending" => sources.Where(s => !s.Paused && s.Permission != Permission.Granted &&
-                s.RejectedRevision != s.LatestRevision && s.RevokedThrough != s.LatestRevision),
-            "rejected" => sources.Where(s => !s.Paused && s.Permission != Permission.Granted &&
+                (s.LatestRevision == 0 || s.RejectedRevision != s.LatestRevision && s.RevokedThrough != s.LatestRevision)),
+            "rejected" => sources.Where(s => !s.Paused && s.Permission != Permission.Granted && s.LatestRevision > 0 &&
                 s.RejectedRevision == s.LatestRevision && s.RevokedThrough != s.LatestRevision),
             _ => sources.Where(s => false)
         };
@@ -66,8 +66,35 @@ public sealed class SourceRegistry(IngestionDb db, TimeProvider clock, ISourceCa
             fields.Select(f => new FieldView(f.Id, f.Revision, f.InstitutionId, f.Category, f.Cycle, f.Subject, f.Field,
                 f.Value, f.EvidenceUrl, f.EvidenceHash, f.Pointer, f.CheckedOn, f.At, attribution[f.Revision],
                 Live(source, f, programmes, today), f.ProgrammeId, f.ProgrammeRevision)).ToArray(),
-            SourceAccess.CanSubmit(user), SourceAccess.CanReview(user));
+            SourceAccess.CanSubmit(user), SourceAccess.CanReview(user), await LeadAsync(source, ct));
     }
+
+    // The imported inventory note for this source, shown beside it. It grants nothing.
+    private async Task<SourceLead?> LeadAsync(Source source, CancellationToken ct)
+    {
+        var content = await db.Documents.AsNoTracking()
+            .Where(d => d.Country == source.Destination && d.Name == "inventory.v1.json")
+            .Select(d => d.Content).SingleOrDefaultAsync(ct);
+        if (content == null) return null;
+        using var json = System.Text.Json.JsonDocument.Parse(content);
+        foreach (var entry in json.RootElement.GetProperty("sources").EnumerateArray())
+        {
+            string Text(string key) => entry.TryGetProperty(key, out var value) ? value.GetString() ?? "" : "";
+            if (Text("id") != source.Code) continue;
+            var reviewed = json.RootElement.TryGetProperty("reviewed", out var date) ? date.GetString() ?? "" : "";
+            return new(Text("category"), Text("language"), Text("url"), Text("rightsUrl"), Text("licence"), Text("blocker"), reviewed);
+        }
+        return null;
+    }
+
+    public async Task<DocumentRow[]?> DocumentsAsync(ClaimsPrincipal user, string? country, CancellationToken ct) =>
+        !SourceAccess.CanRead(user) ? null : await db.Documents.AsNoTracking()
+            .Where(d => country == null || d.Country == country).OrderBy(d => d.Country).ThenBy(d => d.Name).Take(500)
+            .Select(d => new DocumentRow(d.Country, d.Name, d.Sha256, d.ImportedAt)).ToArrayAsync(ct);
+
+    public async Task<string?> DocumentAsync(ClaimsPrincipal user, string country, string name, CancellationToken ct) =>
+        !SourceAccess.CanRead(user) ? null : await db.Documents.AsNoTracking()
+            .Where(d => d.Country == country && d.Name == name).Select(d => d.Content).SingleOrDefaultAsync(ct);
 
     public async Task<Outcome> SubmitAsync(ClaimsPrincipal user, NewSource input, CancellationToken ct)
     {

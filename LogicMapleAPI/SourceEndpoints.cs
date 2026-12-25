@@ -45,6 +45,16 @@ internal static class SourceEndpoints
             Guid? institution, ISourceRegistry registry, CancellationToken ct) =>
             await registry.CoverageAsync(user, destination, category, cycle, page ?? 0, ct, institution) is { } data
                 ? Results.Ok(data) : Results.Forbid()).Produces<CoveragePage>();
+        sources.MapGet("/documents", async (string? country, ClaimsPrincipal user, ISourceRegistry registry, CancellationToken ct) =>
+            await registry.DocumentsAsync(user, country, ct) is { } data ? Results.Ok(data) : Results.Forbid())
+            .Produces<DocumentRow[]>();
+        sources.MapGet("/documents/{country}/{name}", async (string country, string name, ClaimsPrincipal user,
+            ISourceRegistry registry, CancellationToken ct) =>
+        {
+            if (!SourceAccess.CanRead(user)) return Results.Forbid();
+            return await registry.DocumentAsync(user, country, name, ct) is { } content
+                ? Results.Content(content, "application/json") : Results.NotFound();
+        });
         sources.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, ISourceRegistry registry, CancellationToken ct) =>
         {
             if (!SourceAccess.CanRead(user)) return Results.Forbid();

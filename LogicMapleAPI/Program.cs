@@ -53,6 +53,15 @@ public static class Program
             await scope.ServiceProvider.GetRequiredService<PublishingDb>().Database.MigrateAsync();
             return;
         }
+        if (args is ["--import-sources", var folder])
+        {
+            await using var host = CreateApp([]);
+            await using var scope = host.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<IngestionDb>();
+            var result = await SourceImport.RunAsync(db, folder, TimeProvider.System, CancellationToken.None);
+            Console.WriteLine($"Imported documents: {result.Documents}, new sources: {result.Sources}, skipped: {result.Skipped}");
+            return;
+        }
         if (args is ["--video-worker"])
         {
             await using var app = CreateApp([]);

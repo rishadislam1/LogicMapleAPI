@@ -18,6 +18,7 @@ public sealed class IngestionDb(DbContextOptions<IngestionDb> options) : DbConte
     public DbSet<SourceRevision> Revisions => Set<SourceRevision>();
     public DbSet<SourceDecision> Decisions => Set<SourceDecision>();
     public DbSet<PublishedField> Fields => Set<PublishedField>();
+    public DbSet<SourceDocument> Documents => Set<SourceDocument>();
 
     public static void Configure(DbContextOptionsBuilder options, string connection) =>
         options.UseNpgsql(connection, pg => pg.MigrationsHistoryTable("__EFMigrationsHistory", "ingestion"));
@@ -29,6 +30,12 @@ public sealed class IngestionDb(DbContextOptions<IngestionDb> options) : DbConte
         ReconciliationStore.Configure(model);
         BaselineStore.Configure(model);
         DataQualityStore.Configure(model);
+        var document = model.Entity<SourceDocument>();
+        document.ToTable("source_documents").HasKey(d => new { d.Country, d.Name });
+        document.Property(d => d.Country).HasMaxLength(2);
+        document.Property(d => d.Name).HasMaxLength(100);
+        document.Property(d => d.Sha256).HasMaxLength(64);
+        document.Property(d => d.Content).HasColumnType("jsonb");
         var source = model.Entity<Source>();
         source.HasKey(s => s.Id);
         source.Property(s => s.Code).HasMaxLength(64);

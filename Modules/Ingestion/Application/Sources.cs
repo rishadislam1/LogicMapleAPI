@@ -34,7 +34,10 @@ public sealed record FieldView(Guid Id, int Revision, Guid? InstitutionId, strin
     string Field, string Value, string EvidenceUrl, string EvidenceHash, string Pointer, DateOnly CheckedOn,
     DateTimeOffset At, string Attribution, bool Live, Guid? ProgrammeId, int? ProgrammeRevision);
 public sealed record SourceDetail(SourceRow Source, RevisionView[] Revisions, DecisionView[] Decisions,
-    FieldView[] Fields, bool CanSubmit, bool CanReview);
+    FieldView[] Fields, bool CanSubmit, bool CanReview, SourceLead? Lead = null);
+public sealed record SourceLead(string Category, string Language, string Url, string RightsUrl, string Licence,
+    string Blocker, string ReviewedOn);
+public sealed record DocumentRow(string Country, string Name, string Sha256, DateTimeOffset ImportedAt);
 public sealed record CoverageCell(string Destination, Guid? InstitutionId, string Category, int Cycle,
     int Sources, int VerifiedSources, int Fields, int LiveFields, string Status, string? InstitutionName);
 public sealed record CoveragePage(CoverageCell[] Items, int Total, int Live, bool More);
@@ -54,6 +57,8 @@ public interface ISourceRegistry
 {
     Task<SourcePage?> ListAsync(ClaimsPrincipal user, string? state, string? query, int page, CancellationToken ct);
     Task<SourceDetail?> DetailAsync(ClaimsPrincipal user, Guid id, CancellationToken ct);
+    Task<DocumentRow[]?> DocumentsAsync(ClaimsPrincipal user, string? country, CancellationToken ct);
+    Task<string?> DocumentAsync(ClaimsPrincipal user, string country, string name, CancellationToken ct);
     Task<Outcome> SubmitAsync(ClaimsPrincipal user, NewSource input, CancellationToken ct);
     Task<Outcome> ReviseAsync(ClaimsPrincipal user, Guid id, NewRevision input, CancellationToken ct);
     Task<Outcome> DecideAsync(ClaimsPrincipal user, Guid id, Decision input, CancellationToken ct);

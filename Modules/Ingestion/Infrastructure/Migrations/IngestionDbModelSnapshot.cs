@@ -734,6 +734,33 @@ namespace Ingestion.Infrastructure.Migrations
                     b.ToTable("Decisions", "ingestion");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.SourceDocument", b =>
+                {
+                    b.Property<string>("Country")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTimeOffset>("ImportedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Country", "Name");
+
+                    b.ToTable("source_documents", "ingestion");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Ingestion.Infrastructure.SourceRevision", b =>
                 {
                     b.Property<Guid>("SourceId")
