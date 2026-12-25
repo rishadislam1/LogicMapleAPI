@@ -629,7 +629,8 @@
           "Microsoft.AspNetCore.SignalR.StackExchangeRedis": "[10.0.16, )",
           "Notifications.Infrastructure": "[1.0.0, )",
           "Npgsql": "[10.0.4, )",
-          "Publishing.Infrastructure": "[1.0.0, )"
+          "Publishing.Infrastructure": "[1.0.0, )",
+          "StudioProjects.Infrastructure": "[1.0.0, )"
         }
       },
       "media.application": {
@@ -675,6 +676,23 @@
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )",
           "Publishing.Application": "[1.0.0, )"
+        }
+      },
+      "studioprojects.application": {
+        "type": "Project",
+        "dependencies": {
+          "StudioProjects.Domain": "[1.0.0, )"
+        }
+      },
+      "studioprojects.domain": {
+        "type": "Project"
+      },
+      "studioprojects.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )",
+          "StudioProjects.Application": "[1.0.0, )"
         }
       },
       "worker": {

@@ -3,10 +3,10 @@ namespace LogicMaple.Modules.Publishing.Application;
 public sealed record SiteMenu(int Version, string[] Header, string[] Footer)
 {
     public static readonly SiteMenu Default = new(0, ["search", "countries", "scholarships", "deadlines", "tools/eligibility", "me"],
-        ["about", "faq", "help", "contact", "policies", "report", "stories", "courses", "articles", "tutorials", "videos", "tools", "cart", "me", "me/support", "me/orders", "me/saved", "me/reading", "me/learning", "me/settings"]);
+        ["about", "faq", "help", "contact", "policies", "report", "stories", "courses", "articles", "tutorials", "videos", "tools", "cart", "me", "me/support", "me/orders", "me/saved", "me/reading", "me/learning", "me/settings", "services"]);
     public void Validate()
     {
-        var allowed = Default.Header.Concat(Default.Footer).Append("programmes").Append("universities").Append("me/applications").Append("me/videos");
+        var allowed = Default.Header.Concat(Default.Footer).Append("me/projects").Append("programmes").Append("universities").Append("me/applications").Append("me/videos");
         foreach (var list in new[] { Header, Footer })
             if (list is not { Length: > 0 } || list.Distinct().Count() != list.Length || list.Except(allowed).Any())
                 throw new ArgumentException("Choose distinct supported links.");
