@@ -77,7 +77,7 @@ internal static class DownloadEndpoints
             using var content = new MemoryStream();
             await file.CopyToAsync(content, ct);
             return Results.Ok(await store.Upload(Member(user), tool, version, guide, content.ToArray(), ct));
-        // The application's own middleware already requires the antiforgery header.
+            // The application's own middleware already requires the antiforgery header.
         }).DisableAntiforgery().WithMetadata(new RequestSizeLimitAttribute(BuildPolicy.MaximumBytes + 65536)).Produces<BuildView>();
         group.MapPost("/admin/builds/{id:guid}", async (Guid id, BuildAction input, ClaimsPrincipal user, IScopedAccess scopes,
             BuildStore store, CancellationToken ct) =>
