@@ -1,4 +1,4 @@
-# LogicMaple CSV Cleanup 1.0.0
+# LogicMaple CSV Cleanup 1.1.0
 
 Cleans a CSV file on your own computer: column mapping, whitespace normalization, duplicate preview and removal by key, a validation report and export to a new file. Nothing is uploaded and the original file is opened read-only.
 
@@ -13,6 +13,16 @@ Unpack `logicmaple-csv-<version>.zip` into a folder and check it against the `.s
 ```
 dotnet logicmaple-csv.dll --help
 ```
+
+## Activate
+
+Previews with `--dry-run` are free and work offline. Writing a file needs a licence that the server confirms each time, so export does not work offline.
+
+1. Sign in on the website, open My licences and create an activation code. It works once and expires after ten minutes.
+2. Run `dotnet logicmaple-csv.dll activate --server https://your-logicmaple-api --code CODE`.
+3. `dotnet logicmaple-csv.dll status` checks the licence; `deactivate` frees the seat.
+
+The device token is stored in your user profile (`LogicMaple/csv-cleanup.licence.json`). No password or shared secret is stored. Your CSV files are never sent anywhere.
 
 ## Use
 

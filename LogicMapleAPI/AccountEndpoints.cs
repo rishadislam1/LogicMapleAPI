@@ -122,7 +122,9 @@ internal static class AccountEndpoints
         {
             if (!ctx.Request.Path.StartsWithSegments("/v1")) { await next(); return; }
             var csrf = ctx.RequestServices.GetRequiredService<IAntiforgery>();
-            if (ctx.Request.Method is not ("GET" or "HEAD" or "OPTIONS") && !await csrf.IsRequestValidAsync(ctx))
+            // Installed tools prove themselves with a one-time code or device token and never use the browser session.
+            if (ctx.Request.Method is not ("GET" or "HEAD" or "OPTIONS") &&
+                !ctx.Request.Path.StartsWithSegments("/v1/licensing/device") && !await csrf.IsRequestValidAsync(ctx))
             { ctx.Response.StatusCode = 403; return; }
             if (!ctx.Request.Path.StartsWithSegments("/v1/auth")) { await next(); return; }
             ctx.Response.Headers.CacheControl = "no-store";

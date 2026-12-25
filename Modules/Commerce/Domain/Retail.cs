@@ -2,11 +2,12 @@ namespace LogicMaple.Modules.Commerce.Domain;
 
 public enum RetailKind { Course = 1, Bundle = 2, ToolLicence = 3 }
 public sealed record ProductRef(RetailKind Kind, Guid Id);
-public sealed record ItemGrant(ProductRef Product, int Edition, string Right);
+public sealed record ItemGrant(ProductRef Product, int Edition, string Right, int Seats = 0);
 public sealed record RetailPrice(string Currency, decimal Amount);
-public sealed record RetailProduct(ProductRef Product, string Title, int Edition, RetailPrice[] Prices, ItemGrant[] Grants);
+public sealed record RetailProduct(ProductRef Product, string Title, int Edition, RetailPrice[] Prices, ItemGrant[] Grants,
+    decimal? ListPrice = null);
 public sealed record RetailLine(ProductRef Product, string Title, int Edition, decimal Price, decimal Discount,
-    decimal Tax, decimal Total, ItemGrant[] Grants);
+    decimal Tax, decimal Total, ItemGrant[] Grants, decimal? ListPrice = null);
 public sealed record RetailTotals(string Currency, string? Code, int CouponRevision, int DiscountPercent,
     decimal? TaxPercent, decimal Subtotal, decimal Discount, decimal Tax, decimal Total, RetailLine[] Lines);
 public sealed record CartInput(ProductRef[] Products, string Currency, string? Code);
@@ -56,7 +57,8 @@ public static class Retail
                 throw new ArgumentException("Two items grant the same content. Remove one.");
             var discount = Round(price * percent / 100);
             var tax = Round((price - discount) * (taxPercent ?? 0) / 100);
-            lines.Add(new(key, offer.Title, offer.Edition, price, discount, tax, price - discount + tax, [.. offer.Grants]));
+            lines.Add(new(key, offer.Title, offer.Edition, price, discount, tax, price - discount + tax, [.. offer.Grants],
+                offer.ListPrice > price ? offer.ListPrice : null));
         }
         return new(cart.Currency, Code(cart.Code), revision, percent, taxPercent, lines.Sum(l => l.Price),
             lines.Sum(l => l.Discount), lines.Sum(l => l.Tax), lines.Sum(l => l.Total), lines.ToArray());

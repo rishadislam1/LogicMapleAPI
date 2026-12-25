@@ -10,20 +10,31 @@ using Npgsql;
 
 namespace LogicMaple.Api;
 
-internal sealed class AcademyProducts(AcademyStore academy, AcademyMedia media) : IRetailSource
+internal sealed class AcademyProducts(AcademyStore academy, AcademyMedia media, LicensingStore licences) : IRetailSource
 {
     public async Task<RetailProduct[]> Offers(CancellationToken ct)
     {
         var offers = await academy.Catalogue(ct);
         var courses = offers.Where(o => o.Includes.Length == 0).ToDictionary(o => o.Id);
         ItemGrant Grant(Guid id) => new(new(RetailKind.Course, id), courses[id].Edition, "course-access");
-        return offers.Select(o => new RetailProduct(new(o.Includes.Length == 0 ? RetailKind.Course : RetailKind.Bundle, o.Id),
+        var learning = offers.Select(o => new RetailProduct(new(o.Includes.Length == 0 ? RetailKind.Course : RetailKind.Bundle, o.Id),
             o.Title, o.Edition, o.Prices.Select(p => new RetailPrice(p.Currency, p.Amount)).ToArray(),
-            o.Includes.Length == 0 ? [Grant(o.Id)] : o.Includes.Select(Grant).ToArray())).ToArray();
+            o.Includes.Length == 0 ? [Grant(o.Id)] : o.Includes.Select(Grant).ToArray()));
+        // Tool variants are priced in BDT. A variant is not offered while any bundled course is unreleased.
+        var tools = (await licences.Offers(false, ct)).Where(x => x.Offer.Courses.All(courses.ContainsKey)).Select(x =>
+        {
+            var separate = x.ToolPrice * x.Offer.Seats + x.Offer.Courses.Sum(id =>
+                courses[id].Prices.FirstOrDefault(p => p.Currency == "BDT")?.Amount ?? 0);
+            ItemGrant licence = new(new(RetailKind.ToolLicence, x.Offer.Tool), x.Edition, "tool-licence", x.Offer.Seats);
+            return new RetailProduct(new(x.Offer.Courses.Length == 0 ? RetailKind.ToolLicence : RetailKind.Bundle, x.Offer.Id),
+                x.Offer.Title, x.Edition, [new("BDT", x.Offer.PriceBdt)], [licence, .. x.Offer.Courses.Select(Grant)], separate);
+        });
+        return learning.Concat(tools).ToArray();
     }
 
     public async Task<HashSet<ProductRef>> Owned(Guid member, CancellationToken ct) =>
-        (await media.OwnedCourses(member, ct)).Select(id => new ProductRef(RetailKind.Course, id)).ToHashSet();
+        (await media.OwnedCourses(member, ct)).Select(id => new ProductRef(RetailKind.Course, id))
+            .Concat(await licences.Owned(member, ct)).ToHashSet();
 
     public async Task<PriceEntry[]> History(Guid id, CancellationToken ct) =>
         (await academy.PriceHistory(id, ct)).Select(o => new PriceEntry(id, o.Title, o.Revision, o.Release,

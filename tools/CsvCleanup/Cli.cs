@@ -5,7 +5,7 @@ namespace LogicMaple.Tools.CsvCleanup;
 
 public static class Cli
 {
-    public const int Ok = 0, Usage = 2, InvalidInput = 3, UnsafeTarget = 4, IoFailure = 5;
+    public const int Ok = 0, Usage = 2, InvalidInput = 3, UnsafeTarget = 4, IoFailure = 5, NotLicensed = 6;
     public const long MaximumBytes = 50 * 1024 * 1024;
 
     private const string Help = """
@@ -19,8 +19,13 @@ public static class Cli
           --dry-run             Show the report and write nothing.
           --version | --help
 
+        logicmaple-csv activate --server URL --code CODE [--name DEVICE]
+        logicmaple-csv status | deactivate
+
+        Previews are free. Writing a file needs an active licence, checked with the server.
+
         Existing files are never replaced. Exit codes: 0 done, 2 usage, 3 invalid CSV,
-        4 unsafe target, 5 read or write failure.
+        4 unsafe target, 5 read or write failure, 6 not licensed.
         """;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -29,7 +34,8 @@ public static class Cli
         NewLine = "\n"
     };
 
-    public static int Run(string[] args, TextWriter output, TextWriter error)
+    /// <param name="refusal">Asked before anything is written; returns why export is not allowed, or null.</param>
+    public static int Run(string[] args, TextWriter output, TextWriter error, Func<string?> refusal)
     {
         if (args is ["--help"]) { output.WriteLine(Help); return Ok; }
         if (args is ["--version"]) { output.WriteLine(Cleaner.Version); return Ok; }
@@ -92,6 +98,7 @@ public static class Cli
             output.Write(report);
             if (!result.Valid) return Fail(error, InvalidInput, "The CSV is invalid. Nothing was written.");
             if (dryRun) return Ok;
+            if (refusal() is { } reason) return Fail(error, NotLicensed, reason);
 
             // UTF-8 with a byte order mark and CRLF, identical on every platform.
             var targets = new List<(string, Action<Stream>)>

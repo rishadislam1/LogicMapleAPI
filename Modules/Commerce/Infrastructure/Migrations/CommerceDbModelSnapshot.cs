@@ -23,6 +23,68 @@ namespace Commerce.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.ActivationRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Device")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Licence")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("Released")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("Licence", "Device")
+                        .IsUnique()
+                        .HasFilter("\"Released\" IS NULL");
+
+                    b.ToTable("activations", "commerce");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.CodeRow", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Expires")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Licence")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Used")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Hash");
+
+                    b.HasIndex("Licence");
+
+                    b.ToTable("activation_codes", "commerce");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.CouponRow", b =>
                 {
                     b.Property<string>("Code")
@@ -59,6 +121,118 @@ namespace Commerce.Infrastructure.Migrations
                     b.ToTable("coupons", "commerce", t =>
                         {
                             t.HasCheckConstraint("coupon_bounds", "\"Used\" >= 0 AND \"Cap\" >= \"Used\" AND \"Percent\" BETWEEN 1 AND 100 AND \"Start\" < \"End\"");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.LicenceAudit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Licence")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Licence", "Created");
+
+                    b.ToTable("licence_audit", "commerce");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.LicenceRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Edition")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Hold")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Line")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Order")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Paid")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Seats")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Tool")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Member", "Tool");
+
+                    b.HasIndex("Order", "Line", "Tool")
+                        .IsUnique();
+
+                    b.ToTable("licences", "commerce");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.OfferRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean");
+
+                    b.PrimitiveCollection<Guid[]>("Courses")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<decimal>("PriceBdt")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Seats")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Tool")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Tool");
+
+                    b.ToTable("licence_offers", "commerce", t =>
+                        {
+                            t.HasCheckConstraint("licence_offer_bounds", "\"Seats\" BETWEEN 1 AND 100 AND \"PriceBdt\" > 0");
                         });
                 });
 
@@ -401,6 +575,42 @@ namespace Commerce.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("tool_revision_bounds", "\"Revision\" > 0 AND \"PriceBdt\" >= 0 AND \"State\" IN ('draft','review','published','archived')");
                         });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.ActivationRow", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.LicenceRow", null)
+                        .WithMany()
+                        .HasForeignKey("Licence")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.CodeRow", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.LicenceRow", null)
+                        .WithMany()
+                        .HasForeignKey("Licence")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.LicenceAudit", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.LicenceRow", null)
+                        .WithMany()
+                        .HasForeignKey("Licence")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.LicenceRow", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.PaymentRow", null)
+                        .WithMany()
+                        .HasForeignKey("Order")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.PaymentRow", b =>

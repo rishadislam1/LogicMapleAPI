@@ -112,6 +112,7 @@ public static class Program
         });
         builder.Services.AddScoped<IRetailSource, AcademyProducts>();
         builder.Services.AddScoped<AutomationStore>();
+        builder.Services.AddScoped<LicensingStore>();
         builder.Services.AddScoped<IToolTutorials, FreeTutorials>();
         builder.Services.AddScoped<CheckoutStore>();
         builder.AddRetailPayments(connection);
@@ -184,6 +185,7 @@ public static class Program
         app.MapPaymentCallbacks();
         app.MapRetail(!string.IsNullOrWhiteSpace(connection));
         app.MapAutomation(!string.IsNullOrWhiteSpace(connection));
+        app.MapLicensing(!string.IsNullOrWhiteSpace(connection));
         app.MapAcademy(!string.IsNullOrWhiteSpace(connection));
         app.MapPublishing(!string.IsNullOrWhiteSpace(connection));
         app.MapPublicSearch(!string.IsNullOrWhiteSpace(connection));

@@ -22,7 +22,7 @@ public sealed class CsvCleanupTests : IDisposable
     {
         using var output = new StringWriter();
         using var error = new StringWriter();
-        var code = Cli.Run(args, output, error);
+        var code = Cli.Run(args, output, error, () => null);
         return (code, output.ToString(), error.ToString());
     }
 
