@@ -128,6 +128,157 @@ namespace StudioProjects.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.ChangeRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<DateTimeOffset?>("Decided")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("Due")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ExtraRevisions")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Proposed")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Tax")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Project");
+
+                    b.ToTable("change_requests", "studio", t =>
+                        {
+                            t.HasCheckConstraint("ck_change_requests_state", "\"State\" IN ('proposed','accepted','declined')");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.DeliverableRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<Guid>("Milestone")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Uploaded")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Uploader")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Project");
+
+                    b.HasIndex("Milestone", "Name", "Version")
+                        .IsUnique();
+
+                    b.ToTable("deliverables", "studio");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.EventRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Internal")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Seq")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Seq"));
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Project", "Seq");
+
+                    b.ToTable("project_events", "studio");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.FileRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -163,6 +314,123 @@ namespace StudioProjects.Infrastructure.Migrations
                     b.ToTable("brief_files", "studio");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.MemberRow", b =>
+                {
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Label")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Project", "Member");
+
+                    b.HasIndex("Member");
+
+                    b.ToTable("project_members", "studio", t =>
+                        {
+                            t.HasCheckConstraint("ck_project_members_role", "\"Role\" IN ('developer','collaborator')");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.MessageRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Author")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AuthorRole")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Internal")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("Milestone")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Project", "At");
+
+                    b.ToTable("messages", "studio");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.MilestoneRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.PrimitiveCollection<int[]>("DependsOn")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<DateOnly>("PaymentDue")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<Guid[]>("ReviewFiles")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<string>("ReviewNote")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("Target")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Project", "Position")
+                        .IsUnique();
+
+                    b.ToTable("milestones", "studio", t =>
+                        {
+                            t.HasCheckConstraint("ck_milestones_state", "\"State\" IN ('planned','active','in-review','changes-requested','done')");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.ProjectRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -183,6 +451,9 @@ namespace StudioProjects.Infrastructure.Migrations
 
                     b.Property<Guid>("Quote")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("RevisionsUsed")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 

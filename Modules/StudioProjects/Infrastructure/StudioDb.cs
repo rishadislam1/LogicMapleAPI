@@ -12,6 +12,12 @@ public sealed class StudioDb(DbContextOptions<StudioDb> options) : DbContext(opt
     internal DbSet<BriefEvent> Events => Set<BriefEvent>();
     internal DbSet<QuoteRow> Quotes => Set<QuoteRow>();
     internal DbSet<ProjectRow> Projects => Set<ProjectRow>();
+    internal DbSet<MemberRow> Members => Set<MemberRow>();
+    internal DbSet<MilestoneRow> Milestones => Set<MilestoneRow>();
+    internal DbSet<DeliverableRow> Deliverables => Set<DeliverableRow>();
+    internal DbSet<MessageRow> Messages => Set<MessageRow>();
+    internal DbSet<ChangeRow> Changes => Set<ChangeRow>();
+    internal DbSet<EventRow> ProjectEvents => Set<EventRow>();
 
     public static void Configure(DbContextOptionsBuilder builder, string connection) =>
         builder.UseNpgsql(connection, o => o.MigrationsHistoryTable("__EFMigrationsHistory", "studio"));
@@ -55,6 +61,44 @@ public sealed class StudioDb(DbContextOptions<StudioDb> options) : DbContext(opt
             // One accepted quote, one project; and an enquiry never becomes two.
             x.HasIndex(y => y.Quote).IsUnique();
             x.HasIndex(y => y.Brief).IsUnique();
+        });
+        model.Entity<MemberRow>(x =>
+        {
+            x.ToTable("project_members", t => t.HasCheckConstraint("ck_project_members_role", "\"Role\" IN ('developer','collaborator')"));
+            x.HasKey(y => new { y.Project, y.Member });
+            x.HasIndex(y => y.Member);
+        });
+        model.Entity<MilestoneRow>(x =>
+        {
+            x.ToTable("milestones", t => t.HasCheckConstraint("ck_milestones_state",
+                "\"State\" IN ('planned','active','in-review','changes-requested','done')"));
+            x.HasKey(y => y.Id);
+            x.Property(y => y.Revision).IsConcurrencyToken();
+            x.Property(y => y.Amount).HasPrecision(14, 2);
+            x.HasIndex(y => new { y.Project, y.Position }).IsUnique();
+        });
+        model.Entity<DeliverableRow>(x =>
+        {
+            x.ToTable("deliverables");
+            x.HasKey(y => y.Id);
+            x.HasIndex(y => new { y.Milestone, y.Name, y.Version }).IsUnique();
+            x.HasIndex(y => y.Project);
+        });
+        model.Entity<MessageRow>(x => { x.ToTable("messages"); x.HasKey(y => y.Id); x.HasIndex(y => new { y.Project, y.At }); });
+        model.Entity<ChangeRow>(x =>
+        {
+            x.ToTable("change_requests", t => t.HasCheckConstraint("ck_change_requests_state", "\"State\" IN ('proposed','accepted','declined')"));
+            x.HasKey(y => y.Id);
+            x.Property(y => y.Amount).HasPrecision(14, 2);
+            x.Property(y => y.Tax).HasPrecision(14, 2);
+            x.HasIndex(y => y.Project);
+        });
+        model.Entity<EventRow>(x =>
+        {
+            x.ToTable("project_events");
+            x.HasKey(y => y.Id);
+            x.Property(y => y.Seq).UseIdentityAlwaysColumn();
+            x.HasIndex(y => new { y.Project, y.Seq });
         });
         model.Entity<BriefEvent>(x => { x.ToTable("brief_events"); x.HasKey(y => y.Id); x.HasIndex(y => y.Brief); });
     }
@@ -146,6 +190,82 @@ internal sealed class ProjectRow
     public Guid Client { get; set; }
     public Guid? Manager { get; set; }
     public DateTimeOffset Created { get; set; }
+    public int RevisionsUsed { get; set; }
+}
+internal sealed class MemberRow
+{
+    public Guid Project { get; set; }
+    public Guid Member { get; set; }
+    public required string Role { get; set; }
+    public string? Label { get; set; }
+}
+internal sealed class MilestoneRow
+{
+    public Guid Id { get; set; }
+    public Guid Project { get; set; }
+    public int Position { get; set; }
+    public required string Title { get; set; }
+    public decimal Amount { get; set; }
+    public DateOnly PaymentDue { get; set; }
+    public DateOnly Target { get; set; }
+    public required string State { get; set; }
+    public int Revision { get; set; }
+    public required int[] DependsOn { get; set; }
+    public string? ReviewNote { get; set; }
+    public required Guid[] ReviewFiles { get; set; }
+}
+internal sealed class DeliverableRow
+{
+    public Guid Id { get; set; }
+    public Guid Project { get; set; }
+    public Guid Milestone { get; set; }
+    public required string Name { get; set; }
+    public required string Type { get; set; }
+    public int Version { get; set; }
+    public long Size { get; set; }
+    public required string Sha256 { get; set; }
+    public required string State { get; set; }
+    public string? Note { get; set; }
+    public required byte[] Content { get; set; }
+    public Guid Uploader { get; set; }
+    public DateTimeOffset Uploaded { get; set; }
+}
+internal sealed class MessageRow
+{
+    public Guid Id { get; set; }
+    public Guid Project { get; set; }
+    public Guid? Milestone { get; set; }
+    public Guid Author { get; set; }
+    public required string AuthorRole { get; set; }
+    public bool Internal { get; set; }
+    public required string Text { get; set; }
+    public DateTimeOffset At { get; set; }
+}
+internal sealed class ChangeRow
+{
+    public Guid Id { get; set; }
+    public Guid Project { get; set; }
+    public required string Title { get; set; }
+    public required string Description { get; set; }
+    public decimal Amount { get; set; }
+    public decimal Tax { get; set; }
+    public int ExtraRevisions { get; set; }
+    public DateOnly Due { get; set; }
+    public required string State { get; set; }
+    public required string Hash { get; set; }
+    public DateTimeOffset Proposed { get; set; }
+    public DateTimeOffset? Decided { get; set; }
+}
+internal sealed class EventRow
+{
+    public Guid Id { get; set; }
+    public long Seq { get; set; }
+    public Guid Project { get; set; }
+    public Guid Actor { get; set; }
+    public required string Kind { get; set; }
+    public required string Text { get; set; }
+    public bool Internal { get; set; }
+    public DateTimeOffset At { get; set; }
 }
 internal sealed class BriefEvent
 {

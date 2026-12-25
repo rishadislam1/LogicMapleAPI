@@ -381,6 +381,7 @@ internal static class RealtimeEndpoints
         }
         app.MapHub<NotificationHub>("/hubs/notifications", Hub).RequireAuthorization().RequireRateLimiting("realtime");
         app.MapHub<JobHub>("/hubs/jobs", Hub).RequireAuthorization().RequireRateLimiting("realtime");
+        app.MapHub<ProjectHub>("/hubs/projects", Hub).RequireAuthorization().RequireRateLimiting("realtime");
         var notices = app.MapGroup("/v1/notifications").RequireAuthorization().RequireRateLimiting("realtime");
         notices.MapGet("", async (long? after, long? before, int? limit, string? topic, bool? unread, ClaimsPrincipal user, INoticeStore store, CancellationToken ct) =>
             after is < 0 || before is < 1 || limit is < 1 or > 50 || topic != null && !Topics.All.Contains(topic) ? Results.BadRequest() :

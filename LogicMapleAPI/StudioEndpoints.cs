@@ -3,12 +3,14 @@ using System.Threading.RateLimiting;
 using LogicMaple.Modules.Accounts.Application;
 using LogicMaple.Modules.Accounts.Infrastructure;
 using LogicMaple.Modules.Media.Application;
+using LogicMaple.Modules.Notifications.Application;
 using LogicMaple.Modules.StudioProjects.Application;
 using LogicMaple.Modules.StudioProjects.Domain;
 using LogicMaple.Modules.StudioProjects.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -17,6 +19,65 @@ namespace LogicMaple.Api;
 internal sealed class StudioScanner(IMalwareScanner scanner) : IStudioScanner
 {
     public Task<bool> Clean(byte[] content, CancellationToken ct) => scanner.CleanAsync(content, ct);
+}
+
+internal sealed record ProjectMember(string? Email, string? Role, bool Remove);
+
+public sealed record ProjectSignal(int V, Guid Project, long Seq);
+public interface IProjectClient
+{
+    Task Project(ProjectSignal signal);
+}
+
+/// <summary>Each connection joins a group of its own person within a project. A signal is addressed only to
+/// the people who may see the change at that moment, so removing a member stops their signals at once.</summary>
+public sealed class ProjectHub(ConnectionRegistry registry, WorkspaceStore store) : Hub<IProjectClient>
+{
+    internal static string Group(Guid project, Guid member) => $"project:{project:N}:{member:N}";
+
+    public async Task<bool> Join(Guid project)
+    {
+        var user = Context.User!;
+        var id = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var person = new Person(id, Access.HasRole(user, "administrator") || Access.HasRole(user, "owner"),
+            Access.HasRole(user, "project-manager"), Access.HasRole(user, "developer"));
+        if (!await store.Watches(person, project, Context.ConnectionAborted)) return false;
+        await Groups.AddToGroupAsync(Context.ConnectionId, Group(project, id));
+        return true;
+    }
+
+    public override async Task OnConnectedAsync()
+    {
+        registry.Add(Context, "projects");
+        await base.OnConnectedAsync();
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        registry.Remove(Context.ConnectionId);
+        return base.OnDisconnectedAsync(exception);
+    }
+}
+
+/// <summary>Sends identifiers only, after the change is stored. Clients refetch over authorised HTTP.</summary>
+public sealed class ProjectSignals(IHubContext<ProjectHub, IProjectClient> hub, NoticePublisher notices, ILogger<ProjectSignals> logger)
+{
+    public async Task Send(ProjectEventOut change)
+    {
+        try
+        {
+            await hub.Clients.Groups(change.Watchers.Select(x => ProjectHub.Group(change.Project, x)).ToArray())
+                .Project(new(1, change.Project, change.Seq));
+            foreach (var member in change.Notify)
+                await notices.PublishAsync(new(member, "project-update", change.Project.ToString(),
+                    ChangeKey.For(change.Id, member)), CancellationToken.None);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            // The project history is durable; only the live nudge or notice was lost.
+            logger.LogWarning("Project signal failed ({Type})", error.GetType().Name);
+        }
+    }
 }
 
 internal static class StudioEndpoints
@@ -62,6 +123,64 @@ internal static class StudioEndpoints
         quotes.MapPost("/{id:guid}/decision", (Guid id, QuoteDecision input, ClaimsPrincipal user, QuoteStore store, CancellationToken ct) =>
             store.Decide(Member(user), id, input, ct));
 
+        var projects = root.MapGroup("/projects").RequireAuthorization().RequireRateLimiting("public-search");
+        projects.MapGet("/", (ClaimsPrincipal user, WorkspaceStore store, CancellationToken ct) => store.Mine(Who(user), ct));
+        projects.MapGet("/work", (bool? late, ClaimsPrincipal user, WorkspaceStore store, CancellationToken ct) =>
+            store.Work(Who(user), late ?? false, ct));
+        projects.MapGet("/{id:guid}", (Guid id, ClaimsPrincipal user, WorkspaceStore store, CancellationToken ct) =>
+            store.View(Who(user), id, ct));
+        projects.MapPost("/{id:guid}/messages", async (Guid id, PostMessage input, ClaimsPrincipal user, WorkspaceStore store,
+            ProjectSignals signals, CancellationToken ct) =>
+        {
+            await store.Say(Who(user), id, input, ct);
+            return await Done(user, id, store, signals, ct);
+        }).Produces<ProjectWorkspace>();
+        projects.MapPost("/{id:guid}/milestones/{milestone:guid}", async (Guid id, Guid milestone, MilestoneStep input, ClaimsPrincipal user,
+            WorkspaceStore store, ProjectSignals signals, CancellationToken ct) =>
+        {
+            await store.Step(Who(user), id, milestone, input, ct);
+            return await Done(user, id, store, signals, ct);
+        }).Produces<ProjectWorkspace>();
+        projects.MapPost("/{id:guid}/milestones/{milestone:guid}/files", async (Guid id, Guid milestone, IFormFile file,
+            [FromForm] string? note, ClaimsPrincipal user, WorkspaceStore store, ProjectSignals signals, CancellationToken ct) =>
+        {
+            if (file.Length > DeliveryPolicy.FileBytes) return Results.Problem(statusCode: 413, title: "Files can be up to 10 MB.");
+            using var buffer = new MemoryStream();
+            await file.CopyToAsync(buffer, ct);
+            await store.Upload(Who(user), id, milestone, file.FileName, file.ContentType, buffer.ToArray(), note, ct);
+            return Results.Ok(await Done(user, id, store, signals, ct));
+        }).Produces<ProjectWorkspace>().DisableAntiforgery() // The shared middleware already requires the CSRF header.
+            .WithMetadata(new RequestSizeLimitAttribute(DeliveryPolicy.FileBytes + 64 * 1024));
+        projects.MapGet("/{id:guid}/files/{file:guid}", async (Guid id, Guid file, ClaimsPrincipal user, WorkspaceStore store, CancellationToken ct) =>
+        {
+            var stored = await store.Download(Who(user), id, file, ct);
+            return Results.File(stored.Content, stored.Type, stored.Name);
+        });
+        projects.MapPost("/{id:guid}/changes", async (Guid id, ProposeChange input, ClaimsPrincipal user, WorkspaceStore store,
+            ProjectSignals signals, CancellationToken ct) =>
+        {
+            await store.Propose(Who(user), id, input, ct);
+            return await Done(user, id, store, signals, ct);
+        }).Produces<ProjectWorkspace>();
+        projects.MapPost("/{id:guid}/changes/{change:guid}", async (Guid id, Guid change, DecideChange input, ClaimsPrincipal user,
+            WorkspaceStore store, ProjectSignals signals, CancellationToken ct) =>
+        {
+            await store.Decide(Who(user), id, change, input, ct);
+            return await Done(user, id, store, signals, ct);
+        }).Produces<ProjectWorkspace>();
+        projects.MapPost("/{id:guid}/members", async (Guid id, ProjectMember input, ClaimsPrincipal user, WorkspaceStore store,
+            UserManager<Member> users, ProjectSignals signals, CancellationToken ct) =>
+        {
+            var found = await users.FindByEmailAsync(input.Email ?? "");
+            var role = input.Role ?? "";
+            var needed = role is "manager" ? "project-manager" : role is "developer" ? "developer" : null;
+            // Removal works even after the person has lost the staff role.
+            if (found is not { EmailConfirmed: true } || !input.Remove && needed != null && !await users.IsInRoleAsync(found, needed))
+                throw new ArgumentException("Choose a confirmed account with the matching role.");
+            await store.SetMember(Who(user), id, found.Id, role, found.Email, input.Remove, ct);
+            return await Done(user, id, store, signals, ct);
+        }).Produces<ProjectWorkspace>();
+
         var staff = app.MapGroup("/v1/admin/studio").WithTags("Studio").RequireAuthorization().RequireRateLimiting("public-search");
         staff.AddEndpointFilter((context, next) => DeskOf(context.HttpContext.User) != null
             ? Guard(context, next, configured) : ValueTask.FromResult<object?>(Results.Forbid()));
@@ -91,6 +210,15 @@ internal static class StudioEndpoints
             store.SaveService(Member(user), input, ct));
         content.MapPut("/samples/{id:guid}", (Guid id, SampleInput input, ClaimsPrincipal user, StudioStore store, CancellationToken ct) =>
             store.SaveSample(Member(user), id, input, ct));
+    }
+
+    static Person Who(ClaimsPrincipal user) => new(Member(user), Lead(user),
+        Access.HasRole(user, "project-manager"), Access.HasRole(user, "developer"));
+
+    static async Task<ProjectWorkspace> Done(ClaimsPrincipal user, Guid id, WorkspaceStore store, ProjectSignals signals, CancellationToken ct)
+    {
+        if (store.Published is { } change) await signals.Send(change);
+        return await store.View(Who(user), id, ct);
     }
 
     static async ValueTask<object?> Guard(EndpointFilterInvocationContext context, EndpointFilterDelegate next, bool configured)

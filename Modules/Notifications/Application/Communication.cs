@@ -6,7 +6,7 @@ namespace LogicMaple.Modules.Notifications.Application;
 
 public static class Topics
 {
-    public static readonly string[] All = ["account", "payments", "processing", "programmes", "deadlines", "learning", "videos", "news", "tools"];
+    public static readonly string[] All = ["account", "payments", "processing", "programmes", "deadlines", "learning", "videos", "news", "tools", "projects"];
     // Security and payment records always reach the inbox.
     public static readonly string[] Required = ["account", "payments"];
 
@@ -21,6 +21,7 @@ public static class Topics
         "video-added" => "videos",
         "news" => "news",
         "tool-update" => "tools",
+        "project-update" => "projects",
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
