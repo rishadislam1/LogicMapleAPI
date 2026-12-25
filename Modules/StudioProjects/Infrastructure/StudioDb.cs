@@ -18,6 +18,13 @@ public sealed class StudioDb(DbContextOptions<StudioDb> options) : DbContext(opt
     internal DbSet<MessageRow> Messages => Set<MessageRow>();
     internal DbSet<ChangeRow> Changes => Set<ChangeRow>();
     internal DbSet<EventRow> ProjectEvents => Set<EventRow>();
+    internal DbSet<InvoiceRow> Invoices => Set<InvoiceRow>();
+    internal DbSet<ChargeRow> Charges => Set<ChargeRow>();
+    internal DbSet<RefundRecord> Refunds => Set<RefundRecord>();
+    internal DbSet<MoneyRow> MoneyHistory => Set<MoneyRow>();
+    internal DbSet<HandoverRow> Handover => Set<HandoverRow>();
+    internal DbSet<IssueRow> Issues => Set<IssueRow>();
+    internal DbSet<AcceptanceRow> Acceptances => Set<AcceptanceRow>();
 
     public static void Configure(DbContextOptionsBuilder builder, string connection) =>
         builder.UseNpgsql(connection, o => o.MigrationsHistoryTable("__EFMigrationsHistory", "studio"));
@@ -100,6 +107,52 @@ public sealed class StudioDb(DbContextOptions<StudioDb> options) : DbContext(opt
             x.Property(y => y.Seq).UseIdentityAlwaysColumn();
             x.HasIndex(y => new { y.Project, y.Seq });
         });
+        model.Entity<InvoiceRow>(x =>
+        {
+            x.ToTable("invoices", t => t.HasCheckConstraint("ck_invoices_total", "\"Total\" = \"Amount\" + \"Tax\" AND \"Amount\" > 0"));
+            x.HasKey(y => y.Id);
+            x.Property(y => y.Number).UseIdentityAlwaysColumn();
+            x.Property(y => y.Amount).HasPrecision(14, 2);
+            x.Property(y => y.Tax).HasPrecision(14, 2);
+            x.Property(y => y.Total).HasPrecision(14, 2);
+            x.HasIndex(y => y.Milestone).IsUnique();
+            x.HasIndex(y => y.Number).IsUnique();
+            x.HasIndex(y => y.Project);
+        });
+        model.Entity<ChargeRow>(x =>
+        {
+            x.ToTable("charges", t => t.HasCheckConstraint("ck_charges_state",
+                "\"State\" IN ('pending','paid','failed','cancelled','disputed','chargeback') AND \"Amount\" > 0"));
+            x.HasKey(y => y.Id);
+            x.Property(y => y.Amount).HasPrecision(14, 2);
+            x.HasIndex(y => y.Transaction).IsUnique();
+            x.HasIndex(y => y.Bank).IsUnique();
+            x.HasIndex(y => y.Project);
+        });
+        model.Entity<RefundRecord>(x =>
+        {
+            x.ToTable("studio_refunds", t => t.HasCheckConstraint("ck_studio_refunds_state",
+                "\"State\" IN ('requested','processing','refunded','cancelled') AND \"Amount\" > 0"));
+            x.HasKey(y => y.Id);
+            x.Property(y => y.Amount).HasPrecision(14, 2);
+            x.HasIndex(y => y.Project);
+            x.HasIndex(y => y.Charge);
+        });
+        model.Entity<MoneyRow>(x =>
+        {
+            x.ToTable("money_history");
+            x.HasKey(y => y.Id);
+            x.Property(y => y.Amount).HasPrecision(14, 2);
+            x.HasIndex(y => new { y.Project, y.At });
+        });
+        model.Entity<HandoverRow>(x =>
+        {
+            x.ToTable("handover_items", t => t.HasCheckConstraint("ck_handover_state",
+                "\"State\" IN ('pending','delivered','not-applicable','confirmed')"));
+            x.HasKey(y => new { y.Project, y.Key });
+        });
+        model.Entity<IssueRow>(x => { x.ToTable("issues"); x.HasKey(y => y.Id); x.HasIndex(y => y.Project); });
+        model.Entity<AcceptanceRow>(x => { x.ToTable("acceptances"); x.HasKey(y => y.Id); x.HasIndex(y => y.Project); });
         model.Entity<BriefEvent>(x => { x.ToTable("brief_events"); x.HasKey(y => y.Id); x.HasIndex(y => y.Brief); });
     }
 }
@@ -191,6 +244,12 @@ internal sealed class ProjectRow
     public Guid? Manager { get; set; }
     public DateTimeOffset Created { get; set; }
     public int RevisionsUsed { get; set; }
+    public int HandoverVersion { get; set; }
+    public DateOnly? SupportStarts { get; set; }
+    public DateOnly? SupportEnds { get; set; }
+    public DateTimeOffset? Closed { get; set; }
+    public string? CloseNote { get; set; }
+    public DateTimeOffset? Purged { get; set; }
 }
 internal sealed class MemberRow
 {
@@ -273,5 +332,88 @@ internal sealed class BriefEvent
     public Guid Brief { get; set; }
     public Guid Actor { get; set; }
     public required string Action { get; set; }
+    public DateTimeOffset At { get; set; }
+}
+internal sealed class InvoiceRow
+{
+    public Guid Id { get; set; }
+    public long Number { get; set; }
+    public Guid Project { get; set; }
+    public Guid Milestone { get; set; }
+    public decimal Amount { get; set; }
+    public decimal Tax { get; set; }
+    public decimal Total { get; set; }
+    public DateOnly Due { get; set; }
+    public Guid IssuedBy { get; set; }
+    public DateTimeOffset Issued { get; set; }
+}
+internal sealed class ChargeRow
+{
+    public Guid Id { get; set; }
+    public Guid Project { get; set; }
+    public Guid Invoice { get; set; }
+    public decimal Amount { get; set; }
+    public required string Currency { get; set; }
+    public required string Gateway { get; set; }
+    public required string Transaction { get; set; }
+    public string? Session { get; set; }
+    public string? Redirect { get; set; }
+    public string? Bank { get; set; }
+    public string? Simulated { get; set; }
+    public required string State { get; set; }
+    public DateTimeOffset Created { get; set; }
+    public DateTimeOffset? Paid { get; set; }
+}
+internal sealed class RefundRecord
+{
+    public Guid Id { get; set; }
+    public Guid Project { get; set; }
+    public Guid Charge { get; set; }
+    public decimal Amount { get; set; }
+    public required string Reason { get; set; }
+    public required string State { get; set; }
+    public string? Reference { get; set; }
+    public Guid Actor { get; set; }
+    public DateTimeOffset Created { get; set; }
+}
+internal sealed class MoneyRow
+{
+    public Guid Id { get; set; }
+    public Guid Project { get; set; }
+    public Guid Invoice { get; set; }
+    public Guid? Charge { get; set; }
+    public required string Kind { get; set; }
+    public decimal Amount { get; set; }
+    public Guid? Actor { get; set; }
+    public string? Note { get; set; }
+    public DateTimeOffset At { get; set; }
+}
+internal sealed class HandoverRow
+{
+    public Guid Project { get; set; }
+    public required string Key { get; set; }
+    public required string State { get; set; }
+    public string? Note { get; set; }
+}
+internal sealed class IssueRow
+{
+    public Guid Id { get; set; }
+    public Guid Project { get; set; }
+    public required string Title { get; set; }
+    public required string State { get; set; }
+    public string? Resolution { get; set; }
+    public Guid Author { get; set; }
+    public DateTimeOffset Opened { get; set; }
+    public DateTimeOffset? Resolved { get; set; }
+}
+internal sealed class AcceptanceRow
+{
+    public Guid Id { get; set; }
+    public Guid Project { get; set; }
+    public Guid? Milestone { get; set; }
+    public int Version { get; set; }
+    public required string Content { get; set; }
+    public string? Note { get; set; }
+    public Guid Actor { get; set; }
     public DateTimeOffset At { get; set; }
 }

@@ -1,7 +1,7 @@
 namespace LogicMaple.Modules.StudioProjects.Application;
 
 /// <summary>The signed-in person and the staff roles their session has proven. Project membership is checked per project.</summary>
-public sealed record Person(Guid Id, bool Lead, bool Manager, bool Developer);
+public sealed record Person(Guid Id, bool Lead, bool Manager, bool Developer, bool Finance = false);
 
 public sealed record ProjectSummary(Guid Id, string Title, string Reference, string Role, int Done, int Milestones, DateOnly? NextDue, bool Late);
 public sealed record MilestoneView(Guid Id, int Position, string Title, decimal Amount, DateOnly PaymentDue, DateOnly Target,
@@ -15,7 +15,7 @@ public sealed record MemberView(Guid Id, string Role, string? Label);
 public sealed record TimelineEntry(long Seq, string Kind, string Text, bool Internal, DateTimeOffset At);
 public sealed record ProjectWorkspace(Guid Id, string Title, string Reference, string Role, string Currency, decimal TaxPercent,
     int RevisionsIncluded, int RevisionsUsed, MilestoneView[] Milestones, DeliverableView[] Files, MessageView[] Messages,
-    ChangeView[] Changes, MemberView[] Members, TimelineEntry[] Timeline, long Seq);
+    ChangeView[] Changes, MemberView[] Members, TimelineEntry[] Timeline, long Seq, bool Closed);
 
 public sealed record WorkItem(Guid Project, string Title, Guid Milestone, string Name, DateOnly Target, string State, bool Late,
     bool Blocked, string[] People);

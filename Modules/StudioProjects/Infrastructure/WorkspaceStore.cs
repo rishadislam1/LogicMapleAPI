@@ -19,12 +19,12 @@ public sealed class WorkspaceStore(StudioDb db, TimeProvider clock, IStudioScann
     private static bool Staff(string role) => role is "lead" or "manager" or "developer";
     private static bool Runs(string role) => role is "lead" or "manager";
 
-    private static string? RoleOf(Person who, ProjectRow project, IEnumerable<MemberRow> members)
+    internal static string? RoleOf(Person who, ProjectRow project, IEnumerable<MemberRow> members)
     {
         if (who.Lead) return "lead";
         if (who.Manager && project.Manager == who.Id) return "manager";
         var member = members.FirstOrDefault(x => x.Project == project.Id && x.Member == who.Id);
-        if (who.Developer && member?.Role == "developer") return "developer";
+        if (who.Developer && member?.Role == "developer" && project.Closed == null) return "developer";
         if (project.Client == who.Id) return "client";
         return member?.Role == "collaborator" ? "collaborator" : null;
     }
@@ -39,12 +39,13 @@ public sealed class WorkspaceStore(StudioDb db, TimeProvider clock, IStudioScann
 
     /// <summary>One writer per project. Membership is read after the lock, so a removal takes effect at once.</summary>
     private async Task<(Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction Transaction, ProjectRow Project, string Role, List<MemberRow> Members)>
-        Write(Person who, Guid id, CancellationToken ct)
+        Write(Person who, Guid id, CancellationToken ct, bool evenClosed = false)
     {
         var transaction = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtext({"project:" + id}))", ct);
         var (project, role, members) = await Open(who, id, ct);
         await Seed(project, ct);
+        if (project.Closed != null && !evenClosed) throw new ArgumentException("This project is closed.");
         return (transaction, project, role, members);
     }
 
@@ -83,6 +84,27 @@ public sealed class WorkspaceStore(StudioDb db, TimeProvider clock, IStudioScann
             await transaction.CommitAsync(ct);
         }
     }
+
+    internal async Task Ensure(Guid id, CancellationToken ct) =>
+        await Ensure([await db.Projects.SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new KeyNotFoundException()], ct);
+
+    internal string Text(string? value, int most, bool required, string what) => Clean(value, most, required, what);
+
+    internal async Task Record(Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction, ProjectRow project, Guid actor,
+        string kind, string text, CancellationToken ct)
+    {
+        Log(project.Id, actor, kind, text);
+        await Commit(transaction, project, await db.Members.Where(x => x.Project == project.Id).ToListAsync(ct), ct);
+    }
+
+    /// <summary>What was accepted, in words, with the issues still open at that moment.</summary>
+    internal async Task<AcceptanceRow> Acceptance(Guid project, Guid? milestone, int version, string subject, string[] items, Guid actor,
+        string? note, CancellationToken ct) => new()
+        {
+            Id = Guid.NewGuid(), Project = project, Milestone = milestone, Version = version, Actor = actor, Note = note, At = Now,
+            Content = JsonSerializer.Serialize(new AcceptedContent(subject, items,
+                await db.Issues.Where(x => x.Project == project && x.State == "open").Select(x => x.Title).ToArrayAsync(ct)))
+        };
 
     private void Log(Guid project, Guid actor, string kind, string text, bool hidden = false) =>
         db.Add(pending = new EventRow
@@ -156,7 +178,7 @@ public sealed class WorkspaceStore(StudioDb db, TimeProvider clock, IStudioScann
                 x.Proposed, x.Decided)).ToArray(),
             people.ToArray(),
             timeline.OrderBy(x => x.Seq).Select(x => new TimelineEntry(x.Seq, x.Kind, x.Text, x.Internal, x.At)).ToArray(),
-            timeline.Count == 0 ? 0 : timeline.Max(x => x.Seq));
+            timeline.Count == 0 ? 0 : timeline.Max(x => x.Seq), project.Closed != null);
     }
 
     private static string Clean(string? text, int most, bool required, string what)
@@ -235,6 +257,13 @@ public sealed class WorkspaceStore(StudioDb db, TimeProvider clock, IStudioScann
                 (row.ReviewNote, row.ReviewFiles) = (note, chosen.Select(x => x.Id).ToArray());
             }
             row.State = next;
+            if (input.Action == "approve")
+            {
+                var files = await db.Deliverables.Where(x => row.ReviewFiles.Contains(x.Id)).OrderBy(x => x.Name)
+                    .Select(x => x.Name + " v" + x.Version + " " + x.Sha256).ToArrayAsync(ct);
+                db.Add(await Acceptance(id, row.Id, await db.Acceptances.CountAsync(x => x.Milestone == row.Id, ct) + 1,
+                    $"{row.Position}. {row.Title}", files, who.Id, note.Length == 0 ? null : note, ct));
+            }
             var what = input.Action switch
             {
                 "start" => "Work started", "review" => "Review requested", "approve" => "Approved by the client", _ => "Changes requested"
@@ -338,7 +367,7 @@ public sealed class WorkspaceStore(StudioDb db, TimeProvider clock, IStudioScann
     /// <summary>The manager or a lead adds people. Only a lead changes who manages.</summary>
     public async Task SetMember(Person who, Guid id, Guid member, string role, string? label, bool remove, CancellationToken ct)
     {
-        var (transaction, project, mine, members) = await Write(who, id, ct);
+        var (transaction, project, mine, members) = await Write(who, id, ct, remove);
         await using var _ = transaction;
         if (!Runs(mine) || role == "manager" && mine != "lead") throw new UnauthorizedAccessException();
         if (role == "manager")

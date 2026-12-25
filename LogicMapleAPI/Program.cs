@@ -122,6 +122,11 @@ public static class Program
         builder.Services.AddScoped<StudioStore>();
         builder.Services.AddScoped<QuoteStore>();
         builder.Services.AddScoped<WorkspaceStore>();
+        builder.Services.AddScoped<BillingStore>();
+        builder.Services.AddScoped<IStudioPayments, StudioPayments>();
+        if (!string.IsNullOrWhiteSpace(connection) && !builder.Environment.IsEnvironment("Testing") &&
+            builder.Configuration.GetValue<int?>("Studio:RetentionDays") is int retention && retention >= 30)
+            builder.Services.AddHostedService(s => ActivatorUtilities.CreateInstance<StudioRetention>(s, retention));
         builder.Services.AddScoped<ProjectSignals>();
         builder.Services.AddDbContext<LearningDb>(options =>
         {

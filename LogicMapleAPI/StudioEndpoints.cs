@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Threading.RateLimiting;
 using LogicMaple.Modules.Accounts.Application;
 using LogicMaple.Modules.Accounts.Infrastructure;
+using LogicMaple.Modules.Commerce.Application;
 using LogicMaple.Modules.Media.Application;
 using LogicMaple.Modules.Notifications.Application;
 using LogicMaple.Modules.StudioProjects.Application;
@@ -182,6 +183,8 @@ internal static class StudioEndpoints
             return await Done(user, id, store, signals, ct);
         }).Produces<ProjectWorkspace>();
 
+        StudioBillingEndpoints.Map(projects, root);
+
         var staff = app.MapGroup("/v1/admin/studio").WithTags("Studio").RequireAuthorization().RequireRateLimiting("public-search");
         staff.AddEndpointFilter((context, next) => DeskOf(context.HttpContext.User) != null
             ? Guard(context, next, configured) : ValueTask.FromResult<object?>(Results.Forbid()));
@@ -213,8 +216,8 @@ internal static class StudioEndpoints
             store.SaveSample(Member(user), id, input, ct));
     }
 
-    static Person Who(ClaimsPrincipal user) => new(Member(user), Lead(user),
-        Access.HasRole(user, "project-manager"), Access.HasRole(user, "developer"));
+    internal static Person Who(ClaimsPrincipal user) => new(Member(user), Lead(user),
+        Access.HasRole(user, "project-manager"), Access.HasRole(user, "developer"), Access.HasRole(user, "finance"));
 
     static async Task<ProjectWorkspace> Done(ClaimsPrincipal user, Guid id, WorkspaceStore store, ProjectSignals signals, CancellationToken ct)
     {
@@ -235,6 +238,8 @@ internal static class StudioEndpoints
         catch (BriefLimit e) { return Results.Problem(statusCode: 429, title: e.Message); }
         catch (QuoteExpired) { return Results.Problem(statusCode: 410, title: "This quote has expired. Ask for a new one."); }
         catch (BriefConflict) { return Results.Problem(statusCode: 409, title: "This changed. Reload and try again."); }
+        catch (GatewayUnavailable) { return Results.Problem(statusCode: 503, title: "The payment provider is not available."); }
+        catch (VerificationFailed) { return Results.Problem(statusCode: 400, title: "The provider's answer did not match this payment."); }
         catch (DbUpdateConcurrencyException) { return Results.Problem(statusCode: 409, title: "This changed. Reload and try again."); }
         catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: "23505" })
         { return Results.Problem(statusCode: 409, title: "This changed. Reload and try again."); }

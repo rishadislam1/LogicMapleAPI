@@ -5,7 +5,7 @@ public sealed record Milestone(string Title, decimal Amount, DateOnly PaymentDue
 /// <summary>Everything a client agrees to. It is frozen once sent.</summary>
 public sealed record QuoteTerms(string Title, string[] Deliverables, string[] Exclusions, int Revisions, DateOnly Starts,
     DateOnly Delivers, Milestone[] Milestones, string Currency, decimal Subtotal, decimal TaxPercent, decimal Tax,
-    decimal Total, DateOnly ValidUntil, string Zone);
+    decimal Total, DateOnly ValidUntil, string Zone, bool HandoverAfterPayment = false);
 
 public static class QuotePolicy
 {

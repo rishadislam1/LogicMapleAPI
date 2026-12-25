@@ -23,6 +23,41 @@ namespace StudioProjects.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.AcceptanceRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("Milestone")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Project");
+
+                    b.ToTable("acceptances", "studio");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.BriefEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -183,6 +218,72 @@ namespace StudioProjects.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.ChargeRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<string>("Bank")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Gateway")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Invoice")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("Paid")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Redirect")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Session")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Simulated")
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Transaction")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Bank")
+                        .IsUnique();
+
+                    b.HasIndex("Project");
+
+                    b.HasIndex("Transaction")
+                        .IsUnique();
+
+                    b.ToTable("charges", "studio", t =>
+                        {
+                            t.HasCheckConstraint("ck_charges_state", "\"State\" IN ('pending','paid','failed','cancelled','disputed','chargeback') AND \"Amount\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.DeliverableRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -314,6 +415,120 @@ namespace StudioProjects.Infrastructure.Migrations
                     b.ToTable("brief_files", "studio");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.HandoverRow", b =>
+                {
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Key")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Project", "Key");
+
+                    b.ToTable("handover_items", "studio", t =>
+                        {
+                            t.HasCheckConstraint("ck_handover_state", "\"State\" IN ('pending','delivered','not-applicable','confirmed')");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.InvoiceRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<DateOnly>("Due")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset>("Issued")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("IssuedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Milestone")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Number")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Number"));
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Tax")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Milestone")
+                        .IsUnique();
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("Project");
+
+                    b.ToTable("invoices", "studio", t =>
+                        {
+                            t.HasCheckConstraint("ck_invoices_total", "\"Total\" = \"Amount\" + \"Tax\" AND \"Amount\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.IssueRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Author")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Opened")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Resolution")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("Resolved")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Project");
+
+                    b.ToTable("issues", "studio");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.MemberRow", b =>
                 {
                     b.Property<Guid>("Project")
@@ -431,6 +646,45 @@ namespace StudioProjects.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.MoneyRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("Charge")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Invoice")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Project", "At");
+
+                    b.ToTable("money_history", "studio");
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.ProjectRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -443,17 +697,35 @@ namespace StudioProjects.Infrastructure.Migrations
                     b.Property<Guid>("Client")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CloseNote")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("Closed")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset>("Created")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("HandoverVersion")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("Manager")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("Purged")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("Quote")
                         .HasColumnType("uuid");
 
                     b.Property<int>("RevisionsUsed")
                         .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("SupportEnds")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("SupportStarts")
+                        .HasColumnType("date");
 
                     b.HasKey("Id");
 
@@ -520,6 +792,51 @@ namespace StudioProjects.Infrastructure.Migrations
                     b.ToTable("quotes", "studio", t =>
                         {
                             t.HasCheckConstraint("ck_quotes_state", "\"State\" IN ('draft','sent','superseded','expired','accepted','declined')");
+                        });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.StudioProjects.Infrastructure.RefundRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)");
+
+                    b.Property<Guid>("Charge")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Project")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reference")
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Charge");
+
+                    b.HasIndex("Project");
+
+                    b.ToTable("studio_refunds", "studio", t =>
+                        {
+                            t.HasCheckConstraint("ck_studio_refunds_state", "\"State\" IN ('requested','processing','refunded','cancelled') AND \"Amount\" > 0");
                         });
                 });
 
