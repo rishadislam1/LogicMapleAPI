@@ -42,7 +42,8 @@ public sealed class ProjectHub(ConnectionRegistry registry, WorkspaceStore store
         var person = new Person(id, Access.HasRole(user, "administrator") || Access.HasRole(user, "owner"),
             Access.HasRole(user, "project-manager"), Access.HasRole(user, "developer"));
         if (!await store.Watches(person, project, Context.ConnectionAborted)) return false;
-        await Groups.AddToGroupAsync(Context.ConnectionId, Group(project, id));
+        // Administrators and owners are not listed as members; they share one group per project.
+        await Groups.AddToGroupAsync(Context.ConnectionId, Group(project, person.Lead ? Guid.Empty : id));
         return true;
     }
 
@@ -66,7 +67,7 @@ public sealed class ProjectSignals(IHubContext<ProjectHub, IProjectClient> hub, 
     {
         try
         {
-            await hub.Clients.Groups(change.Watchers.Select(x => ProjectHub.Group(change.Project, x)).ToArray())
+            await hub.Clients.Groups(change.Watchers.Append(Guid.Empty).Select(x => ProjectHub.Group(change.Project, x)).ToArray())
                 .Project(new(1, change.Project, change.Seq));
             foreach (var member in change.Notify)
                 await notices.PublishAsync(new(member, "project-update", change.Project.ToString(),

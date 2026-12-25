@@ -79,6 +79,8 @@ public sealed partial class DirectoryPostgresTests
             new QuoteDecision(quote.Revision, quote.Hash, "accept", true, null)));
         var root = $"v1/studio/projects/{quote.Project}";
         Task<ProjectWorkspace> See(Visitor who) => Read<ProjectWorkspace>(who.Get(root));
+        // A new project is on the calendar before anyone has opened it.
+        Assert.Equal(2, (await Read<WorkItem[]>(manager.Get("v1/studio/projects/work"))).Length);
 
         var view = await See(client);
         Assert.Equal(["1:planned:False", "2:planned:True"], view.Milestones.Select(x => $"{x.Position}:{x.State}:{x.Blocked}"));
@@ -114,6 +116,11 @@ public sealed partial class DirectoryPostgresTests
         await using var live = await Watch(client);
         await using var colleagueLive = await Watch(colleague);
         await using var outsiderLive = await Watch(stranger);
+        await using var leadLive = owner.Hub("/hubs/projects");
+        var leadHeard = new SemaphoreSlim(0);
+        leadLive.On<ProjectSignal>("Project", _ => leadHeard.Release());
+        await leadLive.StartAsync();
+        Assert.True(await leadLive.InvokeAsync<bool>("Join", quote.Project));
         Assert.True(await live.InvokeAsync<bool>("Join", quote.Project));
         Assert.True(await colleagueLive.InvokeAsync<bool>("Join", quote.Project));
         Assert.False(await outsiderLive.InvokeAsync<bool>("Join", quote.Project));
@@ -128,6 +135,7 @@ public sealed partial class DirectoryPostgresTests
         Assert.True(await arrived.WaitAsync(TimeSpan.FromSeconds(10)) && await arrived.WaitAsync(TimeSpan.FromSeconds(10)));
         await Task.Delay(500);
         Assert.Equal(2, heard.Count);
+        Assert.True(await leadHeard.WaitAsync(TimeSpan.FromSeconds(10)));
         foreach (var outside in new[] { client, colleague })
         {
             var seen = await See(outside);

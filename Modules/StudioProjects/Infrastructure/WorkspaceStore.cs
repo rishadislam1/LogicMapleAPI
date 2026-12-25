@@ -70,6 +70,20 @@ public sealed class WorkspaceStore(StudioDb db, TimeProvider clock, IStudioScann
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>A project gets its milestones the first time anyone lists or opens it.</summary>
+    private async Task Ensure(IReadOnlyCollection<ProjectRow> projects, CancellationToken ct)
+    {
+        var ids = projects.Select(x => x.Id).ToArray();
+        var seeded = await db.Milestones.Where(x => ids.Contains(x.Project)).Select(x => x.Project).Distinct().ToListAsync(ct);
+        foreach (var project in projects.Where(x => !seeded.Contains(x.Id)))
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtext({"project:" + project.Id}))", ct);
+            await Seed(project, ct);
+            await transaction.CommitAsync(ct);
+        }
+    }
+
     private void Log(Guid project, Guid actor, string kind, string text, bool hidden = false) =>
         db.Add(pending = new EventRow
         {
@@ -96,6 +110,7 @@ public sealed class WorkspaceStore(StudioDb db, TimeProvider clock, IStudioScann
         var projects = await db.Projects.AsNoTracking()
             .Where(x => who.Lead || x.Client == who.Id || who.Manager && x.Manager == who.Id || mine.Contains(x.Id))
             .OrderByDescending(x => x.Created).Take(100).ToListAsync(ct);
+        await Ensure(projects, ct);
         var ids = projects.Select(x => x.Id).ToArray();
         var members = await db.Members.AsNoTracking().Where(x => ids.Contains(x.Project)).ToListAsync(ct);
         var milestones = await db.Milestones.AsNoTracking().Where(x => ids.Contains(x.Project)).ToListAsync(ct);
@@ -114,12 +129,7 @@ public sealed class WorkspaceStore(StudioDb db, TimeProvider clock, IStudioScann
     public async Task<ProjectWorkspace> View(Person who, Guid id, CancellationToken ct)
     {
         var (project, role, members) = await Open(who, id, ct);
-        if (!await db.Milestones.AnyAsync(x => x.Project == id, ct))
-        {
-            var write = await Write(who, id, ct);
-            await write.Transaction.CommitAsync(ct);
-            await write.Transaction.DisposeAsync();
-        }
+        await Ensure([project], ct);
         var staff = Staff(role);
         var terms = await Terms(project, ct);
         var milestones = await db.Milestones.AsNoTracking().Where(x => x.Project == id).OrderBy(x => x.Position).ToListAsync(ct);
@@ -364,6 +374,7 @@ public sealed class WorkspaceStore(StudioDb db, TimeProvider clock, IStudioScann
         var developing = db.Members.Where(x => x.Member == who.Id && x.Role == "developer").Select(x => x.Project);
         var projects = await db.Projects.AsNoTracking()
             .Where(x => who.Lead || who.Manager && x.Manager == who.Id || who.Developer && developing.Contains(x.Id)).Take(200).ToListAsync(ct);
+        await Ensure(projects, ct);
         var ids = projects.Select(x => x.Id).ToArray();
         var members = await db.Members.AsNoTracking().Where(x => ids.Contains(x.Project) && x.Role == "developer").ToListAsync(ct);
         var all = await db.Milestones.AsNoTracking().Where(x => ids.Contains(x.Project)).ToListAsync(ct);
