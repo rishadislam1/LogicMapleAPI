@@ -609,6 +609,9 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
       },
+      "logicmaple-csv": {
+        "type": "Project"
+      },
       "logicmaple.contracts": {
         "type": "Project"
       },

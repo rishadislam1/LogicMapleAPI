@@ -61,6 +61,97 @@ namespace Commerce.Infrastructure.Migrations
                     b.ToTable("activations", "commerce");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.BuildAudit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Build")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Build", "Created");
+
+                    b.ToTable("build_audit", "commerce");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.BuildRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Guide")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("Released")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Size")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Tool")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Uploader")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Tool", "Version")
+                        .IsUnique()
+                        .HasFilter("\"State\" <> 'rejected'");
+
+                    b.ToTable("tool_builds", "commerce", t =>
+                        {
+                            t.HasCheckConstraint("tool_build_state", "\"State\" IN ('quarantined','clean','released','withdrawn','rejected')");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.CodeRow", b =>
                 {
                     b.Property<string>("Hash")
@@ -122,6 +213,33 @@ namespace Commerce.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("coupon_bounds", "\"Used\" >= 0 AND \"Cap\" >= \"Used\" AND \"Percent\" BETWEEN 1 AND 100 AND \"Start\" < \"End\"");
                         });
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.DownloadRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("Build")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Licence")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Build");
+
+                    b.HasIndex("Licence", "At");
+
+                    b.ToTable("downloads", "commerce");
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.LicenceAudit", b =>
@@ -586,11 +704,29 @@ namespace Commerce.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.BuildAudit", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.BuildRow", null)
+                        .WithMany()
+                        .HasForeignKey("Build")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.CodeRow", b =>
                 {
                     b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.LicenceRow", null)
                         .WithMany()
                         .HasForeignKey("Licence")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Commerce.Infrastructure.DownloadRow", b =>
+                {
+                    b.HasOne("LogicMaple.Modules.Commerce.Infrastructure.BuildRow", null)
+                        .WithMany()
+                        .HasForeignKey("Build")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

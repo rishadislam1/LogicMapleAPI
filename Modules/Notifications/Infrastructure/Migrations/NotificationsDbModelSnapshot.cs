@@ -233,7 +233,7 @@ namespace Notifications.Infrastructure.Migrations
 
                     b.ToTable("Notices", "notifications", t =>
                         {
-                            t.HasCheckConstraint("ck_notice_kind", "\"Kind\" IN ('role-invited','role-changed','session-ended','order-receipt','study-reminder','programme-changed','deadline-changed','deadline-alarm','chapter-added','video-added','processing-finished','news')");
+                            t.HasCheckConstraint("ck_notice_kind", "\"Kind\" IN ('role-invited','role-changed','session-ended','order-receipt','study-reminder','programme-changed','deadline-changed','deadline-alarm','chapter-added','video-added','processing-finished','news','tool-update')");
                         });
                 });
 

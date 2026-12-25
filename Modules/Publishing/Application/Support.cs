@@ -14,7 +14,7 @@ public sealed record SiteMenu(int Version, string[] Header, string[] Footer)
             throw new ArgumentException("Use up to six main links and keep help and policies in the footer.");
     }
 }
-public sealed record TicketChange(Guid? Id, int Version, string Subject, string Message, bool Resolve)
+public sealed record TicketChange(Guid? Id, int Version, string Subject, string Message, bool Resolve, Guid? Licence = null)
 {
     public void Validate(bool staff)
     {
@@ -24,7 +24,8 @@ public sealed record TicketChange(Guid? Id, int Version, string Subject, string 
     }
 }
 public sealed record SupportMessage(bool Staff, string Text, DateTimeOffset Time);
-public sealed record SupportTicket(Guid Id, int Version, string Subject, string Status, SupportMessage[] Messages);
+public sealed record SupportTicket(Guid Id, int Version, string Subject, string Status, SupportMessage[] Messages,
+    string? Context = null);
 public interface ISupportCipher
 {
     string Seal(Guid ticket, string text);

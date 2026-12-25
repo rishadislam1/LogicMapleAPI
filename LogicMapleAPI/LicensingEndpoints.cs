@@ -56,7 +56,11 @@ internal static class LicensingEndpoints
         });
 
         var admin = group.MapGroup("/admin").RequireAuthorization();
-        admin.AddEndpointFilter(async (context, next) => Staff(context.HttpContext.User) ? await next(context) : Results.Forbid());
+        // Support may look up one licence, order or account to answer a ticket, and change nothing.
+        admin.AddEndpointFilter(async (context, next) => Staff(context.HttpContext.User) ||
+            (Access.HasRole(context.HttpContext.User, "support") && context.HttpContext.Request.Method == "GET" &&
+             Guid.TryParse(context.HttpContext.Request.Query["q"], out _) && context.HttpContext.Request.Path == "/v1/licensing/admin")
+            ? await next(context) : Results.Forbid());
         admin.MapGet("", (Guid? q, LicensingStore store, CancellationToken ct) => store.Inspect(q, ct));
         admin.MapGet("/offers", (LicensingStore store, CancellationToken ct) => store.Offers(true, ct));
         admin.MapPost("/offers", (LicenceOffer input, LicensingStore store, CancellationToken ct) => store.Save(input, ct));

@@ -51,6 +51,7 @@
     <None Update="fixtures/italy/*.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../data/sources/IT/manual-*.v1.json" Link="fixtures/italy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../data/sources/DE/manual-*.v1.json" Link="fixtures/germany/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\tools\CsvCleanup\CsvCleanup.csproj" />
     <ProjectReference Include="../Modules/Admissions/Domain/Admissions.Domain.csproj" />
     <PackageReference Include="Otp.NET" Version="1.4.1" />
     <ProjectReference Include="../Worker/Worker.csproj" />

@@ -48,7 +48,7 @@ public sealed class NotificationsDb(DbContextOptions<NotificationsDb> options) :
         notice.Property(n => n.Changes).HasMaxLength(160).HasDefaultValue("");
         notice.Property(n => n.Visible).HasDefaultValue(true).HasSentinel(true);
         notice.HasOne<Delivery>().WithMany().HasForeignKey(n => n.Delivery).OnDelete(DeleteBehavior.Restrict);
-        notice.ToTable(t => t.HasCheckConstraint("ck_notice_kind", "\"Kind\" IN ('role-invited','role-changed','session-ended','order-receipt','study-reminder','programme-changed','deadline-changed','deadline-alarm','chapter-added','video-added','processing-finished','news')"));
+        notice.ToTable(t => t.HasCheckConstraint("ck_notice_kind", "\"Kind\" IN ('role-invited','role-changed','session-ended','order-receipt','study-reminder','programme-changed','deadline-changed','deadline-alarm','chapter-added','video-added','processing-finished','news','tool-update')"));
         var contact = model.Entity<Contact>();
         contact.ToTable("contact_preferences", t => t.HasCheckConstraint("ck_contact_revision", "\"Revision\" > 0"));
         contact.HasKey(c => c.Member);

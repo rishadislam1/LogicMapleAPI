@@ -18,7 +18,7 @@ public static class NoticeKinds
     public const string RoleChanged = "role-changed";
     public const string SessionEnded = "session-ended";
     public static readonly string[] All = [RoleInvited, RoleChanged, SessionEnded, "order-receipt", "study-reminder",
-        "programme-changed", "deadline-changed", "deadline-alarm", "chapter-added", "video-added", "processing-finished", "news"];
+        "programme-changed", "deadline-changed", "deadline-alarm", "chapter-added", "video-added", "processing-finished", "news", "tool-update"];
 }
 
 public interface INotificationClient

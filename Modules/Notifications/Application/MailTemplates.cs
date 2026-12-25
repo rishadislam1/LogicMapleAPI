@@ -37,6 +37,7 @@ public static class MailTemplates
         "video-added" => "/videos/watch/" + notice.Detail,
         "processing-finished" => "/admin/media/video",
         "news" => notice.Detail,
+        "tool-update" => "/me/purchases/tools",
         "role-changed" => "/auth/sign-in",
         _ => "/me/settings"
     };
@@ -67,6 +68,8 @@ public static class MailTemplates
         ("processing-finished", true) => ("ভিডিও প্রক্রিয়াকরণ শেষ হয়েছে", "ভিডিও খুলুন"),
         ("news", false) => ("News from LogicMaple", "Open page"),
         ("news", true) => ("LogicMaple-এর খবর", "পাতা খুলুন"),
+        ("tool-update", false) => ("A tool you own has a new version", "Open my tools"),
+        ("tool-update", true) => ("আপনার কেনা টুলের নতুন সংস্করণ এসেছে", "আমার টুল দেখুন"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
