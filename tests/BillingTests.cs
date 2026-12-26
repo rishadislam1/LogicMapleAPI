@@ -166,6 +166,8 @@ public sealed partial class DirectoryPostgresTests
         Assert.Equal((100m, 0m), (view.Invoices[1].Refunded, view.Invoices[1].Outstanding));
         (await Act(finance, part, "dispute", note: "Bank query.")).EnsureSuccessStatusCode();
         Assert.Equal("disputed", (await Account(client)).Invoices[0].State);
+        // Everything is paid, but a disputed payment still holds back access.
+        Assert.Equal(HttpStatusCode.BadRequest, (await Hand(developer, "repository", 0, "delivered")).StatusCode);
         (await Act(finance, part, "won", note: "Bank confirmed.")).EnsureSuccessStatusCode();
         Assert.Contains((await Account(client)).History, x => x.Kind == "dispute-won" && x.Note == "Bank confirmed.");
         var rows = await Read<FinanceRow[]>(finance.Get("v1/studio/finance"));
@@ -192,6 +194,18 @@ public sealed partial class DirectoryPostgresTests
         Assert.Equal(["Footer link is broken."], view.Accepted.Single(x => x.Subject == "Handover").OpenIssues);
         Assert.Equal(3, view.Accepted.Length);
         Assert.Contains("work.pdf v2", view.Accepted[0].Items.Single());
+
+        // Work added after acceptance has to be approved before a manager can close.
+        var change = new ProposeChange(Guid.NewGuid(), "Extra page", "One more page.", 100m, 0, DateOnly.FromDateTime(DateTime.UtcNow).AddDays(60));
+        var proposed = (await Read<ProjectWorkspace>(manager.Post(root + "/changes", change))).Changes.Single();
+        (await client.Post($"{root}/changes/{change.Id}", new DecideChange(proposed.Hash, true, true))).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.BadRequest, (await manager.Post(root + "/close", new CloseProject(true, null))).StatusCode);
+        foreach (var (who, action, confirm) in new[] { (developer, "start", false), (developer, "review", false), (client, "approve", true) })
+        {
+            var added = (await Work()).Milestones.Single(x => x.Position == 3);
+            (await who.Post($"{root}/milestones/{added.Id}", new MilestoneStep(added.Revision, action,
+                action == "review" ? "Please check." : null, confirm, null, null))).EnsureSuccessStatusCode();
+        }
 
         // Closure freezes delivery work and removes developers; the client keeps access.
         (await manager.Post(root + "/close", new CloseProject(true, null))).EnsureSuccessStatusCode();
@@ -221,7 +235,7 @@ public sealed partial class DirectoryPostgresTests
         Assert.Equal(HttpStatusCode.NotFound, (await client.Get($"{root}/files/{file.Id}")).StatusCode);
         view = await Account(client);
         Assert.NotNull(view.Purged);
-        Assert.Equal((2, 3), (view.Invoices.Length, view.Accepted.Length));
+        Assert.Equal((2, 4), (view.Invoices.Length, view.Accepted.Length));
         Assert.Empty((await Work()).Messages);
         foreach (var sql in new[] { "UPDATE studio.invoices SET \"Total\"=1", "DELETE FROM studio.money_history", "DELETE FROM studio.acceptances",
             "DELETE FROM studio.deliverables", "UPDATE studio.deliverables SET \"Name\"='x'" })

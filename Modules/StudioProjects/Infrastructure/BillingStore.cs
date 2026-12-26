@@ -290,7 +290,7 @@ public sealed class BillingStore(StudioDb db, TimeProvider clock, IStudioPayment
             {
                 var milestones = await db.Milestones.CountAsync(x => x.Project == id, ct);
                 var invoices = await Invoices(id, false, ct);
-                if (invoices.Length < milestones || invoices.Any(x => x.Outstanding > 0))
+                if (invoices.Length < milestones || invoices.Any(x => x.Outstanding > 0 || x.State == "disputed"))
                     throw new ArgumentException("The accepted quote releases this only after full payment.");
             }
             if (row == null) db.Add(row = new HandoverRow { Project = id, Key = key, State = input.State });
@@ -360,7 +360,9 @@ public sealed class BillingStore(StudioDb db, TimeProvider clock, IStudioPayment
         if (role is not ("lead" or "manager")) throw new UnauthorizedAccessException();
         if (!input.Confirm) throw new ArgumentException("Confirm the closure.");
         if (project.Closed != null) return null;
-        var accepted = await db.Acceptances.AnyAsync(x => x.Project == id && x.Milestone == null && x.Version == project.HandoverVersion, ct);
+        // A change accepted after the handover adds work the acceptance did not cover.
+        var accepted = await db.Acceptances.AnyAsync(x => x.Project == id && x.Milestone == null && x.Version == project.HandoverVersion, ct) &&
+            !await db.Milestones.AnyAsync(x => x.Project == id && x.State != DeliveryPolicy.Done, ct);
         var note = workspace.Text(input.Note, 1000, !accepted, "Give the reason for closing without an accepted handover.");
         if (!accepted && role != "lead") throw new ArgumentException("The client has not accepted the current handover. An administrator can close it with a reason.");
         (project.Closed, project.CloseNote) = (Now, note.Length == 0 ? null : note);
@@ -390,7 +392,7 @@ public sealed class BillingStore(StudioDb db, TimeProvider clock, IStudioPayment
         if (days < BillingPolicy.MinimumRetentionDays) throw new ArgumentOutOfRangeException(nameof(days));
         var before = Now.AddDays(-days);
         var due = await db.Projects.AsNoTracking().Where(x => x.Closed < before && x.Purged == null).OrderBy(x => x.Closed)
-            .Select(x => x.Id).Take(100).ToListAsync(ct);
+            .Select(x => x.Id).ToListAsync(ct);
         var purged = 0;
         foreach (var id in due)
         {
