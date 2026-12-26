@@ -1,0 +1,81 @@
+{
+  "country": "XK",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "xk-kaa-institutions",
+      "publisher": "Kosovo Accreditation Agency (KAA)",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://akreditimi.rks-gov.net/",
+      "blocker": "No reuse licence was found. robots.txt allows access, which is not permission to reuse.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Kosovo Accreditation Agency (KAA)"
+    },
+    {
+      "id": "xk-kaa-programmes",
+      "publisher": "Kosovo Accreditation Agency (KAA)",
+      "language": "sq",
+      "category": "programmes",
+      "url": "https://akreditimi.rks-gov.net/wp-content/uploads/Tabela-Programet-E-Akredituara-2026-V3.pdf",
+      "blocker": "The accredited-programme table has no stated reuse licence, was not read or retained, and is not an intake list.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Kosovo Accreditation Agency (KAA)"
+    },
+    {
+      "id": "xk-institution-admissions",
+      "publisher": "Each institution",
+      "language": "sq",
+      "category": "admissions",
+      "url": "https://akreditimi.rks-gov.net/",
+      "blocker": "No 2027 intake rules or dates were verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "xk-institution-fees",
+      "publisher": "Each institution",
+      "language": "sq",
+      "category": "fees",
+      "url": "https://akreditimi.rks-gov.net/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "xk-funding",
+      "publisher": "Ministry responsible for education",
+      "language": "sq",
+      "category": "scholarships",
+      "url": "https://masht.rks-gov.net/",
+      "blocker": "No scholarship source or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry responsible for education"
+    },
+    {
+      "id": "xk-visa",
+      "publisher": "Ministry of Internal Affairs of Kosovo",
+      "language": "sq",
+      "category": "visa",
+      "url": "https://mpb.rks-gov.net/",
+      "blocker": "No study residence rule or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Internal Affairs of Kosovo"
+    }
+  ]
+}
