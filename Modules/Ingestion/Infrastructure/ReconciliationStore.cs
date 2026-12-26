@@ -170,8 +170,9 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         var monegasqueScope = MonacoEvidence.Applies(connector);
         var montenegrinScope = MontenegroEvidence.Applies(connector);
         var macedonianScope = NorthMacedoniaEvidence.Applies(connector);
+        var russianScope = RussiaEvidence.Applies(connector);
         var portugueseScope = PortugalEvidence.Applies(connector);
-        var prefix = macedonianScope ? "mk-v1:" : montenegrinScope ? "me-v1:" : monegasqueScope ? "mc-v1:" : moldovanScope ? "md-v1:" : kosovoScope ? "xk-v1:" : kazakhScope ? "kz-v1:" : georgianScope ? "ge-v1:" : bosnianScope ? "ba-v1:" : belarusianScope ? "by-v1:" : azerbaijaniScope ? "az-v1:" : armenianScope ? "am-v1:" : andorranScope ? "ad-v1:" : bulgarianScope ? "bg-v1:" : romanianScope ? "ro-v1:" : slovakScope ? "sk-v1:" : slovenianScope ? "si-v1:" : croatianScope ? "hr-v1:" : greekScope ? "gr-v1:" : cyprusScope ? "cy-v1:" : swissScope ? "ch-v1:" : portugueseScope ? "pt-v1:" : norwegianScope ? "no-v1:" : danishScope ? "dk-v1:" : swedishScope ? "se-v1:" : finnishScope ? "fi-v1:" : polishScope ? "pl-v1:" : dutchScope ? "nl-v1:" :
+        var prefix = russianScope ? "ru-v1:" : macedonianScope ? "mk-v1:" : montenegrinScope ? "me-v1:" : monegasqueScope ? "mc-v1:" : moldovanScope ? "md-v1:" : kosovoScope ? "xk-v1:" : kazakhScope ? "kz-v1:" : georgianScope ? "ge-v1:" : bosnianScope ? "ba-v1:" : belarusianScope ? "by-v1:" : azerbaijaniScope ? "az-v1:" : armenianScope ? "am-v1:" : andorranScope ? "ad-v1:" : bulgarianScope ? "bg-v1:" : romanianScope ? "ro-v1:" : slovakScope ? "sk-v1:" : slovenianScope ? "si-v1:" : croatianScope ? "hr-v1:" : greekScope ? "gr-v1:" : cyprusScope ? "cy-v1:" : swissScope ? "ch-v1:" : portugueseScope ? "pt-v1:" : norwegianScope ? "no-v1:" : danishScope ? "dk-v1:" : swedishScope ? "se-v1:" : finnishScope ? "fi-v1:" : polishScope ? "pl-v1:" : dutchScope ? "nl-v1:" :
             britishScope ? "gb-v1:" : frenchScope ? "fr-v1:" :
             hungarianScope ? "hu-v1:" : austrianScope ? "at-v1:" :
             italianScope ? "it-v1:" : germanScope ? "de-v1:" : "";
@@ -210,6 +211,7 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         if (monegasqueScope) records = records.Select(record => MonacoEvidence.Normalize(record, input)).ToArray();
         if (montenegrinScope) records = records.Select(record => MontenegroEvidence.Normalize(record, input)).ToArray();
         if (macedonianScope) records = records.Select(record => NorthMacedoniaEvidence.Normalize(record, input)).ToArray();
+        if (russianScope) records = records.Select(record => RussiaEvidence.Normalize(record, input)).ToArray();
         if (swissScope) records = records.Select(record => SwitzerlandEvidence.Normalize(record, input)).ToArray();
         if (portugueseScope) records = records.Select(record => PortugalEvidence.Normalize(record, input)).ToArray();
         if (records.Where(r => r.ExternalId != null).GroupBy(r => r.ExternalId).Any(g => g.Count() > 1))
@@ -240,7 +242,7 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
                 HungaryEvidence.Applies(connector) || FranceEvidence.Applies(connector) ||
                 UnitedKingdomEvidence.Applies(connector) || NetherlandsEvidence.Applies(connector) ||
                 PolandEvidence.Applies(connector) || FinlandEvidence.Applies(connector) || SwedenEvidence.Applies(connector) ||
-                AndorraEvidence.Applies(connector) || ArmeniaEvidence.Applies(connector) || AzerbaijanEvidence.Applies(connector) || BelarusEvidence.Applies(connector) || BosniaEvidence.Applies(connector) || GeorgiaEvidence.Applies(connector) || KazakhstanEvidence.Applies(connector) || KosovoEvidence.Applies(connector) || MoldovaEvidence.Applies(connector) || MonacoEvidence.Applies(connector) || MontenegroEvidence.Applies(connector) || NorthMacedoniaEvidence.Applies(connector) || PortugalEvidence.Applies(connector) || CyprusEvidence.Applies(connector) || GreeceEvidence.Applies(connector) || SloveniaEvidence.Applies(connector) || SlovakiaEvidence.Applies(connector) || RomaniaEvidence.Applies(connector) || BulgariaEvidence.Applies(connector) || CroatiaEvidence.Applies(connector) || SwitzerlandEvidence.Applies(connector) || DenmarkEvidence.Applies(connector) || NorwayEvidence.Applies(connector)))
+                AndorraEvidence.Applies(connector) || ArmeniaEvidence.Applies(connector) || AzerbaijanEvidence.Applies(connector) || BelarusEvidence.Applies(connector) || BosniaEvidence.Applies(connector) || GeorgiaEvidence.Applies(connector) || KazakhstanEvidence.Applies(connector) || KosovoEvidence.Applies(connector) || MoldovaEvidence.Applies(connector) || MonacoEvidence.Applies(connector) || MontenegroEvidence.Applies(connector) || NorthMacedoniaEvidence.Applies(connector) || RussiaEvidence.Applies(connector) || PortugalEvidence.Applies(connector) || CyprusEvidence.Applies(connector) || GreeceEvidence.Applies(connector) || SloveniaEvidence.Applies(connector) || SlovakiaEvidence.Applies(connector) || RomaniaEvidence.Applies(connector) || BulgariaEvidence.Applies(connector) || CroatiaEvidence.Applies(connector) || SwitzerlandEvidence.Applies(connector) || DenmarkEvidence.Applies(connector) || NorwayEvidence.Applies(connector)))
         }).ToArray();
         db.AddRange(rows);
         db.AddRange(rows.Select(row => new ExtractionEvent(row.Id, 1, "stage", actor, clock.GetUtcNow(), "", null, null)));
