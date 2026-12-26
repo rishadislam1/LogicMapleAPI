@@ -26,7 +26,7 @@ public sealed class CountryExpansionTests
         var queue = catalog.Apply(new Dictionary<string, ExpansionCountry>());
         Assert.Equal(51, queue.Countries.Length);
         Assert.Equal(51, queue.Countries.Select(country => country.Code).Distinct().Count());
-        Assert.Contains(queue.Countries, country => country.Code == "VA");
+        Assert.Contains(queue.Countries, country => country.Code == "AT");
         Assert.Contains(queue.Countries, country => country.Code == "XK" && country.Groups.Contains("Pilot group"));
         Assert.All(queue.Countries, c => Assert.Equal(("no-sources", 0, 0, 0), (c.State, c.Sources, c.Pending, c.Reconciled)));
         Assert.Throws<InvalidOperationException>(() => new ExpansionCountries(new Dictionary<string, string[]> { ["Invalid"] = ["ZZ"] }));
@@ -92,7 +92,7 @@ public sealed partial class DirectoryPostgresTests
             RetainSnapshots = true, Languages = ["de"], Fields = ["name", "stable-id", "campus", "tuition"]
         };
         var created = await operatorUser.Post("v1/sources", new NewSource("country-pilot-fixture", "Synthetic register",
-            "Fixture publisher", "AL", null, terms));
+            "Fixture publisher", "AT", null, terms));
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var source = (await created.Content.ReadFromJsonAsync<Outcome>())!.Id!.Value;
         var sourcePath = "v1/sources/" + source;
@@ -102,7 +102,7 @@ public sealed partial class DirectoryPostgresTests
 
         Assert.Equal(HttpStatusCode.Forbidden, (await operatorUser.Post(endpoint + "verify", connector)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await operatorUser.Post(endpoint + "verify", connector with { Source = Guid.NewGuid() })).StatusCode);
-        Assert.Equal("rights-required", (await Country("AL")).State);
+        Assert.Equal("rights-required", (await Country("AT")).State);
         var submitted = await Read<SourceDetail>(operatorUser, sourcePath);
         Assert.Equal(HttpStatusCode.Conflict,
             (await operatorUser.Post(sourcePath + "/schedule", new ScheduleRequest(submitted.Source.Version, true))).StatusCode);
@@ -128,7 +128,7 @@ public sealed partial class DirectoryPostgresTests
             Assert.True(access.CanSchedule);
             Assert.Equal(HttpStatusCode.NoContent,
                 (await operatorUser.Post(sourcePath + "/schedule", new ScheduleRequest(access.SourceVersion, true))).StatusCode);
-            Assert.Equal(1, (await Country("AL")).Scheduled);
+            Assert.Equal(1, (await Country("AT")).Scheduled);
             var acquisition = await runner.StartAsync(plan, default);
             Assert.Equal("complete", acquisition.Status);
             run = acquisition.Run;
@@ -144,7 +144,7 @@ public sealed partial class DirectoryPostgresTests
         var dry = (await preview.Content.ReadFromJsonAsync<ConnectorPreview>())!;
         Assert.Equal(1, dry.Total);
         Assert.Equal("EUR 1250", Assert.Single(Assert.Single(dry.Sample).Fields).Value);
-        Assert.Equal(0, (await Country("AL")).Pending);
+        Assert.Equal(0, (await Country("AT")).Pending);
         Assert.Equal(HttpStatusCode.Forbidden, (await reviewer.Post(endpoint + "stage", input)).StatusCode);
         using var staged = await operatorUser.Post(endpoint + "stage", input);
         staged.EnsureSuccessStatusCode();
@@ -154,11 +154,11 @@ public sealed partial class DirectoryPostgresTests
         var replay = (await second.Content.ReadFromJsonAsync<Staged>())!;
         Assert.True(replay.Replay);
         Assert.Equal(reviewId, Assert.Single(replay.Reviews));
-        var waiting = await Country("AL");
+        var waiting = await Country("AT");
         Assert.Equal(("awaiting-review", 1, 0), (waiting.State, waiting.Pending, waiting.Reconciled));
         Assert.NotNull(waiting.LastCapture);
         Assert.Empty((await Read<ReviewPage>(reviewer, reviews + "?country=GB")).Items);
-        Assert.Equal(reviewId, Assert.Single((await Read<ReviewPage>(reviewer, reviews + "?country=AL")).Items).Id);
+        Assert.Equal(reviewId, Assert.Single((await Read<ReviewPage>(reviewer, reviews + "?country=AT")).Items).Id);
         var reviewPath = $"{reviews}/{reviewId}";
         var draft = await Read<ReviewDetail>(reviewer, reviewPath);
         Assert.Equal(7, draft.MappingVersion);
@@ -170,12 +170,12 @@ public sealed partial class DirectoryPostgresTests
         var approval = new ReviewDecision(ready.Review.Version, "approve", null, null, null, "Confirmed fixture evidence");
         Assert.Equal(HttpStatusCode.Forbidden, (await operatorUser.Post(reviewPath + "/decisions", approval)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await reviewer.Post(reviewPath + "/decisions", approval)).StatusCode);
-        Assert.Equal("reviewed-evidence", (await Country("AL")).State);
+        Assert.Equal("reviewed-evidence", (await Country("AT")).State);
 
         var current = (await Read<SourceDetail>(reviewer, sourcePath)).Source;
         Assert.Equal(HttpStatusCode.NoContent, (await operatorUser.Post(sourcePath + "/decisions",
             new Decision(current.Version, "pause", current.LatestRevision, null, "Pause after fixture"))).StatusCode);
-        Assert.Equal(0, (await Country("AL")).Scheduled);
+        Assert.Equal(0, (await Country("AT")).Scheduled);
         Assert.Equal(HttpStatusCode.Forbidden, (await operatorUser.Post(endpoint + "stage", input)).StatusCode);
         Assert.Equal(1, transport.Calls);
         await using var read = app.Services.CreateAsyncScope();

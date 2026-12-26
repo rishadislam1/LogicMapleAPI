@@ -1,0 +1,117 @@
+{
+  "country": "AL",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "al-qsha-institutions",
+      "publisher": "Qendra e Shërbimeve Arsimore (QSHA)",
+      "language": "sq",
+      "category": "institutions",
+      "url": "https://qsha.gov.al/institucionet-e-arsimit-te-larte/",
+      "blocker": "All rights reserved; no reuse licence. robots.txt returned 404, which grants nothing.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Qendra e Shërbimeve Arsimore (QSHA)"
+    },
+    {
+      "id": "al-ascal-institutions",
+      "publisher": "ASCAL",
+      "language": "sq",
+      "category": "institutions",
+      "url": "https://ascal.al/sq/lista-e-ial/",
+      "blocker": "All rights reserved; terms link is a placeholder. Total disagrees with the QSHA list.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "ASCAL"
+    },
+    {
+      "id": "al-ualbania-programmes",
+      "publisher": "U-Albania portal",
+      "language": "sq",
+      "category": "programmes",
+      "url": "https://ualbania.al/",
+      "blocker": "robots.txt bars named AI crawlers, ai-train=no, no terms found. Written permission needed.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "U-Albania portal"
+    },
+    {
+      "id": "al-ualbania-admissions",
+      "publisher": "U-Albania portal",
+      "language": "sq",
+      "category": "admissions",
+      "url": "https://ualbania.al/",
+      "blocker": "Same restriction as programmes. Operator not stated by a source that could be read.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "U-Albania portal"
+    },
+    {
+      "id": "al-unitir-admissions",
+      "publisher": "Universiteti i Tiranës",
+      "language": "sq",
+      "category": "admissions",
+      "url": "https://unitir.edu.al/en/kriteret-e-pranimit-kuotat-dhe-tarifat-e-studimit/",
+      "blocker": "All rights reserved; robots allows access but grants no reuse. Criteria are in PDFs not reviewed.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Universiteti i Tiranës"
+    },
+    {
+      "id": "al-institution-fees",
+      "publisher": "Albanian higher-education institutions",
+      "language": "sq",
+      "category": "fees",
+      "url": "https://unitir.edu.al/",
+      "blocker": "Each institution publishes its own fees. None reviewed or cleared.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Albanian higher-education institutions"
+    },
+    {
+      "id": "al-qsha-recognition",
+      "publisher": "Qendra e Shërbimeve Arsimore (QSHA)",
+      "language": "sq",
+      "category": "admissions",
+      "url": "https://qsha.gov.al/njesimi-i-diplomave-arsimi-i-larte/",
+      "blocker": "Official diploma recognition page. Link only; no reuse licence.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Qendra e Shërbimeve Arsimore (QSHA)"
+    },
+    {
+      "id": "al-scholarships",
+      "publisher": "Ministry of Education",
+      "language": "sq",
+      "category": "scholarships",
+      "url": "https://arsimi.gov.al/",
+      "blocker": "Page returned no content. No official scholarship source verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education"
+    },
+    {
+      "id": "al-visa",
+      "publisher": "e-Albania and Ministry for Europe and Foreign Affairs",
+      "language": "sq",
+      "category": "visa",
+      "url": "https://e-albania.al/",
+      "blocker": "No visa or residence content returned by either portal. No rule recorded.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "e-Albania and Ministry for Europe and Foreign Affairs"
+    }
+  ]
+}
