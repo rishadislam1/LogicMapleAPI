@@ -1,0 +1,81 @@
+{
+  "country": "MK",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "mk-ministry-institutions",
+      "publisher": "Ministry of Education and Science of North Macedonia",
+      "language": "mk",
+      "category": "institutions",
+      "url": "https://mon.gov.mk/",
+      "blocker": "No reuse licence was found. The open data portal returned no higher-education dataset.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education and Science of North Macedonia"
+    },
+    {
+      "id": "mk-accreditation-programmes",
+      "publisher": "Higher Education Accreditation and Evaluation Board",
+      "language": "mk",
+      "category": "programmes",
+      "url": "https://mon.gov.mk/",
+      "blocker": "No official accredited-programme list was located or licensed; the agency hosts tried did not answer.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Higher Education Accreditation and Evaluation Board"
+    },
+    {
+      "id": "mk-institution-admissions",
+      "publisher": "Each institution",
+      "language": "mk",
+      "category": "admissions",
+      "url": "https://mon.gov.mk/",
+      "blocker": "No 2027 intake rules or dates were verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "mk-institution-fees",
+      "publisher": "Each institution",
+      "language": "mk",
+      "category": "fees",
+      "url": "https://mon.gov.mk/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "mk-funding",
+      "publisher": "Ministry of Education and Science of North Macedonia",
+      "language": "mk",
+      "category": "scholarships",
+      "url": "https://mon.gov.mk/",
+      "blocker": "No scholarship source was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education and Science of North Macedonia"
+    },
+    {
+      "id": "mk-residence",
+      "publisher": "Ministry of Internal Affairs of North Macedonia",
+      "language": "mk",
+      "category": "visa",
+      "url": "https://mvr.gov.mk/",
+      "blocker": "No study residence rule or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Internal Affairs of North Macedonia"
+    }
+  ]
+}
