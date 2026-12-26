@@ -1,0 +1,81 @@
+{
+  "country": "SM",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "sm-university-institutions",
+      "publisher": "University of the Republic of San Marino",
+      "language": "it",
+      "category": "institutions",
+      "url": "https://www.unirsm.sm/",
+      "blocker": "The site claims copyright and no reuse licence was found.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of the Republic of San Marino"
+    },
+    {
+      "id": "sm-university-programmes",
+      "publisher": "University of the Republic of San Marino",
+      "language": "it",
+      "category": "programmes",
+      "url": "https://www.unirsm.sm/offerta-formativa/",
+      "blocker": "The site claims copyright and no reuse licence was found. Joint award agreements were not read.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of the Republic of San Marino"
+    },
+    {
+      "id": "sm-university-admissions",
+      "publisher": "University of the Republic of San Marino",
+      "language": "it",
+      "category": "admissions",
+      "url": "https://www.unirsm.sm/offerta-formativa/",
+      "blocker": "The site claims copyright and no reuse licence was found. No 2027 calls were verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of the Republic of San Marino"
+    },
+    {
+      "id": "sm-university-fees",
+      "publisher": "University of the Republic of San Marino",
+      "language": "it",
+      "category": "fees",
+      "url": "https://www.unirsm.sm/",
+      "blocker": "The site claims copyright and no reuse licence was found.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of the Republic of San Marino"
+    },
+    {
+      "id": "sm-funding",
+      "publisher": "University of the Republic of San Marino",
+      "language": "it",
+      "category": "scholarships",
+      "url": "https://www.unirsm.sm/",
+      "blocker": "No scholarship source was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of the Republic of San Marino"
+    },
+    {
+      "id": "sm-residence",
+      "publisher": "Government of the Republic of San Marino",
+      "language": "it",
+      "category": "visa",
+      "url": "https://www.gov.sm/",
+      "blocker": "No study residence rule or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Government of the Republic of San Marino"
+    }
+  ]
+}
