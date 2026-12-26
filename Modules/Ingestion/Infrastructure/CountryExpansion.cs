@@ -81,6 +81,7 @@ public sealed class CountryExpansion(IngestionDb db, ReconciliationStore reviews
         KosovoEvidence.Validate(connector);
         MoldovaEvidence.Validate(connector);
         MonacoEvidence.Validate(connector);
+        MontenegroEvidence.Validate(connector);
         SwitzerlandEvidence.Validate(connector);
         SloveniaEvidence.Validate(connector);
         SlovakiaEvidence.Validate(connector);
