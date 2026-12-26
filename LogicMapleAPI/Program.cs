@@ -123,6 +123,13 @@ public static class Program
         builder.Services.AddScoped<QuoteStore>();
         builder.Services.AddScoped<WorkspaceStore>();
         builder.Services.AddScoped<BillingStore>();
+        builder.Services.AddScoped<LogicMaple.Modules.StudioProjects.Infrastructure.StudioReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Commerce.Infrastructure.CommerceReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Learning.Infrastructure.LearningReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Publishing.Infrastructure.PublishingReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Ingestion.Infrastructure.IngestionReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Admissions.Infrastructure.AdmissionsReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Directory.Infrastructure.DirectoryReporting>();
         builder.Services.AddScoped<IStudioPayments, StudioPayments>();
         if (!string.IsNullOrWhiteSpace(connection) && !builder.Environment.IsEnvironment("Testing") &&
             builder.Configuration.GetValue<int?>("Studio:RetentionDays") is int retention && retention >= 30)
@@ -219,6 +226,7 @@ public static class Program
         app.MapAcademy(!string.IsNullOrWhiteSpace(connection));
         app.MapPublishing(!string.IsNullOrWhiteSpace(connection));
         app.MapPublicSearch(!string.IsNullOrWhiteSpace(connection));
+        app.MapOperations(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();
         app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false })

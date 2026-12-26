@@ -147,11 +147,13 @@ internal static class SearchEndpoints
     public static void MapPublicSearch(this WebApplication app, bool available)
     {
         var routes = app.MapGroup("/v1/search").RequireRateLimiting("public-search");
-        routes.MapGet("/", async ([AsParameters] SearchFilters filters, IServiceProvider services, CancellationToken ct) =>
+        routes.MapGet("/", async ([AsParameters] SearchFilters filters, IServiceProvider services, HttpContext context, CancellationToken ct) =>
         {
             if (!PublicSearch.Valid(filters)) return Results.BadRequest();
             if (!available) return Results.StatusCode(503);
-            return Results.Ok(await services.GetRequiredService<PublicSearch>().RunAsync(filters, filters.Kind == null ? 5 : 20, true, ct));
+            var page = await services.GetRequiredService<PublicSearch>().RunAsync(filters, filters.Kind == null ? 5 : 20, true, ct);
+            if (page.Groups.All(group => group.Items.Length == 0)) await OperationsEndpoints.RecordGap(context, filters.Query, ct);
+            return Results.Ok(page);
         }).Produces<SearchPage>();
         routes.MapGet("/suggest", async (string q, string? locale, string? kind, IServiceProvider services, CancellationToken ct) =>
         {

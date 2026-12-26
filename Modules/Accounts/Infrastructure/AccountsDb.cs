@@ -24,6 +24,24 @@ public sealed class Option
     public required string Value { get; set; }
 }
 public sealed record Audit(Guid Id, Guid MemberId, string Action, DateTimeOffset At);
+/// <summary>A search that found nothing, counted per day. No member is stored.</summary>
+public sealed class SearchGap
+{
+    public DateOnly Day { get; init; }
+    public string Query { get; init; } = "";
+    public int Count { get; set; }
+}
+public sealed class DataRequest
+{
+    public Guid Id { get; init; }
+    public Guid Member { get; init; }
+    public string Kind { get; init; } = "";
+    public string State { get; set; } = "open";
+    public DateTimeOffset Created { get; init; }
+    public DateTimeOffset? Resolved { get; set; }
+    public Guid? Actor { get; set; }
+    public string? Note { get; set; }
+}
 // Transactional outbox for other modules. Published is set by the relay after delivery.
 public sealed class AccountEvent
 {
@@ -45,6 +63,8 @@ public sealed class AccountsDb(DbContextOptions<AccountsDb> options)
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<Grant> Grants => Set<Grant>();
     public DbSet<Audit> AuditTrail => Set<Audit>();
+    public DbSet<SearchGap> SearchGaps => Set<SearchGap>();
+    public DbSet<DataRequest> DataRequests => Set<DataRequest>();
     public DbSet<AccountEvent> Events => Set<AccountEvent>();
 
     public static void Configure(DbContextOptionsBuilder options, string connection) =>
@@ -64,6 +84,20 @@ public sealed class AccountsDb(DbContextOptions<AccountsDb> options)
         model.Entity<Grant>().HasKey(g => new { g.MemberId, g.Kind, g.ResourceId, g.Role });
         model.Entity<Grant>().HasOne<Member>().WithMany().HasForeignKey(g => g.MemberId);
         model.Entity<Grant>().Property(g => g.Role).HasMaxLength(48);
+        var gaps = model.Entity<SearchGap>();
+        gaps.ToTable("search_gaps").HasKey(x => new { x.Day, x.Query });
+        gaps.Property(x => x.Query).HasMaxLength(60);
+        var requests = model.Entity<DataRequest>();
+        requests.ToTable("data_requests", t =>
+        {
+            t.HasCheckConstraint("ck_data_request_kind", "\"Kind\" IN ('export','deletion')");
+            t.HasCheckConstraint("ck_data_request_state", "\"State\" IN ('open','completed','declined')");
+        });
+        requests.Property(x => x.Kind).HasMaxLength(16);
+        requests.Property(x => x.State).HasMaxLength(16).IsConcurrencyToken();
+        requests.Property(x => x.Note).HasMaxLength(500);
+        requests.HasIndex(x => new { x.State, x.Created });
+        requests.HasIndex(x => new { x.Member, x.Kind }).IsUnique().HasFilter("\"State\" = 'open'");
         model.Entity<Audit>().HasIndex(a => new { a.MemberId, a.At });
         model.Entity<Audit>().Property(a => a.Action).HasMaxLength(128);
         model.Entity<AccountEvent>().HasIndex(e => e.At).HasFilter("\"Published\" IS NULL");

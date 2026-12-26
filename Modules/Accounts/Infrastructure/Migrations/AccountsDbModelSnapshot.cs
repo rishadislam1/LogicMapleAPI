@@ -123,6 +123,55 @@ namespace Accounts.Infrastructure.Migrations
                     b.ToTable("Changes", "accounts");
                 });
 
+            modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.DataRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("Actor")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("Member")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset?>("Resolved")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("State")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Member", "Kind")
+                        .IsUnique()
+                        .HasFilter("\"State\" = 'open'");
+
+                    b.HasIndex("State", "Created");
+
+                    b.ToTable("data_requests", "accounts", t =>
+                        {
+                            t.HasCheckConstraint("ck_data_request_kind", "\"Kind\" IN ('export','deletion')");
+
+                            t.HasCheckConstraint("ck_data_request_state", "\"State\" IN ('open','completed','declined')");
+                        });
+                });
+
             modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.Grant", b =>
                 {
                     b.Property<Guid>("MemberId")
@@ -262,6 +311,23 @@ namespace Accounts.Infrastructure.Migrations
                     b.HasKey("Key");
 
                     b.ToTable("Options", "accounts");
+                });
+
+            modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.SearchGap", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Query")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Day", "Query");
+
+                    b.ToTable("search_gaps", "accounts");
                 });
 
             modelBuilder.Entity("LogicMaple.Modules.Accounts.Infrastructure.Session", b =>
