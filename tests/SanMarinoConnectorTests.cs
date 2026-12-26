@@ -139,6 +139,10 @@ public sealed partial class DirectoryPostgresTests
         Assert.Equal("2027-07-15T18:00+02:00 [Europe/San_Marino]", Value(preview.Sample[0], "cutoff"));
         Assert.Equal("EUR 3200", Value(preview.Sample[0], "tuition"));
         Assert.Null(Value(preview.Sample[4], "tuition"));
+        // A date that is only expected is not shown as a date.
+        var unconfirmed = await Upload("change.csv", text => text.Replace(",confirmed,", ",expected,"));
+        var withheld = Assert.Single((await Run<ConnectorPreview>("dry-run", admissions, unconfirmed.Run)).Sample);
+        Assert.Equal((null, null), (Value(withheld, "opens"), Value(withheld, "cutoff")));
         Assert.Equal(0, (await Coverage()).Pending);
         var staged = await Run<Staged>("stage", admissions, calls.Run);
         var replay = await Run<Staged>("stage", admissions, calls.Run);

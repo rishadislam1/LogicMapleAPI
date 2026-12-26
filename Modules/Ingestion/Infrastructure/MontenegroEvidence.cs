@@ -87,5 +87,8 @@ internal static class MontenegroEvidence
             string.CompareOrdinal(start, 0, end, 0, Math.Min(16, Math.Min(start.Length, end.Length))) > 0)
             throw new ReconciliationFailure("me-reversed-window", 409);
         fields["date-status"] = fields["date-status"] with { Value = status };
+        if (status != "confirmed")
+            foreach (var key in new[] { "opens", "cutoff" })
+                fields[key] = fields[key] with { Value = null, Confidence = 0, Issue = "me-date-" + status };
     }
 }

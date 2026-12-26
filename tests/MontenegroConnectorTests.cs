@@ -137,6 +137,10 @@ public sealed partial class DirectoryPostgresTests
         Assert.All(preview.Sample.Skip(1), row => Assert.Null(Value(row, "cutoff")));
         Assert.Equal("EUR 1200", Value(preview.Sample[0], "tuition"));
         Assert.Null(Value(preview.Sample[4], "tuition"));
+        // A date that is only expected is not shown as a date.
+        var unconfirmed = await Upload("change.csv", text => text.Replace(",confirmed,", ",expected,"));
+        var withheld = Assert.Single((await Run<ConnectorPreview>("dry-run", admissions, unconfirmed.Run)).Sample);
+        Assert.Equal((null, null), (Value(withheld, "opens"), Value(withheld, "cutoff")));
         Assert.Equal(0, (await Coverage()).Pending);
         var staged = await Run<Staged>("stage", admissions, calls.Run);
         var replay = await Run<Staged>("stage", admissions, calls.Run);
