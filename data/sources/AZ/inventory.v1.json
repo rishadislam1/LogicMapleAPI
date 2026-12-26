@@ -1,0 +1,93 @@
+{
+  "country": "AZ",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "az-portal-institutions",
+      "publisher": "Study in Azerbaijan",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://studyinazerbaijan.edu.az/universities",
+      "blocker": "The portal describes itself as the Ministry's partner and recruits applicants. No terms page or reuse licence was found. Its application service and applicant data are never used. A partner list is not a register of authorised universities.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Azerbaijan"
+    },
+    {
+      "id": "az-ministry-institutions",
+      "publisher": "Ministry of Science and Education of Azerbaijan",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://edu.gov.az/en",
+      "blocker": "No authorised-institution register was retrieved and no reuse licence reviewed.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Science and Education of Azerbaijan"
+    },
+    {
+      "id": "az-institution-programmes",
+      "publisher": "Each institution",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyinazerbaijan.edu.az/universities",
+      "blocker": "The portal describes itself as the Ministry's partner and recruits applicants. No terms page or reuse licence was found. Its application service and applicant data are never used. Each university must state its own language tracks and who may apply.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "az-institution-admissions",
+      "publisher": "Each institution",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://studyinazerbaijan.edu.az/universities",
+      "blocker": "The portal describes itself as the Ministry's partner and recruits applicants. No terms page or reuse licence was found. Its application service and applicant data are never used. No 2027 intake rules or dates were verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "az-institution-fees",
+      "publisher": "Each institution",
+      "language": "en",
+      "category": "fees",
+      "url": "https://studyinazerbaijan.edu.az/universities",
+      "blocker": "The portal describes itself as the Ministry's partner and recruits applicants. No terms page or reuse licence was found. Its application service and applicant data are never used. No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "az-education-grant",
+      "publisher": "Ministry of Science and Education of Azerbaijan",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://studyinazerbaijan.edu.az/H.Aliyev_IEG_CALL_18.04.pdf",
+      "blocker": "A 2026-2027 nomination call. It is closed, nothing is carried to 2027-2028 and no reuse licence is stated.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Science and Education of Azerbaijan"
+    },
+    {
+      "id": "az-migration",
+      "publisher": "State Migration Service of Azerbaijan",
+      "language": "en",
+      "category": "visa",
+      "url": "https://migration.gov.az/en/page/49",
+      "blocker": "The site reserves all rights. Visa depends on citizenship and no study rule was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "State Migration Service of Azerbaijan"
+    }
+  ]
+}
