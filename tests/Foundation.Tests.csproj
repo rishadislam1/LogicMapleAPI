@@ -19,6 +19,8 @@
     <None Include="../data/sources/AZ/manual-*.v1.json" Link="fixtures/az/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/by/*.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../data/sources/BY/manual-*.v1.json" Link="fixtures/by/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/ba/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/BA/manual-*.v1.json" Link="fixtures/ba/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/ch/*.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../data/sources/CH/manual-*.v1.json" Link="fixtures/ch/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/hr/*.csv" CopyToOutputDirectory="PreserveNewest" />
