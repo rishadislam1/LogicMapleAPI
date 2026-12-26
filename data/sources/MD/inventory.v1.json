@@ -1,0 +1,81 @@
+{
+  "country": "MD",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "md-ministry-institutions",
+      "publisher": "Ministry of Education and Research of Moldova",
+      "language": "ro",
+      "category": "institutions",
+      "url": "https://mec.gov.md/",
+      "blocker": "The ministry host did not answer from this machine, so its terms and robots rules were not read.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education and Research of Moldova"
+    },
+    {
+      "id": "md-anacec-programmes",
+      "publisher": "National Agency for Quality Assurance in Education and Research of Moldova (ANACEC)",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://anacec.md/en/high-education/evaluations",
+      "blocker": "The site reserves all rights. Accredited and authorized programmes are not an intake list.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "National Agency for Quality Assurance in Education and Research of Moldova (ANACEC)"
+    },
+    {
+      "id": "md-institution-admissions",
+      "publisher": "Each institution",
+      "language": "ro",
+      "category": "admissions",
+      "url": "https://mec.gov.md/",
+      "blocker": "The ministry host did not answer from this machine, so its terms and robots rules were not read. No 2027 intake rules or dates were verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "md-institution-fees",
+      "publisher": "Each institution",
+      "language": "ro",
+      "category": "fees",
+      "url": "https://mec.gov.md/",
+      "blocker": "The ministry host did not answer from this machine, so its terms and robots rules were not read. No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "md-funding",
+      "publisher": "Ministry of Education and Research of Moldova",
+      "language": "ro",
+      "category": "scholarships",
+      "url": "https://mec.gov.md/",
+      "blocker": "The ministry host did not answer from this machine, so its terms and robots rules were not read. No scholarship source was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education and Research of Moldova"
+    },
+    {
+      "id": "md-migration",
+      "publisher": "General Inspectorate for Migration of Moldova",
+      "language": "ro",
+      "category": "visa",
+      "url": "https://igm.gov.md/",
+      "blocker": "No study residence rule or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "General Inspectorate for Migration of Moldova"
+    }
+  ]
+}
