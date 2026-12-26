@@ -1,0 +1,93 @@
+{
+  "country": "KZ",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "kz-ministry-institutions",
+      "publisher": "Ministry of Science and Higher Education of Kazakhstan",
+      "language": "ru",
+      "category": "institutions",
+      "url": "https://www.gov.kz/memleket/entities/sci",
+      "blocker": "The page needs a script, robots.txt closes legal acts, pages and uploads, and no reuse licence was found.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Science and Higher Education of Kazakhstan"
+    },
+    {
+      "id": "kz-programme-register",
+      "publisher": "Unified Higher Education Management System (EPVO)",
+      "language": "ru",
+      "category": "programmes",
+      "url": "https://epvo.kz/",
+      "blocker": "The register page needs a script; no export, terms or reuse licence was found.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Unified Higher Education Management System (EPVO)"
+    },
+    {
+      "id": "kz-accreditation-iqaa",
+      "publisher": "Independent Agency for Quality Assurance in Education (IQAA)",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://iqaa.org/en/higher-and-postgraduate-education/register",
+      "blocker": "An accreditation agency's register, not the national programme register. No reuse licence found.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Independent Agency for Quality Assurance in Education (IQAA)"
+    },
+    {
+      "id": "kz-institution-admissions",
+      "publisher": "Each institution",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://studyin.kz/en",
+      "blocker": "Portal ownership and reuse terms were not verified. No 2027 intake dates.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "kz-institution-fees",
+      "publisher": "Each institution",
+      "language": "en",
+      "category": "fees",
+      "url": "https://studyin.kz/en",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "kz-funding",
+      "publisher": "Ministry of Science and Higher Education of Kazakhstan",
+      "language": "ru",
+      "category": "scholarships",
+      "url": "https://www.gov.kz/memleket/entities/sci",
+      "blocker": "No official 2027 scholarship call was read.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Science and Higher Education of Kazakhstan"
+    },
+    {
+      "id": "kz-visa",
+      "publisher": "Government of Kazakhstan visa and migration portal",
+      "language": "en",
+      "category": "visa",
+      "url": "https://vmp.gov.kz/",
+      "blocker": "No study visa rule or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Government of Kazakhstan visa and migration portal"
+    }
+  ]
+}
