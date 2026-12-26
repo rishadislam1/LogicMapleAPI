@@ -17,5 +17,6 @@ RUN dotnet restore LogicMapleAPI --locked-mode && dotnet publish LogicMapleAPI -
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
 WORKDIR /app
 COPY --from=build /out .
+RUN mkdir /keys && chown app /keys
 USER app
 ENTRYPOINT ["dotnet", "LogicMapleAPI.dll"]

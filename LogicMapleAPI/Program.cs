@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using LogicMaple.Modules.Media.Infrastructure;
 using LogicMaple.Modules.Admissions.Infrastructure;
 using LogicMaple.Modules.Publishing.Infrastructure;
@@ -123,6 +124,19 @@ public static class Program
         builder.Services.AddScoped<QuoteStore>();
         builder.Services.AddScoped<WorkspaceStore>();
         builder.Services.AddScoped<BillingStore>();
+        // Saved transcripts, plans and shortlists are encrypted with these keys: keep them outside the release folder and back them up.
+        if (builder.Configuration["DataProtection:KeyDirectory"] is { Length: > 0 } keyDirectory)
+            builder.Services.AddDataProtection().SetApplicationName("LogicMaple").PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
+        builder.Services.AddScoped<LogicMaple.Modules.Admissions.Infrastructure.AdmissionsPersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.Commerce.Infrastructure.CommercePersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.Learning.Infrastructure.LearningPersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.Publishing.Infrastructure.PublishingPersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.StudioProjects.Infrastructure.StudioProjectsPersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.Notifications.Infrastructure.NotificationsPersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.Media.Infrastructure.MediaPersonalData>();
+        if (!string.IsNullOrWhiteSpace(connection) && !builder.Environment.IsEnvironment("Testing"))
+            builder.Services.AddHostedService(s => ActivatorUtilities.CreateInstance<PrivacyCleanup>(s,
+                Math.Max(1, builder.Configuration.GetValue("Privacy:SearchGapDays", 90))));
         builder.Services.AddScoped<LogicMaple.Modules.StudioProjects.Infrastructure.StudioReporting>();
         builder.Services.AddScoped<LogicMaple.Modules.Commerce.Infrastructure.CommerceReporting>();
         builder.Services.AddScoped<LogicMaple.Modules.Learning.Infrastructure.LearningReporting>();
@@ -227,6 +241,7 @@ public static class Program
         app.MapPublishing(!string.IsNullOrWhiteSpace(connection));
         app.MapPublicSearch(!string.IsNullOrWhiteSpace(connection));
         app.MapOperations(!string.IsNullOrWhiteSpace(connection));
+        app.MapPrivacy(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();
         app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false })
