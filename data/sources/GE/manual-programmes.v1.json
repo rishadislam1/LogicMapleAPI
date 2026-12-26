@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "GE",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "ka-GE",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "programmes",
+  "fields": [
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "programme-id",
+      "field": "programme-id",
+      "kind": "text"
+    },
+    {
+      "column": "application-round",
+      "field": "application-round",
+      "kind": "text"
+    },
+    {
+      "column": "applicant-scope",
+      "field": "applicant-scope",
+      "kind": "text"
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text"
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text"
+    },
+    {
+      "column": "qualification-country",
+      "field": "qualification-country",
+      "kind": "text"
+    },
+    {
+      "column": "prior-level",
+      "field": "prior-level",
+      "kind": "text"
+    },
+    {
+      "column": "degree-level",
+      "field": "degree-level",
+      "kind": "text"
+    },
+    {
+      "column": "programme-language",
+      "field": "programme-language",
+      "kind": "language"
+    },
+    {
+      "column": "authorization-status",
+      "field": "authorization-status",
+      "kind": "text"
+    },
+    {
+      "column": "accreditation-status",
+      "field": "accreditation-status",
+      "kind": "text"
+    },
+    {
+      "column": "accreditation-url",
+      "field": "accreditation-url",
+      "kind": "text"
+    },
+    {
+      "column": "official-site",
+      "field": "official-site",
+      "kind": "text"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    }
+  ]
+}
