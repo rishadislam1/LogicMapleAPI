@@ -74,6 +74,7 @@ public sealed partial class DirectoryPostgresTests
         await services.GetRequiredService<AccountsDb>().Database.MigrateAsync();
         await services.GetRequiredService<NotificationsDb>().Database.MigrateAsync();
         await services.GetRequiredService<MediaDb>().Database.MigrateAsync();
+        await services.GetRequiredService<LogicMaple.Modules.StudioProjects.Infrastructure.StudioDb>().Database.MigrateAsync();
         var db = services.GetRequiredService<CommerceDb>();
         await db.Database.MigrateAsync();
         Assert.False(db.Database.HasPendingModelChanges());
