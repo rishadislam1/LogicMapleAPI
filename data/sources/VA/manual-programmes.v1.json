@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "VA",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "it-VA",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "programmes",
+  "fields": [
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "programme-id",
+      "field": "programme-id",
+      "kind": "text"
+    },
+    {
+      "column": "awarding-authority",
+      "field": "awarding-authority",
+      "kind": "text"
+    },
+    {
+      "column": "admission-route",
+      "field": "admission-route",
+      "kind": "text"
+    },
+    {
+      "column": "application-round",
+      "field": "application-round",
+      "kind": "text"
+    },
+    {
+      "column": "applicant-scope",
+      "field": "applicant-scope",
+      "kind": "text"
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text"
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text"
+    },
+    {
+      "column": "qualification-country",
+      "field": "qualification-country",
+      "kind": "text"
+    },
+    {
+      "column": "prior-level",
+      "field": "prior-level",
+      "kind": "text"
+    },
+    {
+      "column": "degree-level",
+      "field": "degree-level",
+      "kind": "text"
+    },
+    {
+      "column": "programme-language",
+      "field": "programme-language",
+      "kind": "language"
+    },
+    {
+      "column": "campus-jurisdiction",
+      "field": "campus-jurisdiction",
+      "kind": "text"
+    },
+    {
+      "column": "campus-city",
+      "field": "campus-city",
+      "kind": "text"
+    },
+    {
+      "column": "italy-record-id",
+      "field": "italy-record-id",
+      "kind": "text"
+    },
+    {
+      "column": "campus-url",
+      "field": "campus-url",
+      "kind": "text"
+    },
+    {
+      "column": "campus-checked",
+      "field": "campus-checked",
+      "kind": "date"
+    },
+    {
+      "column": "official-site",
+      "field": "official-site",
+      "kind": "text"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    }
+  ]
+}
