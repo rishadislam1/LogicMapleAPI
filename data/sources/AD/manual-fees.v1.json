@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "AD",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "ca-ES",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "fees",
+  "fields": [
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "award-type",
+      "field": "award-type",
+      "kind": "text"
+    },
+    {
+      "column": "andorra-award",
+      "field": "andorra-award",
+      "kind": "text"
+    },
+    {
+      "column": "partner-country",
+      "field": "partner-country",
+      "kind": "text"
+    },
+    {
+      "column": "partner-authority",
+      "field": "partner-authority",
+      "kind": "text"
+    },
+    {
+      "column": "partner-award",
+      "field": "partner-award",
+      "kind": "text"
+    },
+    {
+      "column": "delivery",
+      "field": "delivery",
+      "kind": "text"
+    },
+    {
+      "column": "application-round",
+      "field": "application-round",
+      "kind": "text"
+    },
+    {
+      "column": "applicant-scope",
+      "field": "applicant-scope",
+      "kind": "text"
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text"
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text"
+    },
+    {
+      "column": "qualification-country",
+      "field": "qualification-country",
+      "kind": "text"
+    },
+    {
+      "column": "prior-level",
+      "field": "prior-level",
+      "kind": "text"
+    },
+    {
+      "column": "degree-level",
+      "field": "degree-level",
+      "kind": "text"
+    },
+    {
+      "column": "programme-language",
+      "field": "programme-language",
+      "kind": "language"
+    },
+    {
+      "column": "page-language",
+      "field": "page-language",
+      "kind": "language"
+    },
+    {
+      "column": "credits",
+      "field": "credits",
+      "kind": "text"
+    },
+    {
+      "column": "partner-credits",
+      "field": "partner-credits",
+      "kind": "text"
+    },
+    {
+      "column": "language-tests",
+      "field": "language-tests",
+      "kind": "text"
+    },
+    {
+      "column": "moi",
+      "field": "moi",
+      "kind": "text"
+    },
+    {
+      "column": "application-url",
+      "field": "application-url",
+      "kind": "text"
+    },
+    {
+      "column": "date-status",
+      "field": "date-status",
+      "kind": "text"
+    },
+    {
+      "column": "opens",
+      "field": "opens",
+      "kind": "date",
+      "zone": "Europe/Andorra"
+    },
+    {
+      "column": "cutoff",
+      "field": "cutoff",
+      "kind": "date",
+      "zone": "Europe/Andorra"
+    },
+    {
+      "column": "recognition-authority",
+      "field": "recognition-authority",
+      "kind": "text"
+    },
+    {
+      "column": "recognition-url",
+      "field": "recognition-url",
+      "kind": "text"
+    },
+    {
+      "column": "tuition-status",
+      "field": "tuition-status",
+      "kind": "text"
+    },
+    {
+      "column": "tuition",
+      "field": "tuition",
+      "kind": "fee",
+      "currency": "EUR"
+    },
+    {
+      "column": "fee-period",
+      "field": "fee-period",
+      "kind": "text"
+    },
+    {
+      "column": "partner-fee",
+      "field": "partner-fee",
+      "kind": "text"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    }
+  ]
+}
