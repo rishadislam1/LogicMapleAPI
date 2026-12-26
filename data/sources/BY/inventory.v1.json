@@ -1,0 +1,93 @@
+{
+  "country": "BY",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "by-portal-institutions",
+      "publisher": "Studyinby.com",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://studyinby.com/education-in-belarus/universities/",
+      "blocker": "The portal calls itself the official site on higher education for foreign citizens. No reuse licence was found. A listing does not show that an institution currently admits a given applicant.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Studyinby.com"
+    },
+    {
+      "id": "by-ministry-institutions",
+      "publisher": "Ministry of Education of the Republic of Belarus",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://edu.gov.by/",
+      "blocker": "No register was retrieved and no reuse licence reviewed.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education of the Republic of Belarus"
+    },
+    {
+      "id": "by-institution-programmes",
+      "publisher": "Each institution",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyinby.com/education-in-belarus/universities/",
+      "blocker": "Each institution's own programme pages and terms are unreviewed.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "by-portal-admissions",
+      "publisher": "Studyinby.com",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://studyinby.com/how-to-proceed/admission",
+      "blocker": "The portal calls itself the official site on higher education for foreign citizens. No reuse licence was found. The 2026/2027 campaign notice closes 31 December 2026 and is not carried into 2027.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Studyinby.com"
+    },
+    {
+      "id": "by-institution-fees",
+      "publisher": "Each institution",
+      "language": "en",
+      "category": "fees",
+      "url": "https://studyinby.com/education-in-belarus/universities/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "by-funding",
+      "publisher": "Ministry and institutions",
+      "language": "ru",
+      "category": "scholarships",
+      "url": "https://edu.gov.by/",
+      "blocker": "No official scholarship source was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry and institutions"
+    },
+    {
+      "id": "by-visa",
+      "publisher": "Ministry of Foreign Affairs of Belarus",
+      "language": "ru",
+      "category": "visa",
+      "url": "https://mfa.gov.by/",
+      "blocker": "No study-visa rule or reuse licence was verified. The interior ministry host did not answer.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Foreign Affairs of Belarus"
+    }
+  ]
+}
