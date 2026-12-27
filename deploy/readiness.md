@@ -49,30 +49,30 @@ pages may not claim coverage. Live records are counted by hand from the operator
 | AT | Austria | 8 | 0 | 0 | NO-GO | No source is approved for reuse |
 | AZ | Azerbaijan | 7 | 0 | 0 | NO-GO | No source is approved for reuse |
 | BY | Belarus | 7 | 0 | 0 | NO-GO | No source is approved for reuse |
-| BE | Belgium | none | 0 | 0 | NO-GO | No source inventory file; no published records |
+| BE | Belgium | 11 | 0 | 0 | NO-GO | No source is approved for reuse |
 | BA | Bosnia and Herzegovina | 7 | 0 | 0 | NO-GO | No source is approved for reuse |
 | BG | Bulgaria | 10 | 0 | 0 | NO-GO | No source is approved for reuse |
 | HR | Croatia | 11 | 0 | 0 | NO-GO | No source is approved for reuse |
 | CY | Cyprus | 11 | 0 | 0 | NO-GO | No source is approved for reuse |
-| CZ | Czechia | none | 0 | 0 | NO-GO | No source inventory file; no published records |
+| CZ | Czechia | 9 | 0 | 0 | NO-GO | No source is approved for reuse |
 | DK | Denmark | 12 | 0 | 0 | NO-GO | No source is approved for reuse |
-| EE | Estonia | none | 0 | 0 | NO-GO | No source inventory file; no published records |
+| EE | Estonia | 8 | 0 | 0 | NO-GO | No source is approved for reuse |
 | FI | Finland | 8 | 0 | 0 | NO-GO | No source is approved for reuse |
 | FR | France | 11 | 0 | 0 | NO-GO | No source is approved for reuse |
 | GE | Georgia | 6 | 0 | 0 | NO-GO | No source is approved for reuse |
 | DE | Germany | none | 0 | 0 | NO-GO | No source inventory file; no published records |
 | GR | Greece | 10 | 0 | 0 | NO-GO | No source is approved for reuse |
 | HU | Hungary | 8 | 0 | 0 | NO-GO | No source is approved for reuse |
-| IS | Iceland | none | 0 | 0 | NO-GO | No source inventory file; no published records |
-| IE | Ireland | none | 0 | 0 | NO-GO | No source inventory file; no published records |
+| IS | Iceland | 6 | 0 | 0 | NO-GO | No source is approved for reuse |
+| IE | Ireland | 14 | 0 | 0 | NO-GO | No source is approved for reuse |
 | IT | Italy | 8 | 0 | 0 | NO-GO | No source is approved for reuse |
 | KZ | Kazakhstan | 7 | 0 | 0 | NO-GO | No source is approved for reuse |
 | XK | Kosovo | 6 | 0 | 0 | NO-GO | No source is approved for reuse |
-| LV | Latvia | none | 0 | 0 | NO-GO | No source inventory file; no published records |
-| LI | Liechtenstein | none | 0 | 0 | NO-GO | No source inventory file; no published records |
-| LT | Lithuania | none | 0 | 0 | NO-GO | No source inventory file; no published records |
-| LU | Luxembourg | none | 0 | 0 | NO-GO | No source inventory file; no published records |
-| MT | Malta | none | 0 | 0 | NO-GO | No source inventory file; no published records |
+| LV | Latvia | 7 | 0 | 0 | NO-GO | No source is approved for reuse |
+| LI | Liechtenstein | 11 | 0 | 0 | NO-GO | No source is approved for reuse |
+| LT | Lithuania | 9 | 0 | 0 | NO-GO | No source is approved for reuse |
+| LU | Luxembourg | 7 | 0 | 0 | NO-GO | No source is approved for reuse |
+| MT | Malta | 13 | 0 | 0 | NO-GO | No source is approved for reuse |
 | MD | Moldova | 6 | 0 | 0 | NO-GO | No source is approved for reuse |
 | MC | Monaco | 6 | 0 | 0 | NO-GO | No source is approved for reuse |
 | ME | Montenegro | 6 | 0 | 0 | NO-GO | No source is approved for reuse |
@@ -87,7 +87,7 @@ pages may not claim coverage. Live records are counted by hand from the operator
 | RS | Serbia | 6 | 0 | 0 | NO-GO | No source is approved for reuse |
 | SK | Slovakia | 9 | 0 | 0 | NO-GO | No source is approved for reuse |
 | SI | Slovenia | 11 | 0 | 0 | NO-GO | No source is approved for reuse |
-| ES | Spain | none | 0 | 0 | NO-GO | No source inventory file; no published records |
+| ES | Spain | 10 | 0 | 0 | NO-GO | No source is approved for reuse |
 | SE | Sweden | 10 | 0 | 0 | NO-GO | No source is approved for reuse |
 | CH | Switzerland | 8 | 0 | 0 | NO-GO | No source is approved for reuse |
 | TR | Türkiye | 6 | 0 | 0 | NO-GO | No source is approved for reuse |
