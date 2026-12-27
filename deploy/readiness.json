@@ -1,9 +1,14 @@
 {
   "reviewed": "2026-12-27",
   "overall": "NO-GO for production",
-  "summary": "The release stack is prepared but has not run on a staging or production host. Email delivery, live payments, approved data sources and legal review are missing. Production deployment is a separate, unapproved step.",
+  "summary": "The release procedure passed a rehearsal on a GitHub-hosted Linux runner on 2026-12-27. It has not run on a staging or production host. Email delivery, live payments, approved data sources and legal review are missing. Production deployment is a separate, unapproved step.",
   "liveRecords": {},
   "gates": [
+    {"name": "Continuous integration", "setting": "CI workflow, both repositories", "verdict": "NO-GO", "evidence": "Failing on recent pushes: API tests against PostgreSQL, website browser journeys. Release only from a green commit."},
+    {"name": "Release procedure", "setting": "Staging rehearsal workflow", "verdict": "GO", "evidence": "Release, rollback, automatic recovery, encrypted backup and restore, API, Redis and PostgreSQL outages passed."},
+    {"name": "Brand files and theme tokens", "setting": "deploy/smoke.sh", "verdict": "GO", "evidence": "Both masters served byte for byte from the release image; checksums and core tokens match."},
+    {"name": "Visual sign-off of both masters", "setting": "owner review", "verdict": "NO-GO", "evidence": "Not yet given by the owner for a deployed site."},
+    {"name": "First owner account", "setting": "--bootstrap-owner", "verdict": "NO-GO", "evidence": "Works in Development only; a production way to create the first owner is missing."},
     {"name": "Tool release", "setting": "GATE_TOOL_RELEASE (default false)", "verdict": "NO-GO", "evidence": "Gate tested. Needs a running scanner on the host and a second approver for packages."},
     {"name": "Invoice payment", "setting": "GATE_INVOICE_PAYMENT (default false)", "verdict": "NO-GO", "evidence": "Gate tested. No live provider; merchant validation and accountant review outstanding."},
     {"name": "Downloads", "setting": "GATE_DOWNLOADS (default false)", "verdict": "NO-GO", "evidence": "Gate tested. No tool can be sold without payments; open for existing licence holders only after a staging check."},

@@ -8,7 +8,7 @@ on:
         default: main
         type: string
   push:
-    branches: [main, step-53]
+    branches: [main]
     paths: ['deploy/**', 'Dockerfile', '.dockerignore', 'infra/**']
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
         with:
           persist-credentials: false
           repository: rishadislam1/LogicMaple
-          ref: ${{ inputs.web_ref || github.ref_name }}
+          ref: ${{ inputs.web_ref || 'main' }}
           # Needed only while the website repository is private: a token that can read that one repository.
           token: ${{ secrets.WEB_REPO_TOKEN || github.token }}
           path: logicMapple

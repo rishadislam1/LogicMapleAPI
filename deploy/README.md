@@ -84,6 +84,10 @@ tokens removed. Docker keeps five files of 10 MB per service. To collect metrics
 bash deploy/dryrun.sh
 ```
 
+The `Staging rehearsal` GitHub workflow runs the same script on Linux. It has passed there; the Windows steps
+above have not been verified on a clean machine. Caddy is the one container that runs as root, with every
+capability dropped except binding ports 80 and 443.
+
 It builds the images and proves release, upgrade, rollback, automatic recovery, backup rotation and restore,
 and outages of an API instance, Redis and PostgreSQL in a throwaway project that it removes afterwards.
 
