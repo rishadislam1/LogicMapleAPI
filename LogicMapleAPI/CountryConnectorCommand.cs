@@ -25,6 +25,13 @@ internal static class CountryConnectorCommand
                 --country coverage [COUNTRY]
                 --country coverage PT --local
                 --country coverage CH --local
+                --country coverage EE --local
+                --country coverage LV --local
+                --country coverage LT --local
+                --country coverage IS --local
+                --country coverage MT --local
+                --country coverage LI --local
+                --country coverage LU --local
                 --country coverage DE --local
                 --country coverage BG --local
                 --country coverage RO --local
@@ -35,6 +42,10 @@ internal static class CountryConnectorCommand
                 --country coverage CY --local
                 --country coverage DK --local
                 --country coverage NO --local
+                --country coverage ES --local
+                --country coverage IE --local
+                --country coverage BE --local
+                --country coverage CZ --local
                 --country coverage SE --local
                 --country coverage FI --local
                 --country coverage PL --local
@@ -61,7 +72,7 @@ internal static class CountryConnectorCommand
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         try
         {
-            if (args is ["coverage", "DE" or "BG" or "RO" or "SK" or "SI" or "HR" or "GR" or "CY" or "CH" or "PT" or "IT" or "AT" or "HU" or "FR" or "GB" or "NL" or "PL" or "FI" or "SE" or "DK" or "NO", "--local"])
+            if (args is ["coverage", "DE" or "BG" or "RO" or "SK" or "SI" or "HR" or "GR" or "CY" or "MT" or "LI" or "LU" or "IS" or "LT" or "LV" or "EE" or "CH" or "PT" or "IT" or "AT" or "HU" or "FR" or "GB" or "NL" or "PL" or "FI" or "SE" or "CZ" or "BE" or "DK" or "NO" or "IE" or "ES", "--local"])
             {
                 await using var app = Program.CreateApp([]);
                 var connection = app.Configuration.GetConnectionString("Postgres");

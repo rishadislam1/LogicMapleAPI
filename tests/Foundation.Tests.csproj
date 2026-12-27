@@ -27,11 +27,33 @@
     <None Include="../data/sources/GR/manual-*.v1.json" Link="fixtures/gr/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/cy/*.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../data/sources/CY/manual-*.v1.json" Link="fixtures/cy/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/ee/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/EE/manual-*.v1.json" Link="fixtures/ee/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/lv/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/LV/manual-*.v1.json" Link="fixtures/lv/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/lt/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/LT/manual-*.v1.json" Link="fixtures/lt/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/is/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/IS/manual-*.v1.json" Link="fixtures/is/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/mt/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/MT/manual-*.v1.json" Link="fixtures/mt/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/li/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/LI/manual-*.v1.json" Link="fixtures/li/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/lu/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/LU/manual-*.v1.json" Link="fixtures/lu/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/germany/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/es/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/ES/manual-*.v1.json" Link="fixtures/es/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/ie/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/IE/manual-*.v1.json" Link="fixtures/ie/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/no/*.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../data/sources/NO/manual-*.v1.json" Link="fixtures/no/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/dk/*.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../data/sources/DK/manual-*.v1.json" Link="fixtures/dk/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/be/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/BE/manual-*.v1.json" Link="fixtures/be/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="fixtures/cz/*.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../data/sources/CZ/manual-*.v1.json" Link="fixtures/cz/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/se/*.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../data/sources/SE/manual-*.v1.json" Link="fixtures/se/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="fixtures/fi/*.csv" CopyToOutputDirectory="PreserveNewest" />

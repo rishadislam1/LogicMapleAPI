@@ -1,0 +1,92 @@
+external-id,name,ownership-group,candidate-hosts,status
+ruct-001,Universidad de Alicante,public,,pending
+ruct-002,Universidad de Extremadura,public,,pending
+ruct-003,Universidad de las Illes Balears,public,,pending
+ruct-004,Universidad de Barcelona,public,,pending
+ruct-005,Universidad de Cádiz,public,,pending
+ruct-006,Universidad de Córdoba,public,,pending
+ruct-007,Universidad de Santiago de Compostela,public,,pending
+ruct-008,Universidad de Granada,public,,pending
+ruct-009,Universidad de León,public,,pending
+ruct-010,Universidad Complutense de Madrid,public,,pending
+ruct-011,Universidad de Málaga,public,,pending
+ruct-012,Universidad de Murcia,public,,pending
+ruct-013,Universidad de Oviedo,public,,pending
+ruct-014,Universidad de Salamanca,public,,pending
+ruct-015,Universidad de La Laguna,public,,pending
+ruct-016,Universidad de Cantabria,public,,pending
+ruct-017,Universidad de Sevilla,public,,pending
+ruct-018,Universitat de València (Estudi General),public,,pending
+ruct-019,Universidad de Valladolid,public,,pending
+ruct-020,Universidad del País Vasco/Euskal Herriko Unibertsitatea,public,,pending
+ruct-021,Universidad de Zaragoza,public,,pending
+ruct-022,Universidad Autónoma de Barcelona,public,,pending
+ruct-023,Universidad Autónoma de Madrid,public,,pending
+ruct-024,Universidad Politécnica de Catalunya,public,,pending
+ruct-025,Universidad Politécnica de Madrid,public,,pending
+ruct-026,Universidad de Las Palmas de Gran Canaria,public,,pending
+ruct-027,Universitat Politècnica de València,public,,pending
+ruct-028,Universidad Nacional de Educación a Distancia,public,,pending
+ruct-029,Universidad de Alcalá,public,,pending
+ruct-030,Universidad de Deusto,private,,pending
+ruct-031,Universidad de Navarra,private,,pending
+ruct-032,Universidad Pontificia de Salamanca,private,,pending
+ruct-033,Universidad Pontificia Comillas,private,,pending
+ruct-034,Universidad de Castilla-La Mancha,public,,pending
+ruct-035,Universidad Pública de Navarra,public,,pending
+ruct-036,Universidad Carlos III de Madrid,public,,pending
+ruct-037,Universidade de A Coruña,public,,pending
+ruct-038,Universidad de Vigo,public,,pending
+ruct-039,Universidad Pompeu Fabra,public,,pending
+ruct-040,Universidad Jaume I de Castellón,public,,pending
+ruct-041,Universidad Ramon Llull ,private,,pending
+ruct-042,Universidad Rovira I Virgili,public,,pending
+ruct-043,Universidad de Girona,public,,pending
+ruct-044,Universidad de Lleida,public,,pending
+ruct-045,Universidad de la Rioja,public,,pending
+ruct-046,Universidad San Pablo-CEU,private,,pending
+ruct-047,Universidad Alfonso X El Sabio,private,,pending
+ruct-048,Universidad de Almería,public,,pending
+ruct-049,Universidad de Huelva,public,,pending
+ruct-050,Universidad de Jaén,public,,pending
+ruct-051,Universidad de Burgos,public,,pending
+ruct-052,Universidad Antonio de Nebrija,private,,pending
+ruct-053,Universidad Europea de Madrid,private,,pending
+ruct-054,Universitat Oberta de Catalunya<br />,private,,pending
+ruct-055,Universidad Miguel Hernández de Elche,public,,pending
+ruct-056,Universidad Rey Juan Carlos,public,,pending
+ruct-057,IE Universidad,private,,pending
+ruct-058,Universidad Pablo de Olavide,public,,pending
+ruct-059,Universidad Católica Santa Teresa de Jesús de Avila,private,,pending
+ruct-060,Universidad de Vic-Universidad Central de Cataluña,private,,pending
+ruct-061,Mondragon Unibertsitatea,private,,pending
+ruct-062,Universidad Internacional de Catalunya,private,,pending
+ruct-063,Universidad Internacional de Andalucía,public,,pending
+ruct-064,Universidad Politécnica de Cartagena,public,,pending
+ruct-065,Universidad Camilo José Cela,private,,pending
+ruct-066,Universidad Católica San Antonio,private,,pending
+ruct-067,Universidad Cardenal Herrera-CEU,private,,pending
+ruct-068,Universidad Francisco de Vitoria,private,,pending
+ruct-069,Universidad Europea Miguel de Cervantes,private,,pending
+ruct-070,Universitat Abat Oliba CEU,private,,pending
+ruct-071,Universidad Internacional Menéndez Pelayo,public,,pending
+ruct-072,Católica de Valencia San Vicente Mártir,private,,pending
+ruct-073,Universidad San Jorge,private,,pending
+ruct-074,Universidad a Distancia de Madrid,private,,pending
+ruct-076,Universitat Internacional Valenciana<br />,private,,pending
+ruct-077,Universidad Internacional de la Rioja,private,,pending
+ruct-079,Universidad Europea de Canarias,private,,pending
+ruct-080,Internacional Isabel I de Castilla,private,,pending
+ruct-081,Universidad Loyola Andalucía,private,,pending
+ruct-082,Universidad Europea de Valencia,private,,pending
+ruct-083,Universidad Europea del Atlántico,private,,pending
+ruct-084,Universidad Fernando Pessoa-Canarias (UFP-C),private,,pending
+ruct-085,Universidad del Atlántico Medio,private,,pending
+ruct-087,ESIC Universidad ,private,,pending
+ruct-088,Universidad Internacional Villanueva,private,,pending
+ruct-089,CUNEF Universidad ,private,,pending
+ruct-090,Universidad de las Hespérides,private,,pending
+ruct-094,Universidad Internacional de la Empresa  ,private,,pending
+ruct-097,Universidad Intercontinental de la Empresa  ,private,,pending
+ruct-098,Universidad Euneiz  ,private,,pending
+ruct-100,"Universidad de Diseño, Innovación y Tecnología (UDIT)  ",private,,pending

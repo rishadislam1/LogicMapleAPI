@@ -69,8 +69,17 @@ public sealed class CountryExpansion(IngestionDb db, ReconciliationStore reviews
         PolandEvidence.Validate(connector);
         FinlandEvidence.Validate(connector);
         SwedenEvidence.Validate(connector);
+        CzechiaEvidence.Validate(connector);
+        BelgiumEvidence.Validate(connector);
         DenmarkEvidence.Validate(connector);
         NorwayEvidence.Validate(connector);
+        MaltaEvidence.Validate(connector);
+        LiechtensteinEvidence.Validate(connector);
+        LuxembourgEvidence.Validate(connector);
+        IcelandEvidence.Validate(connector);
+        LithuaniaEvidence.Validate(connector);
+        LatviaEvidence.Validate(connector);
+        EstoniaEvidence.Validate(connector);
         SwitzerlandEvidence.Validate(connector);
         SloveniaEvidence.Validate(connector);
         SlovakiaEvidence.Validate(connector);
@@ -80,6 +89,8 @@ public sealed class CountryExpansion(IngestionDb db, ReconciliationStore reviews
         GreeceEvidence.Validate(connector);
         CyprusEvidence.Validate(connector);
         PortugalEvidence.Validate(connector);
+        IrelandEvidence.Validate(connector);
+        SpainEvidence.Validate(connector);
         if (connector.Fields.Any(field => field.Kind == "fee" &&
             (field.Currency is not { Length: 3 } || !field.Currency.All(char.IsAsciiLetterUpper))))
             throw new ReconciliationFailure("invalid-connector-currency");

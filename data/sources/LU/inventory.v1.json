@@ -1,0 +1,93 @@
+{
+  "country": "LU",
+  "reviewed": "2026-12-23",
+  "nextReview": "2027-01-22",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "lu-recognised-list",
+      "publisher": "Ministry of Research and Higher Education",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://mesr.gouvernement.lu/dam-assets/documents/liste-des-formations-d-enseignement-sup%C3%A9rieur-reconnues/list-of-recognised-higher-education-programmes.pdf",
+      "blocker": "Official list of recognised and accredited programmes with validity dates. Terms allow view, download and print only; no republication grant. Written permission needed.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Research and Higher Education"
+    },
+    {
+      "id": "lu-mengstudien",
+      "publisher": "mengstudien.public.lu",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://mengstudien.public.lu/en.html",
+      "blocker": "Starting point. Our request returned HTTP 400. Not automated.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "mengstudien.public.lu"
+    },
+    {
+      "id": "lu-uni",
+      "publisher": "University of Luxembourg",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://www.uni.lu/en/",
+      "blocker": "Returned HTTP 202 with no content, apparently a bot check. Not automated.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of Luxembourg"
+    },
+    {
+      "id": "lu-institution-fees",
+      "publisher": "Individual providers",
+      "language": "en",
+      "category": "fees",
+      "url": "https://mesr.gouvernement.lu/dam-assets/documents/liste-des-formations-d-enseignement-sup%C3%A9rieur-reconnues/list-of-recognised-higher-education-programmes.pdf",
+      "blocker": "Each provider sets language requirements, fees and dates. Permission needed per publisher.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Individual providers"
+    },
+    {
+      "id": "lu-statec",
+      "publisher": "STATEC",
+      "language": "fr",
+      "category": "institutions",
+      "url": "https://data.public.lu/",
+      "blocker": "CC0 education statistics. Not an institution register and not used.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "STATEC"
+    },
+    {
+      "id": "lu-awards",
+      "publisher": "Ministry student financial aid",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://mengstudien.public.lu/en/aides-financieres/aidefi/formations-eligibles/luxembourg.html",
+      "blocker": "No scholarship or aid rule imported. No reuse grant verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry student financial aid"
+    },
+    {
+      "id": "lu-visa",
+      "publisher": "Guichet.lu",
+      "language": "en",
+      "category": "visa",
+      "url": "https://guichet.public.lu/en/citoyens.html",
+      "blocker": "No student residence rule imported. No reuse grant verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Guichet.lu"
+    }
+  ]
+}

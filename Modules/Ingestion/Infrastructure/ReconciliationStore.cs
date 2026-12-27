@@ -148,8 +148,17 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         var polishScope = PolandEvidence.Applies(connector);
         var finnishScope = FinlandEvidence.Applies(connector);
         var swedishScope = SwedenEvidence.Applies(connector);
+        var czechScope = CzechiaEvidence.Applies(connector);
+        var belgianScope = BelgiumEvidence.Applies(connector);
         var danishScope = DenmarkEvidence.Applies(connector);
         var norwegianScope = NorwayEvidence.Applies(connector);
+        var malteseScope = MaltaEvidence.Applies(connector);
+        var liechtensteinScope = LiechtensteinEvidence.Applies(connector);
+        var luxembourgScope = LuxembourgEvidence.Applies(connector);
+        var icelandicScope = IcelandEvidence.Applies(connector);
+        var lithuanianScope = LithuaniaEvidence.Applies(connector);
+        var latvianScope = LatviaEvidence.Applies(connector);
+        var estonianScope = EstoniaEvidence.Applies(connector);
         var cyprusScope = CyprusEvidence.Applies(connector);
         var greekScope = GreeceEvidence.Applies(connector);
         var slovenianScope = SloveniaEvidence.Applies(connector);
@@ -159,7 +168,9 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         var croatianScope = CroatiaEvidence.Applies(connector);
         var swissScope = SwitzerlandEvidence.Applies(connector);
         var portugueseScope = PortugalEvidence.Applies(connector);
-        var prefix = bulgarianScope ? "bg-v1:" : romanianScope ? "ro-v1:" : slovakScope ? "sk-v1:" : slovenianScope ? "si-v1:" : croatianScope ? "hr-v1:" : greekScope ? "gr-v1:" : cyprusScope ? "cy-v1:" : swissScope ? "ch-v1:" : portugueseScope ? "pt-v1:" : norwegianScope ? "no-v1:" : danishScope ? "dk-v1:" : swedishScope ? "se-v1:" : finnishScope ? "fi-v1:" : polishScope ? "pl-v1:" : dutchScope ? "nl-v1:" :
+        var irishScope = IrelandEvidence.Applies(connector);
+        var spanishScope = SpainEvidence.Applies(connector);
+        var prefix = bulgarianScope ? "bg-v1:" : romanianScope ? "ro-v1:" : slovakScope ? "sk-v1:" : slovenianScope ? "si-v1:" : croatianScope ? "hr-v1:" : greekScope ? "gr-v1:" : cyprusScope ? "cy-v1:" : malteseScope ? "mt-v1:" : liechtensteinScope ? "li-v1:" : luxembourgScope ? "lu-v1:" : icelandicScope ? "is-v1:" : lithuanianScope ? "lt-v1:" : latvianScope ? "lv-v1:" : estonianScope ? "ee-v1:" : swissScope ? "ch-v1:" : portugueseScope ? "pt-v1:" : spanishScope ? "es-v1:" : irishScope ? "ie-v1:" : norwegianScope ? "no-v1:" : danishScope ? "dk-v1:" : belgianScope ? "be-v1:" : czechScope ? "cz-v1:" : swedishScope ? "se-v1:" : finnishScope ? "fi-v1:" : polishScope ? "pl-v1:" : dutchScope ? "nl-v1:" :
             britishScope ? "gb-v1:" : frenchScope ? "fr-v1:" :
             hungarianScope ? "hu-v1:" : austrianScope ? "at-v1:" :
             italianScope ? "it-v1:" : germanScope ? "de-v1:" : "";
@@ -176,9 +187,18 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         if (dutchScope) records = records.Select(record => NetherlandsEvidence.Normalize(record, input)).ToArray();
         if (polishScope) records = records.Select(record => PolandEvidence.Normalize(record, input)).ToArray();
         if (finnishScope) records = records.Select(record => FinlandEvidence.Normalize(record, input)).ToArray();
+        if (czechScope) records = records.Select(record => CzechiaEvidence.Normalize(record, input)).ToArray();
+        if (belgianScope) records = records.Select(record => BelgiumEvidence.Normalize(record, input)).ToArray();
         if (swedishScope) records = records.Select(record => SwedenEvidence.Normalize(record, input)).ToArray();
         if (danishScope) records = records.Select(record => DenmarkEvidence.Normalize(record, input)).ToArray();
         if (norwegianScope) records = records.Select(record => NorwayEvidence.Normalize(record, input)).ToArray();
+        if (malteseScope) records = records.Select(record => MaltaEvidence.Normalize(record, input)).ToArray();
+        if (liechtensteinScope) records = records.Select(record => LiechtensteinEvidence.Normalize(record, input)).ToArray();
+        if (luxembourgScope) records = records.Select(record => LuxembourgEvidence.Normalize(record, input)).ToArray();
+        if (icelandicScope) records = records.Select(record => IcelandEvidence.Normalize(record, input)).ToArray();
+        if (lithuanianScope) records = records.Select(record => LithuaniaEvidence.Normalize(record, input)).ToArray();
+        if (latvianScope) records = records.Select(record => LatviaEvidence.Normalize(record, input)).ToArray();
+        if (estonianScope) records = records.Select(record => EstoniaEvidence.Normalize(record, input)).ToArray();
         if (cyprusScope) records = records.Select(record => CyprusEvidence.Normalize(record, input)).ToArray();
         if (greekScope) records = records.Select(record => GreeceEvidence.Normalize(record, input)).ToArray();
         if (slovenianScope) records = records.Select(record => SloveniaEvidence.Normalize(record, input)).ToArray();
@@ -188,6 +208,8 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         if (croatianScope) records = records.Select(record => CroatiaEvidence.Normalize(record, input)).ToArray();
         if (swissScope) records = records.Select(record => SwitzerlandEvidence.Normalize(record, input)).ToArray();
         if (portugueseScope) records = records.Select(record => PortugalEvidence.Normalize(record, input)).ToArray();
+        if (irishScope) records = records.Select(record => IrelandEvidence.Normalize(record, input)).ToArray();
+        if (spanishScope) records = records.Select(record => SpainEvidence.Normalize(record, input)).ToArray();
         if (records.Where(r => r.ExternalId != null).GroupBy(r => r.ExternalId).Any(g => g.Count() > 1))
             throw new ReconciliationFailure("duplicate-stable-id");
         if (connector != null && records.Any(record => record.ExternalId == null))
@@ -215,8 +237,10 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
                 ItalyEvidence.Applies(connector) || AustriaEvidence.Applies(connector) ||
                 HungaryEvidence.Applies(connector) || FranceEvidence.Applies(connector) ||
                 UnitedKingdomEvidence.Applies(connector) || NetherlandsEvidence.Applies(connector) ||
-                PolandEvidence.Applies(connector) || FinlandEvidence.Applies(connector) || SwedenEvidence.Applies(connector) ||
-                PortugalEvidence.Applies(connector) || CyprusEvidence.Applies(connector) || GreeceEvidence.Applies(connector) || SloveniaEvidence.Applies(connector) || SlovakiaEvidence.Applies(connector) || RomaniaEvidence.Applies(connector) || BulgariaEvidence.Applies(connector) || CroatiaEvidence.Applies(connector) || SwitzerlandEvidence.Applies(connector) || DenmarkEvidence.Applies(connector) || NorwayEvidence.Applies(connector)))
+                PolandEvidence.Applies(connector) || FinlandEvidence.Applies(connector) || SwedenEvidence.Applies(connector) || CzechiaEvidence.Applies(connector) ||
+                BelgiumEvidence.Applies(connector) ||
+                PortugalEvidence.Applies(connector) || CyprusEvidence.Applies(connector) || GreeceEvidence.Applies(connector) || SloveniaEvidence.Applies(connector) || SlovakiaEvidence.Applies(connector) || RomaniaEvidence.Applies(connector) || BulgariaEvidence.Applies(connector) || CroatiaEvidence.Applies(connector) || SwitzerlandEvidence.Applies(connector) || EstoniaEvidence.Applies(connector) || LatviaEvidence.Applies(connector) || LithuaniaEvidence.Applies(connector) || IcelandEvidence.Applies(connector) || MaltaEvidence.Applies(connector) || LiechtensteinEvidence.Applies(connector) || LuxembourgEvidence.Applies(connector) || DenmarkEvidence.Applies(connector) || NorwayEvidence.Applies(connector) || IrelandEvidence.Applies(connector) ||
+                SpainEvidence.Applies(connector)))
         }).ToArray();
         db.AddRange(rows);
         db.AddRange(rows.Select(row => new ExtractionEvent(row.Id, 1, "stage", actor, clock.GetUtcNow(), "", null, null)));
@@ -357,6 +381,12 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
             }
             if (!approve)
             {
+                if (record.StableIdentityOnly && row.Destination == "ES")
+                    throw new ReconciliationFailure("es-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "BE")
+                    throw new ReconciliationFailure("be-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "CZ")
+                    throw new ReconciliationFailure("cz-correct-source-required", 409);
                 if (record.StableIdentityOnly && row.Destination == "PT")
                     throw new ReconciliationFailure("pt-correct-source-required", 409);
                 if (record.StableIdentityOnly && row.Destination == "CY")
@@ -375,6 +405,20 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
                     throw new ReconciliationFailure("hr-correct-source-required", 409);
                 if (record.StableIdentityOnly && row.Destination == "CH")
                     throw new ReconciliationFailure("ch-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "EE")
+                    throw new ReconciliationFailure("ee-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "LV")
+                    throw new ReconciliationFailure("lv-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "LT")
+                    throw new ReconciliationFailure("lt-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "IS")
+                    throw new ReconciliationFailure("is-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "MT")
+                    throw new ReconciliationFailure("mt-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "LI")
+                    throw new ReconciliationFailure("li-correct-source-required", 409);
+                if (record.StableIdentityOnly && row.Destination == "LU")
+                    throw new ReconciliationFailure("lu-correct-source-required", 409);
                 if (record.StableIdentityOnly && row.Destination == "SE")
                     throw new ReconciliationFailure("se-correct-source-required", 409);
                 if (record.StableIdentityOnly && row.Destination == "FI")
@@ -434,14 +478,24 @@ public sealed class ReconciliationStore(IngestionDb db, SnapshotExtractor extrac
         bool stableIdentityOnly)
     {
         var values = Read<ReconciledValue[]>(target.Values).ToList();
-        if (stableIdentityOnly && row.Destination is "BG" or "RO" or "SK" or "SI" or "HR" or "GR" or "CY" or "CH" or "IT" or "PT" or "AT" or "HU" or "FR" or "GB" or "NL" or "PL" or "FI" or "SE")
+        if (stableIdentityOnly && row.Destination is "BG" or "RO" or "SK" or "SI" or "HR" or "GR" or "CY" or "MT" or "LI" or "LU" or "IS" or "LT" or "LV" or "EE" or "CH" or "IT" or "PT" or "AT" or "HU" or "FR" or "GB" or "NL" or "PL" or "FI" or "SE" or "CZ" or "BE" or "ES")
         {
             foreach (var missing in subject.Fields.Where(f => f.Value == null &&
-                (f.Field is "opens" or "cutoff" || row.Destination == "BG" && f.Field is "accreditation-url" or "accreditation-track-id" or "latin-alias" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "RO" && f.Field is "prep-proof" or "prep-url" or "award-amount" or "award-coverage" or "award-conditions" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "SK" && f.Field is "award-amount" or "award-coverage" or "award-conditions" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "SI" && f.Field is "recognition-url" or "round-url" or "recognition-authority" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "HR" && f.Field is "award-url" or "language-url" or "award-title" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "GR" && f.Field is "call-url" or "language-url" or "call-reference" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "CY" && f.Field is "recognition-authority" or "recognition-url" or "recognition-campus-id" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "CH" && f.Field is "recognition-authority" or "recognition-url" or "fee-exception" or "tuition" or "fee-period" ||
+                (f.Field is "opens" or "cutoff" || row.Destination == "BG" && f.Field is "accreditation-url" or "accreditation-track-id" or "latin-alias" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "RO" && f.Field is "prep-proof" or "prep-url" or "award-amount" or "award-coverage" or "award-conditions" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "SK" && f.Field is "award-amount" or "award-coverage" or "award-conditions" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "SI" && f.Field is "recognition-url" or "round-url" or "recognition-authority" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "HR" && f.Field is "award-url" or "language-url" or "award-title" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "GR" && f.Field is "call-url" or "language-url" or "call-reference" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "CY" && f.Field is "recognition-authority" or "recognition-url" or "recognition-campus-id" or "fee-exception" or "tuition" or "fee-period" || row.Destination == "MT" && f.Field is "provider-valid-until" or "award-evidence-url" or "fee-exception" or "tuition" or "fee-period" ||
+                 row.Destination == "LI" && f.Field is "provider-valid-until" or "provider-evidence-url" or "recognition-authority" or "recognition-url" or "fee-exception" or "tuition" or "fee-period" ||
+                 row.Destination == "LU" && f.Field is "recognition-authority" or "recognition-url" or "fee-exception" or "tuition" or "fee-period" ||
+                 row.Destination == "IS" && f.Field is "recognition-authority" or "recognition-url" or "fee-exception" or "tuition" or "fee-period" or "registration-fee" or "registration-fee-period" ||
+                 row.Destination == "LT" && f.Field is "recognition-authority" or "recognition-url" or "fee-exception" or "tuition" or "fee-period" ||
+                 row.Destination == "LV" && f.Field is "recognition-authority" or "recognition-url" or "fee-exception" or "tuition" or "fee-period" ||
+                 row.Destination == "EE" && f.Field is "recognition-authority" or "recognition-url" or "fee-exception" or "tuition" or "fee-period" ||
+                 row.Destination == "CH" && f.Field is "recognition-authority" or "recognition-url" or "fee-exception" or "tuition" or "fee-period" ||
                  row.Destination == "PT" && f.Field is "recognition-authority" or "recognition-url" or "fee-exception" or "tuition" or "fee-period" ||
                  row.Destination == "NL" && f.Field == "capacity" ||
+                 row.Destination == "ES" && f.Field is "recognition-authority" or "recognition-url" or "fee-exception" or "tuition" or "fee-period" or "award-amount" ||
+                 row.Destination == "BE" && f.Field is "recognition-authority" or "recognition-url" or "fee-exception" ||
+                 row.Destination == "CZ" && f.Field is "recognition-route" or "recognition-authority" or "recognition-url" or "fee-exception" ||
                  row.Destination == "SE" && f.Field is "fee-deadline" or "exemption-deadline" ||
-                 row.Destination is "NL" or "PL" or "FI" or "SE" && f.Field is "tuition" or "fee-period")))
+                 row.Destination is "NL" or "PL" or "FI" or "SE" or "CZ" or "BE" && f.Field is "tuition" or "fee-period")))
             {
                 var previous = values.Find(v => v.Category == row.Category && v.Cycle == row.Cycle && v.Field == missing.Field);
                 if (previous == null) continue;

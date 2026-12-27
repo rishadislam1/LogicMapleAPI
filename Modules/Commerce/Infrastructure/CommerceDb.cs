@@ -18,6 +18,15 @@ public sealed class CommerceDb(DbContextOptions<CommerceDb> options) : DbContext
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("commerce");
+        var tools = model.Entity<ToolRow>();
+        tools.ToTable("tool_revisions", t => t.HasCheckConstraint("tool_revision_bounds",
+            "\"Revision\" > 0 AND \"PriceBdt\" >= 0 AND \"State\" IN ('draft','review','published','archived')"));
+        tools.HasKey(x => new { x.Id, x.Revision });
+        tools.HasIndex(x => new { x.Slug, x.Revision }).IsUnique();
+        tools.HasIndex(x => new { x.Id, x.Release }).IsUnique();
+        tools.HasIndex(x => new { x.State, x.Title });
+        tools.Property(x => x.Payload).HasColumnType("jsonb");
+        tools.Property(x => x.PriceBdt).HasPrecision(10, 2);
         var payments = model.Entity<PaymentRow>();
         payments.ToTable("payments").HasKey(p => p.Order);
         payments.HasIndex(p => p.Transaction).IsUnique();

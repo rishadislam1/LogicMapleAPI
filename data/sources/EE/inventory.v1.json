@@ -1,0 +1,105 @@
+{
+  "country": "EE",
+  "reviewed": "2026-12-23",
+  "nextReview": "2027-01-22",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "ee-ehis-institutions",
+      "publisher": "Ministry of Education and Research (EHIS)",
+      "language": "et",
+      "category": "institutions",
+      "url": "https://andmed.eesti.ee/datasets/eesti-hariduse-infosusteemi-avaandmed-oppeasutused",
+      "blocker": "The public search distribution declares CC BY-SA 3.0; the API distribution declares no licence. A reviewer must decide which applies, including share-alike.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education and Research (EHIS)"
+    },
+    {
+      "id": "ee-study-portal",
+      "publisher": "Study in Estonia",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyinestonia.ee/",
+      "blocker": "Information portal and starting point. No reuse grant found. Not an application system.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Estonia"
+    },
+    {
+      "id": "ee-sais",
+      "publisher": "SAIS admissions information system",
+      "language": "et",
+      "category": "admissions",
+      "url": "https://sais.ee/",
+      "blocker": "National application system. Holds applicant accounts: no login or automation. Reuse terms not verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "SAIS admissions information system"
+    },
+    {
+      "id": "ee-dreamapply",
+      "publisher": "DreamApply (estonia.dreamapply.com)",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://estonia.dreamapply.com/",
+      "blocker": "Application platform linked from Study in Estonia. The vendor site rate limited our request (429). Not retried. No automation.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "DreamApply (estonia.dreamapply.com)"
+    },
+    {
+      "id": "ee-institution-fees",
+      "publisher": "Individual institutions",
+      "language": "en",
+      "category": "fees",
+      "url": "https://andmed.eesti.ee/datasets/eesti-hariduse-infosusteemi-avaandmed-oppeasutused",
+      "blocker": "Each institution sets tuition and deadlines. Permission needed per publisher.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Individual institutions"
+    },
+    {
+      "id": "ee-harno",
+      "publisher": "Education and Youth Board (Harno)",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://harno.ee/en",
+      "blocker": "Home page only. No scholarship call or reuse grant verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Education and Youth Board (Harno)"
+    },
+    {
+      "id": "ee-haka",
+      "publisher": "Estonian Quality Agency for Education (HAKA)",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://haka.ee/en/",
+      "blocker": "Accreditation context only. No reuse grant verified.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Estonian Quality Agency for Education (HAKA)"
+    },
+    {
+      "id": "ee-visa",
+      "publisher": "Police and Border Guard Board",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.politsei.ee/en/instructions/residence-permit-for-study",
+      "blocker": "Residence permit for study. No rule or amount imported. No reuse grant verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Police and Border Guard Board"
+    }
+  ]
+}

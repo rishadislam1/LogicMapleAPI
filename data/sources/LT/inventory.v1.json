@@ -1,0 +1,117 @@
+{
+  "country": "LT",
+  "reviewed": "2026-12-23",
+  "nextReview": "2027-01-22",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "lt-open-admissions",
+      "publisher": "National Agency for Education",
+      "language": "lt",
+      "category": "admissions",
+      "url": "https://data.europa.eu/data/datasets?query=auk%C5%A1tosios%20mokyklos&country=lt",
+      "blocker": "Applications to higher education (Stojimas) listed with CC BY 4.0. The data.gov.lt file returned HTTP 500, so nothing was read.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "National Agency for Education"
+    },
+    {
+      "id": "lt-open-institutions",
+      "publisher": "Ministry of Education, Science and Sport register",
+      "language": "lt",
+      "category": "institutions",
+      "url": "https://data.gov.lt/",
+      "blocker": "No licensed national institution list was retrieved. data.gov.lt pages returned HTTP 500.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education, Science and Sport register"
+    },
+    {
+      "id": "lt-study-portal",
+      "publisher": "Study in Lithuania",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyin.lt/",
+      "blocker": "Starting point. All rights reserved. A listing, never an application link.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Lithuania"
+    },
+    {
+      "id": "lt-lama-bpo",
+      "publisher": "LAMA BPO joint admission",
+      "language": "lt",
+      "category": "admissions",
+      "url": "https://lamabpo.lt/",
+      "blocker": "Central admission with its own dates. No reuse grant. Holds applicant accounts: no login or automation.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "LAMA BPO joint admission"
+    },
+    {
+      "id": "lt-institution-dates",
+      "publisher": "Individual institutions",
+      "language": "en",
+      "category": "fees",
+      "url": "https://studyin.lt/",
+      "blocker": "Each institution sets its own dates and fees, including for international applicants. Permission needed per publisher.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Individual institutions"
+    },
+    {
+      "id": "lt-skvc",
+      "publisher": "Centre for Quality Assessment in Higher Education (SKVC)",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://skvc.lrv.lt/en/",
+      "blocker": "Refused our request (403). Not retried.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Centre for Quality Assessment in Higher Education (SKVC)"
+    },
+    {
+      "id": "lt-awards",
+      "publisher": "State Studies Foundation",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://vsf.lrv.lt/en/",
+      "blocker": "Refused our request (403). Not retried.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "State Studies Foundation"
+    },
+    {
+      "id": "lt-ministry",
+      "publisher": "Ministry of Education, Science and Sport",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://smsm.lrv.lt/en/",
+      "blocker": "Refused our request (403). Not retried.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education, Science and Sport"
+    },
+    {
+      "id": "lt-visa",
+      "publisher": "Migration Department",
+      "language": "lt",
+      "category": "visa",
+      "url": "https://www.migracija.lt/",
+      "blocker": "Home page only. No rule, amount or reuse grant verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Migration Department"
+    }
+  ]
+}

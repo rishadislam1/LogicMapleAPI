@@ -1,0 +1,9 @@
+# Ireland · manual source review
+
+Every inventory entry is disabled. No rights are approved, nothing is scheduled and no raw response is retained. The zero source ID and example URL in the six templates stop accidental imports.
+
+`educationinireland.com` forbids reproduction or republication without express written permission from Enterprise Ireland, and `cao.ie` forbids reproduction or transmission without prior permission from the Central Applications Office. `hea.ie/higher-education-institutions/` mixes current designated institutions with merged former institutes of technology, `irishimmigration.ie` returned HTTP 403, and `pac.ie` failed TLS verification during review.
+
+Programme admissions and fee mappings include `application-channel` (`cao-central`, `direct-institution` or `pac-postgraduate`) and `degree-level` (`undergraduate`, `bachelor`, `higher-diploma`, `postgraduate-diploma`, `master` or `doctoral`) alongside `applicant-scope`, `citizenship-scope`, `residency-scope`, `qualification-country` and `intake-round` in the stable identity. `cao-central` is restricted to undergraduate levels and `pac-postgraduate` to postgraduate levels, while `direct-institution` supports both non-EU/direct undergraduate and postgraduate calls. Free Fees Initiative eligibility (`tuition-status`: `free-fees-initiative`) keeps `student-contribution` and `application-fee` separate from `tuition` (`charged`, `exempt` or `unknown`). Use `EUR`, ISO language codes and `Europe/Dublin` dates. Missing amounts and undated calls stay unknown. Subject and study mode belong to `manual-programmes.v1.json`.
+
+Follow [country expansion](../../../infra/country-expansion.md) with these templates. Register each authority or institution as its own source. Approval needs a reviewer who did not submit the source.

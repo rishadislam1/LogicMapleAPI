@@ -1,0 +1,117 @@
+{
+  "country": "CZ",
+  "reviewed": "2026-12-23",
+  "nextReview": "2027-01-22",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "cz-register",
+      "publisher": "MŠMT",
+      "language": "cs",
+      "category": "institutions",
+      "url": "https://regvssp.msmt.cz/registrvssp/cvslist.aspx",
+      "blocker": "Copyright footer dated 2022. Current scope and reuse of identifiers, names and campuses unverified.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "MŠMT"
+    },
+    {
+      "id": "cz-catalogue",
+      "publisher": "DZS / Study in Czechia",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyin.gov.cz/study-programmes",
+      "blocker": "Copyright notice. No verified export permission for listings, language or programme links.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "DZS / Study in Czechia"
+    },
+    {
+      "id": "cz-deadlines",
+      "publisher": "Charles University",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://cuni.cz/UKEN-1632.html",
+      "blocker": "General guidance only. Faculty and call-specific dates, portal and reuse need separate review.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Charles University"
+    },
+    {
+      "id": "cz-fees",
+      "publisher": "Charles University",
+      "language": "en",
+      "category": "fees",
+      "url": "https://cuni.cz/UKEN-372.html",
+      "blocker": "Institutional guidance. No licensed course-specific tuition or exception export confirmed.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Charles University"
+    },
+    {
+      "id": "cz-recognition",
+      "publisher": "MŠMT",
+      "language": "cs",
+      "category": "admissions",
+      "url": "https://msmt.gov.cz/vzdelavani/vysoke-skolstvi/nostrifikace",
+      "blocker": "General recognition guidance. No verified republication grant or individual decision.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "MŠMT"
+    },
+    {
+      "id": "cz-assessment",
+      "publisher": "Charles University",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://cuni.cz/UKEN-593.html",
+      "blocker": "University-specific assessment. Verify qualification scope and reuse before import.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Charles University"
+    },
+    {
+      "id": "cz-awards",
+      "publisher": "MŠMT / MEYS",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://msmt.gov.cz/en/scholarships/government-scholarships-developing-countries",
+      "blocker": "Programme-specific eligibility. Confirm cycle, award terms and rights.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "MŠMT / MEYS"
+    },
+    {
+      "id": "cz-residence",
+      "publisher": "Czech Ministry of the Interior / IPC",
+      "language": "en",
+      "category": "visa",
+      "url": "https://ipc.gov.cz/en/visa-and-residence-permit-types/third-country-nationals/long-term-visa/long-term-visa-for-the-purpose-of-studies/?iqTabs=%7B%220%22%3A0%7D",
+      "blocker": "Indexed study visa guidance. Direct page verification incomplete. No automation clearance.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Czech Ministry of the Interior / IPC"
+    },
+    {
+      "id": "cz-mission",
+      "publisher": "Czech Ministry of Foreign Affairs / Embassy in New Delhi",
+      "language": "en",
+      "category": "visa",
+      "url": "https://mzv.gov.cz/newdelhi/en/ko/visa_information/long_term_visa_long_term_residence/index.html",
+      "blocker": "Consular jurisdiction and procedure must be checked per applicant. No automated reuse clearance.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Czech Ministry of Foreign Affairs / Embassy in New Delhi"
+    }
+  ]
+}

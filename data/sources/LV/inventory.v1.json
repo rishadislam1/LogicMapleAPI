@@ -1,0 +1,93 @@
+{
+  "country": "LV",
+  "reviewed": "2026-12-23",
+  "nextReview": "2027-01-22",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "lv-izm-institutions",
+      "publisher": "Ministry of Education and Science",
+      "language": "lv",
+      "category": "institutions",
+      "url": "https://data.gov.lv/dati/dataset/b15b42c8-a7f5-4056-bb53-7f99b9a91abe",
+      "blocker": "CC0 declared. A staffing table that names institutions, not the legal register. No websites. Awaiting independent review.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education and Science"
+    },
+    {
+      "id": "lv-study-portal",
+      "publisher": "Study in Latvia",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://www.studyinlatvia.lv/",
+      "blocker": "Starting point. All rights reserved notice. No reuse grant.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Latvia"
+    },
+    {
+      "id": "lv-aika",
+      "publisher": "Academic Information Centre (AIC)",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://www.aika.lv/en/",
+      "blocker": "Accreditation and recognition authority context. Copyright notice; no programme licence export found.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Academic Information Centre (AIC)"
+    },
+    {
+      "id": "lv-lnab",
+      "publisher": "Latvian National Accreditation Bureau",
+      "language": "lv",
+      "category": "programmes",
+      "url": "https://data.gov.lv/dati/lv/dataset/akreditetas-institucijas",
+      "blocker": "CC0 list of accredited bodies for conformity assessment. It is not study programme accreditation and is not used.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Latvian National Accreditation Bureau"
+    },
+    {
+      "id": "lv-institution-admissions",
+      "publisher": "Individual institutions",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.studyinlatvia.lv/",
+      "blocker": "Each institution sets admissions, fees and deadlines. Permission needed per publisher.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Individual institutions"
+    },
+    {
+      "id": "lv-viaa-awards",
+      "publisher": "State Education Development Agency (VIAA)",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://www.viaa.gov.lv/en",
+      "blocker": "All rights of published content reserved. No scholarship import.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "State Education Development Agency (VIAA)"
+    },
+    {
+      "id": "lv-visa",
+      "publisher": "Office of Citizenship and Migration Affairs (PMLP)",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.pmlp.gov.lv/en",
+      "blocker": "All rights of published content reserved. No rule or amount imported.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Office of Citizenship and Migration Affairs (PMLP)"
+    }
+  ]
+}

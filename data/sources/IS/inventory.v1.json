@@ -1,0 +1,81 @@
+{
+  "country": "IS",
+  "reviewed": "2026-12-23",
+  "nextReview": "2027-01-22",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "is-government-institutions",
+      "publisher": "Government of Iceland",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.government.is/topics/education/",
+      "blocker": "Ministry web content may be freely used with acknowledgement. The page names only some institutions. Awaiting independent review.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Government of Iceland"
+    },
+    {
+      "id": "is-study-portal",
+      "publisher": "Study in Iceland",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://study.iceland.is/",
+      "blocker": "Starting point. Reuse terms not verified. www address did not connect.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Iceland"
+    },
+    {
+      "id": "is-hi-fees",
+      "publisher": "University of Iceland",
+      "language": "en",
+      "category": "fees",
+      "url": "https://english.hi.is/news/higher-registration-fees-university-iceland-next-academic-year",
+      "blocker": "Registration fee notice. No data reuse grant.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "University of Iceland"
+    },
+    {
+      "id": "is-institution-admissions",
+      "publisher": "Individual institutions",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://english.hi.is/study/apply/application-deadline",
+      "blocker": "Each institution sets deadlines. Page not fetched. Permission needed per publisher.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Individual institutions"
+    },
+    {
+      "id": "is-rannis",
+      "publisher": "Icelandic Centre for Research (Rannis)",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://en.rannis.is/",
+      "blocker": "Home page only. No scholarship call or reuse grant verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Icelandic Centre for Research (Rannis)"
+    },
+    {
+      "id": "is-visa",
+      "publisher": "Directorate of Immigration",
+      "language": "is",
+      "category": "visa",
+      "url": "https://island.is/s/utlendingastofnun",
+      "blocker": "No rule or amount imported. No reuse grant verified.",
+      "proposedIntervalHours": 24,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Directorate of Immigration"
+    }
+  ]
+}

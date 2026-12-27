@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "MT",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "en-MT",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "programmes",
+  "fields": [
+    {
+      "column": "awarding-body-id",
+      "field": "awarding-body-id",
+      "kind": "text"
+    },
+    {
+      "column": "region",
+      "field": "region",
+      "kind": "text"
+    },
+    {
+      "column": "degree-level",
+      "field": "degree-level",
+      "kind": "text"
+    },
+    {
+      "column": "subject",
+      "field": "subject",
+      "kind": "text"
+    },
+    {
+      "column": "study-mode",
+      "field": "study-mode",
+      "kind": "text"
+    },
+    {
+      "column": "ects",
+      "field": "ects",
+      "kind": "text"
+    },
+    {
+      "column": "teaching-languages",
+      "field": "teaching-languages",
+      "kind": "text"
+    },
+    {
+      "column": "official-site",
+      "field": "official-site",
+      "kind": "text"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    },
+    {
+      "field": "provider-id",
+      "column": "provider-id",
+      "kind": "text"
+    },
+    {
+      "field": "licence-id",
+      "column": "licence-id",
+      "kind": "text"
+    },
+    {
+      "field": "award-country",
+      "column": "award-country",
+      "kind": "text"
+    },
+    {
+      "field": "provider-status",
+      "column": "provider-status",
+      "kind": "text"
+    },
+    {
+      "field": "provider-valid-until",
+      "column": "provider-valid-until",
+      "kind": "date"
+    },
+    {
+      "field": "provider-evidence-url",
+      "column": "provider-evidence-url",
+      "kind": "text"
+    },
+    {
+      "field": "award-status",
+      "column": "award-status",
+      "kind": "text"
+    },
+    {
+      "field": "award-evidence-url",
+      "column": "award-evidence-url",
+      "kind": "text"
+    }
+  ]
+}
