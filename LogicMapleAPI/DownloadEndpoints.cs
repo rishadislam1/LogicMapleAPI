@@ -54,7 +54,7 @@ internal static class DownloadEndpoints
             var expires = clock.GetUtcNow().AddMinutes(5);
             var signed = links.Issue(new(input.Build, Member(user), Purpose, expires)).Url;
             return new DownloadLink("/api/v1/downloads/file?ticket=" + Uri.EscapeDataString(signed[(signed.IndexOf('#') + 1)..]), expires);
-        });
+        }).Gate(ReleaseGates.Downloads);
         group.MapGet("/file", async (string ticket, ClaimsPrincipal user, HttpResponse response, BuildStore store,
             ISignedAccess links, CancellationToken ct) =>
         {
@@ -64,7 +64,7 @@ internal static class DownloadEndpoints
             var file = await store.Open(Member(user), read.Asset, ct);
             response.Headers["X-Content-SHA256"] = file.Sha256;
             return Results.File(file.Content, "application/zip", file.Name);
-        });
+        }).Gate(ReleaseGates.Downloads);
 
         group.MapGet("/admin/{tool:guid}", async (Guid tool, ClaimsPrincipal user, IScopedAccess scopes, BuildStore store, CancellationToken ct) =>
             Reviewer(user) || await Manages(user, tool, scopes, ct) ? Results.Ok(await store.List(tool, ct)) : Results.Forbid())
@@ -80,8 +80,11 @@ internal static class DownloadEndpoints
             // The application's own middleware already requires the antiforgery header.
         }).DisableAntiforgery().WithMetadata(new RequestSizeLimitAttribute(BuildPolicy.MaximumBytes + 65536)).Produces<BuildView>();
         group.MapPost("/admin/builds/{id:guid}", async (Guid id, BuildAction input, ClaimsPrincipal user, IScopedAccess scopes,
-            BuildStore store, CancellationToken ct) =>
+            BuildStore store, HttpContext context, CancellationToken ct) =>
         {
+            // Only releasing is gated. Scanning and withdrawing must keep working.
+            if (input.Action == "release" && !ReleaseGates.Open(context.RequestServices, ReleaseGates.ToolRelease))
+                return ReleaseGates.Closed();
             var tool = await store.ToolOf(id, ct);
             // Releasing needs a reviewer. Withdrawing also works for a reviewer, to stop a bad release quickly.
             var allowed = input.Action == "release" ? Reviewer(user)

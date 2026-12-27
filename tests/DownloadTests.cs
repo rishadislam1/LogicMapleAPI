@@ -127,7 +127,15 @@ public sealed partial class DirectoryPostgresTests
         Assert.Equal("clean", (await Read<BuildView>(Act(owner, build.Id, "scan"))).State);
         Assert.Equal(HttpStatusCode.BadRequest, (await Act(owner, build.Id, "release")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Act(agent, build.Id, "release")).StatusCode);
+        // Each release gate closes its own action only, and nobody can talk their way past a closed one.
+        app.Configuration["Gates:ToolRelease"] = "false";
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await Act(reviewer, build.Id, "release")).StatusCode);
+        app.Configuration["Gates:ToolRelease"] = "true";
         (await Act(reviewer, build.Id, "release")).EnsureSuccessStatusCode();
+        app.Configuration["Gates:Downloads"] = "false";
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await Link(buyer, build.Id)).StatusCode);
+        Assert.Single(await Read<LibraryItem[]>(buyer.Get(root + "library")));
+        app.Configuration["Gates:Downloads"] = "true";
 
         // Purchased files are private, checked and never cacheable.
         async Task<string> Url() => (await (await Link(buyer, build.Id)).EnsureSuccessStatusCode().Content

@@ -61,8 +61,9 @@ internal static class StudioBillingEndpoints
         projects.MapGet("/{id:guid}/account", (Guid id, ClaimsPrincipal user, BillingStore store, CancellationToken ct) =>
             store.View(StudioEndpoints.Who(user), id, ct));
 
-        void Post<T>(string path, Func<BillingStore, Person, Guid, HttpContext, T, CancellationToken, Task> work) where T : class =>
-            projects.MapPost("/{id:guid}/" + path, async (Guid id, T input, ClaimsPrincipal user, HttpContext context, BillingStore store,
+        void Post<T>(string path, Func<BillingStore, Person, Guid, HttpContext, T, CancellationToken, Task> work, string? gate = null) where T : class
+        {
+            var route = projects.MapPost("/{id:guid}/" + path, async (Guid id, T input, ClaimsPrincipal user, HttpContext context, BillingStore store,
                 ProjectSignals signals, CancellationToken ct) =>
             {
                 var who = StudioEndpoints.Who(user);
@@ -70,14 +71,16 @@ internal static class StudioBillingEndpoints
                 if (store.Published is { } change) await signals.Send(change);
                 return await store.View(who, id, ct);
             }).Produces<ProjectAccount>();
+            if (gate != null) route.Gate(gate);
+        }
 
         static Guid Route(HttpContext context, string name) => Guid.Parse((string)context.Request.RouteValues[name]!);
 
         Post<RaiseInvoice>("invoices", (s, who, id, _, x, ct) => s.Raise(who, id, x, ct));
-        Post<StartPayment>("invoices/{invoice:guid}/payments", (s, who, id, c, x, ct) => s.Pay(who, id, Route(c, "invoice"), x, ct));
+        Post<StartPayment>("invoices/{invoice:guid}/payments", (s, who, id, c, x, ct) => s.Pay(who, id, Route(c, "invoice"), x, ct), ReleaseGates.InvoicePayment);
         Post<PaymentAction>("payments/{payment:guid}", (s, who, id, c, x, ct) => s.Act(who, id, Route(c, "payment"), x, ct));
-        Post<HandoverStep>("handover/{item}", (s, who, id, c, x, ct) => s.Hand(who, id, (string)c.Request.RouteValues["item"]!, x, ct));
-        Post<AcceptHandover>("acceptance", (s, who, id, _, x, ct) => s.Accept(who, id, x, ct));
+        Post<HandoverStep>("handover/{item}", (s, who, id, c, x, ct) => s.Hand(who, id, (string)c.Request.RouteValues["item"]!, x, ct), ReleaseGates.ProjectHandover);
+        Post<AcceptHandover>("acceptance", (s, who, id, _, x, ct) => s.Accept(who, id, x, ct), ReleaseGates.ProjectHandover);
         Post<OpenIssue>("issues", (s, who, id, _, x, ct) => s.Raise(who, id, x, ct));
         Post<IssueStep>("issues/{issue:guid}", (s, who, id, c, x, ct) => s.Resolve(who, id, Route(c, "issue"), x, ct));
         Post<CloseProject>("close", (s, who, id, _, x, ct) => s.Close(who, id, x, ct));

@@ -3,6 +3,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 namespace LogicMaple.Worker;
 
@@ -25,6 +29,13 @@ internal static class Program
             if (!command) RefreshPump.Configure(builder, connection);
         }
         builder.Services.AddHostedService<Heartbeat>();
+        // Metrics and traces leave the process only when an OTLP collector is named.
+        if (!command && !string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+            builder.Services.AddOpenTelemetry()
+                .ConfigureResource(resource => resource.AddService("logicmaple-worker"))
+                .WithMetrics(metrics => metrics.AddMeter("System.Runtime", "Npgsql"))
+                .WithTracing(tracing => tracing.AddSource("Npgsql"))
+                .UseOtlpExporter();
         using var host = builder.Build();
         if (command)
         {

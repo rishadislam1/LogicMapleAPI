@@ -1,0 +1,6 @@
+global: {scrape_interval: 15s, evaluation_interval: 15s}
+rule_files: [alerts.yml]
+# No Alertmanager is configured: alerts are visible on the Prometheus page only until a receiver is chosen.
+scrape_configs:
+  - job_name: logicmaple
+    static_configs: [{targets: ["collector:8889"]}]

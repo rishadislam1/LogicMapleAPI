@@ -107,6 +107,7 @@ public static class Program
     public static WebApplication CreateApp(string[] args, Action<IWebHostBuilder>? configureHost = null)
     {
         var builder = WebApplication.CreateBuilder(args);
+        Telemetry.Add(builder);
 
         var connection = builder.Configuration.GetConnectionString("Postgres");
         builder.Services.AddAccounts(connection);

@@ -125,6 +125,10 @@ public sealed partial class DirectoryPostgresTests
             who.Post($"{root}/payments/{payment}", new PaymentAction(key ?? Guid.NewGuid(), action, amount, note));
         Assert.Equal(HttpStatusCode.Forbidden, (await Pay(manager, first, Guid.NewGuid(), 10m)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Pay(client, first, Guid.NewGuid(), first.Total + 0.01m)).StatusCode);
+        app.Configuration["Gates:InvoicePayment"] = "false";
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await Pay(client, first, Guid.NewGuid(), 10m)).StatusCode);
+        Assert.Empty((await Account(client)).Invoices[0].Payments);
+        app.Configuration["Gates:InvoicePayment"] = "true";
         var part = Guid.NewGuid();
         (await Pay(client, first, part, 400m)).EnsureSuccessStatusCode();
         (await Pay(client, first, part, 400m)).EnsureSuccessStatusCode();
@@ -175,6 +179,10 @@ public sealed partial class DirectoryPostgresTests
         Assert.Equal(HttpStatusCode.Forbidden, (await manager.Get("v1/studio/finance")).StatusCode);
 
         // Handover, an outstanding issue, and acceptance of one version of the checklist.
+        app.Configuration["Gates:ProjectHandover"] = "false";
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await Hand(developer, "repository", 0, "delivered")).StatusCode);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.Post(root + "/acceptance", new AcceptHandover(0, true, null))).StatusCode);
+        app.Configuration["Gates:ProjectHandover"] = "true";
         foreach (var key in BillingPolicy.Handover)
         {
             var version = (await Account(developer)).HandoverVersion;
