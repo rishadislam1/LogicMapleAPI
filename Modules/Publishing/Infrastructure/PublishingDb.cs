@@ -30,6 +30,7 @@ public sealed class PublishingDb(DbContextOptions<PublishingDb> options) : DbCon
         tickets.Property(x => x.Version).IsConcurrencyToken();
         tickets.HasIndex(x => new { x.Owner, x.Updated });
         tickets.HasIndex(x => new { x.Status, x.Updated });
+        tickets.HasIndex(x => x.Licence);
         var events = model.Entity<ContentEvent>();
         events.ToTable("content_events", t => t.HasCheckConstraint("ck_content_kind", "\"Kind\" IN ('chapter','video')"));
         events.HasKey(x => new { x.Kind, x.Subject });

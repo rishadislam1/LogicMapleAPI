@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "ME",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "sr-Latn-ME",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "visa",
+  "fields": [
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text"
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text"
+    },
+    {
+      "column": "permit-type",
+      "field": "permit-type",
+      "kind": "text"
+    },
+    {
+      "column": "condition",
+      "field": "condition",
+      "kind": "condition"
+    },
+    {
+      "column": "application-url",
+      "field": "application-url",
+      "kind": "text"
+    },
+    {
+      "column": "date-status",
+      "field": "date-status",
+      "kind": "text"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    }
+  ]
+}

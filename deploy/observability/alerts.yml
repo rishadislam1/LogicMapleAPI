@@ -1,0 +1,35 @@
+groups:
+  - name: logicmaple
+    rules:
+      - alert: ApiErrorRate
+        expr: |
+          sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m]))
+            / clamp_min(sum(rate(http_server_request_duration_seconds_count[5m])), 0.1) > 0.02
+        for: 10m
+        labels: {severity: page}
+        annotations: {summary: More than 2 percent of API requests fail, runbook: deploy/runbooks.md#api-errors}
+      - alert: ApiSlow
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{http_route!~"/hubs.*"}[10m]))) > 2
+        for: 10m
+        labels: {severity: ticket}
+        annotations: {summary: The slowest 5 percent of API requests take over 2 seconds, runbook: deploy/runbooks.md#slow-api}
+      - alert: TelemetryMissing
+        expr: absent(dotnet_process_cpu_time_seconds_total)
+        for: 5m
+        labels: {severity: page}
+        annotations: {summary: No runtime metrics arrive from the API or worker, runbook: deploy/runbooks.md#api-down}
+      - alert: CollectorDown
+        expr: up{job="logicmaple"} == 0
+        for: 5m
+        labels: {severity: page}
+        annotations: {summary: Prometheus cannot scrape the collector, runbook: deploy/runbooks.md#api-down}
+      - alert: ManyRefusedRequests
+        expr: sum(rate(aspnetcore_rate_limiting_requests_total{aspnetcore_rate_limiting_result!="acquired"}[5m])) > 5
+        for: 10m
+        labels: {severity: ticket}
+        annotations: {summary: Rate limits refuse more than 5 requests a second, runbook: deploy/runbooks.md#abuse}
+      - alert: DatabasePoolNearlyFull
+        expr: max by (instance, db_client_connection_pool_name) (db_client_connection_count{db_client_connection_state="used"}) > 32
+        for: 5m
+        labels: {severity: ticket}
+        annotations: {summary: A database pool uses more than 32 of 40 connections, runbook: deploy/runbooks.md#slow-api}

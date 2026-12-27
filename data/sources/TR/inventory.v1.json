@@ -1,0 +1,81 @@
+{
+  "country": "TR",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "tr-council-institutions",
+      "publisher": "Council of Higher Education of Türkiye",
+      "language": "tr",
+      "category": "institutions",
+      "url": "https://www.yok.gov.tr/",
+      "blocker": "No reuse licence was found.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Council of Higher Education of Türkiye"
+    },
+    {
+      "id": "tr-study-portal-programmes",
+      "publisher": "Study in Türkiye",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://www.studyinturkiye.gov.tr/",
+      "blocker": "All rights reserved; no reuse licence was found.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Türkiye"
+    },
+    {
+      "id": "tr-university-admissions",
+      "publisher": "Each university",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.studyinturkiye.gov.tr/",
+      "blocker": "University admission calls are separate from the government scholarship calendar. No 2027 call was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each university"
+    },
+    {
+      "id": "tr-university-fees",
+      "publisher": "Each university",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.studyinturkiye.gov.tr/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each university"
+    },
+    {
+      "id": "tr-government-scholarships",
+      "publisher": "Türkiye Scholarships",
+      "language": "en",
+      "category": "scholarships",
+      "url": "https://www.turkiyeburslari.gov.tr/calendar",
+      "blocker": "No reuse licence was found. The published window names no year, so it is not a 2027 date.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Türkiye Scholarships"
+    },
+    {
+      "id": "tr-residence",
+      "publisher": "Presidency of Migration Management",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.studyinturkiye.gov.tr/",
+      "blocker": "No study residence rule or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Presidency of Migration Management"
+    }
+  ]
+}

@@ -9,3 +9,7 @@ TestResults/
 *.key
 *.pfx
 local-ca.crt
+deploy/.env
+deploy/backup.passphrase
+deploy/backups/
+deploy/releases.log

@@ -1,0 +1,93 @@
+{
+  "country": "AM",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "am-anqa-register",
+      "publisher": "National Center for Professional Education Quality Assurance Foundation (ANQA)",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://register.anqa.am/",
+      "blocker": "Footer asserts copyright; no reuse licence, export or terms found. No robots.txt, which grants no reuse.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "National Center for Professional Education Quality Assurance Foundation (ANQA)"
+    },
+    {
+      "id": "am-anqa-decisions",
+      "publisher": "National Center for Professional Education Quality Assurance Foundation (ANQA)",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.anqa.am/en/institutional-accreditation-state-register/",
+      "blocker": "No reuse licence found. Status labels carry no validity dates here, so they cannot show a current period.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "National Center for Professional Education Quality Assurance Foundation (ANQA)"
+    },
+    {
+      "id": "am-institution-programmes",
+      "publisher": "Each accredited institution",
+      "language": "hy",
+      "category": "programmes",
+      "url": "https://register.anqa.am/Accreditations?type=Programm&institutionType=0",
+      "blocker": "The programme accreditation list is not an intake catalogue; each institution's own terms are unreviewed.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each accredited institution"
+    },
+    {
+      "id": "am-foreign-admissions",
+      "publisher": "EMIS foreign applicant portal",
+      "language": "hy",
+      "category": "admissions",
+      "url": "https://fs.emis.am/",
+      "blocker": "The portal shows the 2025-2026 intake as closed. No reuse licence; applications and applicant data are never collected.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "EMIS foreign applicant portal"
+    },
+    {
+      "id": "am-institution-fees",
+      "publisher": "Each accredited institution",
+      "language": "hy",
+      "category": "fees",
+      "url": "https://register.anqa.am/Accreditations?type=Institutional&institutionType=0",
+      "blocker": "No national price list was found; each institution's own schedule and terms need review.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each accredited institution"
+    },
+    {
+      "id": "am-legal-acts",
+      "publisher": "Armenian legal information system (ARLIS)",
+      "language": "hy",
+      "category": "scholarships",
+      "url": "https://www.arlis.am/",
+      "blocker": "No scholarship act was identified or licensed; the ministry site escs.am did not answer.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Armenian legal information system (ARLIS)"
+    },
+    {
+      "id": "am-mfa-visa",
+      "publisher": "Ministry of Foreign Affairs of Armenia",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.mfa.am/en/visa/",
+      "blocker": "Visa checks depend on citizenship; no reuse licence or student residence rule was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Foreign Affairs of Armenia"
+    }
+  ]
+}

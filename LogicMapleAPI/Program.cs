@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.DataProtection;
 using LogicMaple.Modules.Media.Infrastructure;
 using LogicMaple.Modules.Admissions.Infrastructure;
 using LogicMaple.Modules.Publishing.Infrastructure;
+using LogicMaple.Modules.StudioProjects.Application;
+using LogicMaple.Modules.StudioProjects.Infrastructure;
 using LogicMaple.Modules.Learning.Infrastructure;
 using LogicMaple.Modules.Commerce.Application;
 using LogicMaple.Modules.Commerce.Infrastructure;
@@ -51,6 +54,16 @@ public static class Program
             await scope.ServiceProvider.GetRequiredService<CommerceDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<LearningDb>().Database.MigrateAsync();
             await scope.ServiceProvider.GetRequiredService<PublishingDb>().Database.MigrateAsync();
+            await scope.ServiceProvider.GetRequiredService<StudioDb>().Database.MigrateAsync();
+            return;
+        }
+        if (args is ["--import-sources", var folder])
+        {
+            await using var host = CreateApp([]);
+            await using var scope = host.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<IngestionDb>();
+            var result = await SourceImport.RunAsync(db, folder, TimeProvider.System, CancellationToken.None);
+            Console.WriteLine($"Imported documents: {result.Documents}, new sources: {result.Sources}, skipped: {result.Skipped}");
             return;
         }
         if (args is ["--video-worker"])
@@ -94,6 +107,7 @@ public static class Program
     public static WebApplication CreateApp(string[] args, Action<IWebHostBuilder>? configureHost = null)
     {
         var builder = WebApplication.CreateBuilder(args);
+        Telemetry.Add(builder);
 
         var connection = builder.Configuration.GetConnectionString("Postgres");
         builder.Services.AddAccounts(connection);
@@ -102,6 +116,40 @@ public static class Program
         {
             if (!string.IsNullOrWhiteSpace(connection)) PublishingDb.Configure(options, connection);
         });
+        builder.Services.AddDbContext<StudioDb>(options =>
+        {
+            if (!string.IsNullOrWhiteSpace(connection)) StudioDb.Configure(options, connection);
+        });
+        builder.Services.AddScoped<IStudioScanner, StudioScanner>();
+        builder.Services.AddScoped<StudioStore>();
+        builder.Services.AddScoped<QuoteStore>();
+        builder.Services.AddScoped<WorkspaceStore>();
+        builder.Services.AddScoped<BillingStore>();
+        // Saved transcripts, plans and shortlists are encrypted with these keys: keep them outside the release folder and back them up.
+        if (builder.Configuration["DataProtection:KeyDirectory"] is { Length: > 0 } keyDirectory)
+            builder.Services.AddDataProtection().SetApplicationName("LogicMaple").PersistKeysToFileSystem(new DirectoryInfo(keyDirectory));
+        builder.Services.AddScoped<LogicMaple.Modules.Admissions.Infrastructure.AdmissionsPersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.Commerce.Infrastructure.CommercePersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.Learning.Infrastructure.LearningPersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.Publishing.Infrastructure.PublishingPersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.StudioProjects.Infrastructure.StudioProjectsPersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.Notifications.Infrastructure.NotificationsPersonalData>();
+        builder.Services.AddScoped<LogicMaple.Modules.Media.Infrastructure.MediaPersonalData>();
+        if (!string.IsNullOrWhiteSpace(connection) && !builder.Environment.IsEnvironment("Testing"))
+            builder.Services.AddHostedService(s => ActivatorUtilities.CreateInstance<PrivacyCleanup>(s,
+                Math.Max(1, builder.Configuration.GetValue("Privacy:SearchGapDays", 90))));
+        builder.Services.AddScoped<LogicMaple.Modules.StudioProjects.Infrastructure.StudioReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Commerce.Infrastructure.CommerceReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Learning.Infrastructure.LearningReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Publishing.Infrastructure.PublishingReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Ingestion.Infrastructure.IngestionReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Admissions.Infrastructure.AdmissionsReporting>();
+        builder.Services.AddScoped<LogicMaple.Modules.Directory.Infrastructure.DirectoryReporting>();
+        builder.Services.AddScoped<IStudioPayments, StudioPayments>();
+        if (!string.IsNullOrWhiteSpace(connection) && !builder.Environment.IsEnvironment("Testing") &&
+            builder.Configuration.GetValue<int?>("Studio:RetentionDays") is int retention && retention >= 30)
+            builder.Services.AddHostedService(s => ActivatorUtilities.CreateInstance<StudioRetention>(s, retention));
+        builder.Services.AddScoped<ProjectSignals>();
         builder.Services.AddDbContext<LearningDb>(options =>
         {
             if (!string.IsNullOrWhiteSpace(connection)) LearningDb.Configure(options, connection);
@@ -112,6 +160,9 @@ public static class Program
         });
         builder.Services.AddScoped<IRetailSource, AcademyProducts>();
         builder.Services.AddScoped<AutomationStore>();
+        builder.Services.AddScoped<LicensingStore>();
+        builder.Services.AddScoped<IBuildScanner, BuildScanner>();
+        builder.Services.AddScoped<BuildStore>();
         builder.Services.AddScoped<IToolTutorials, FreeTutorials>();
         builder.Services.AddScoped<CheckoutStore>();
         builder.AddRetailPayments(connection);
@@ -184,9 +235,14 @@ public static class Program
         app.MapPaymentCallbacks();
         app.MapRetail(!string.IsNullOrWhiteSpace(connection));
         app.MapAutomation(!string.IsNullOrWhiteSpace(connection));
+        app.MapLicensing(!string.IsNullOrWhiteSpace(connection));
+        app.MapDownloads(!string.IsNullOrWhiteSpace(connection));
+        app.MapStudio(!string.IsNullOrWhiteSpace(connection));
         app.MapAcademy(!string.IsNullOrWhiteSpace(connection));
         app.MapPublishing(!string.IsNullOrWhiteSpace(connection));
         app.MapPublicSearch(!string.IsNullOrWhiteSpace(connection));
+        app.MapOperations(!string.IsNullOrWhiteSpace(connection));
+        app.MapPrivacy(!string.IsNullOrWhiteSpace(connection));
         if (app.Environment.IsDevelopment())
             app.MapOpenApi();
         app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false })

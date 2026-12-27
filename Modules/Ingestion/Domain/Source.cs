@@ -92,7 +92,7 @@ public sealed class Source
         Permission.Revoked when LatestRevision == RevokedThrough => "revoked",
         _ when Paused => "paused",
         Permission.Granted => ReviewBy >= today ? "verified" : "expired",
-        _ => RejectedRevision == LatestRevision ? "rejected" : "pending"
+        _ => LatestRevision > 0 && RejectedRevision == LatestRevision ? "rejected" : "pending"
     };
 
     public int Revise() => ++LatestRevision;

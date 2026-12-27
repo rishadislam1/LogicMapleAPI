@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "XK",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "sq-XK",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "admissions",
+  "fields": [
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "country-code",
+      "field": "country-code",
+      "kind": "text"
+    },
+    {
+      "column": "programme-id",
+      "field": "programme-id",
+      "kind": "text"
+    },
+    {
+      "column": "application-round",
+      "field": "application-round",
+      "kind": "text"
+    },
+    {
+      "column": "applicant-scope",
+      "field": "applicant-scope",
+      "kind": "text"
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text"
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text"
+    },
+    {
+      "column": "qualification-country",
+      "field": "qualification-country",
+      "kind": "text"
+    },
+    {
+      "column": "prior-level",
+      "field": "prior-level",
+      "kind": "text"
+    },
+    {
+      "column": "degree-level",
+      "field": "degree-level",
+      "kind": "text"
+    },
+    {
+      "column": "programme-language",
+      "field": "programme-language",
+      "kind": "language"
+    },
+    {
+      "column": "language-tests",
+      "field": "language-tests",
+      "kind": "text"
+    },
+    {
+      "column": "application-url",
+      "field": "application-url",
+      "kind": "text"
+    },
+    {
+      "column": "date-status",
+      "field": "date-status",
+      "kind": "text"
+    },
+    {
+      "column": "opens",
+      "field": "opens",
+      "kind": "date",
+      "zone": "Europe/Belgrade"
+    },
+    {
+      "column": "cutoff",
+      "field": "cutoff",
+      "kind": "date",
+      "zone": "Europe/Belgrade"
+    },
+    {
+      "column": "tuition-status",
+      "field": "tuition-status",
+      "kind": "text"
+    },
+    {
+      "column": "tuition",
+      "field": "tuition",
+      "kind": "fee",
+      "currency": "EUR"
+    },
+    {
+      "column": "fee-period",
+      "field": "fee-period",
+      "kind": "text"
+    },
+    {
+      "column": "fee-exception",
+      "field": "fee-exception",
+      "kind": "text"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    }
+  ]
+}

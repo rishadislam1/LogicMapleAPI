@@ -1,0 +1,81 @@
+{
+  "country": "MC",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "mc-government-recognition",
+      "publisher": "Government of the Principality of Monaco",
+      "language": "fr",
+      "category": "institutions",
+      "url": "https://www.gouv.mc/",
+      "blocker": "The government host did not answer from this machine, so its terms and robots rules were not read.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Government of the Principality of Monaco"
+    },
+    {
+      "id": "mc-provider-programmes",
+      "publisher": "Each private provider",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://www.monaco.edu/",
+      "blocker": "A provider's own page cannot prove its recognition or another body's award. No reuse licence reviewed.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each private provider"
+    },
+    {
+      "id": "mc-provider-admissions",
+      "publisher": "Each private provider",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://www.monaco.edu/",
+      "blocker": "No 2027 intake rules or dates were verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each private provider"
+    },
+    {
+      "id": "mc-provider-fees",
+      "publisher": "Each private provider",
+      "language": "en",
+      "category": "fees",
+      "url": "https://www.monaco.edu/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each private provider"
+    },
+    {
+      "id": "mc-funding",
+      "publisher": "Government of the Principality of Monaco",
+      "language": "fr",
+      "category": "scholarships",
+      "url": "https://www.gouv.mc/",
+      "blocker": "The government host did not answer from this machine, so its terms and robots rules were not read. No scholarship source was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Government of the Principality of Monaco"
+    },
+    {
+      "id": "mc-residence",
+      "publisher": "Government of the Principality of Monaco",
+      "language": "fr",
+      "category": "visa",
+      "url": "https://monservicepublic.gouv.mc/",
+      "blocker": "The government host did not answer from this machine, so its terms and robots rules were not read. No study residence rule was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Government of the Principality of Monaco"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "reviewed": "2026-12-27",
+  "overall": "NO-GO for production",
+  "summary": "The release procedure passed a rehearsal on a GitHub-hosted Linux runner on 2026-12-27. It has not run on a staging or production host. Email delivery, live payments, approved data sources and legal review are missing. Production deployment is a separate, unapproved step.",
+  "liveRecords": {},
+  "gates": [
+    {"name": "Continuous integration", "setting": "CI workflow, both repositories", "verdict": "NO-GO", "evidence": "Failing on recent pushes: API tests against PostgreSQL, website browser journeys. Release only from a green commit."},
+    {"name": "Release procedure", "setting": "Staging rehearsal workflow", "verdict": "GO", "evidence": "Release, rollback, automatic recovery, encrypted backup and restore, API, Redis and PostgreSQL outages passed."},
+    {"name": "Brand files and theme tokens", "setting": "deploy/smoke.sh", "verdict": "GO", "evidence": "Both masters served byte for byte from the release image; checksums and core tokens match."},
+    {"name": "Visual sign-off of both masters", "setting": "owner review", "verdict": "NO-GO", "evidence": "Not yet given by the owner for a deployed site."},
+    {"name": "First owner account", "setting": "--bootstrap-owner", "verdict": "NO-GO", "evidence": "Works in Development only; a production way to create the first owner is missing."},
+    {"name": "Tool release", "setting": "GATE_TOOL_RELEASE (default false)", "verdict": "NO-GO", "evidence": "Gate tested. Needs a running scanner on the host and a second approver for packages."},
+    {"name": "Invoice payment", "setting": "GATE_INVOICE_PAYMENT (default false)", "verdict": "NO-GO", "evidence": "Gate tested. No live provider; merchant validation and accountant review outstanding."},
+    {"name": "Downloads", "setting": "GATE_DOWNLOADS (default false)", "verdict": "NO-GO", "evidence": "Gate tested. No tool can be sold without payments; open for existing licence holders only after a staging check."},
+    {"name": "Project handover", "setting": "GATE_PROJECT_HANDOVER (default false)", "verdict": "NO-GO", "evidence": "Gate tested. Contract, retention and support terms need legal review."},
+    {"name": "Retail checkout", "setting": "Payments:Mode (unset in the release stack)", "verdict": "NO-GO", "evidence": "Only the simulator and the sandbox exist, and both are refused outside Development. Live payments stay off."},
+    {"name": "Site banner", "setting": "Admin options: banner, notice", "verdict": "GO", "evidence": "Content switch only."},
+    {"name": "Automatic source refresh", "setting": "Refresh:Enabled (unset)", "verdict": "NO-GO", "evidence": "No source is approved for reuse."},
+    {"name": "Browser acquisition", "setting": "Acquisition:EnableBrowser (unset)", "verdict": "NO-GO", "evidence": "Not needed until a source is approved."}
+  ],
+  "providers": [
+    {"name": "PostgreSQL", "setting": "DB_OWNER_PASSWORD, DB_APP_PASSWORD", "verdict": "NO-GO", "evidence": "No managed instance, off-site backup or point-in-time recovery chosen."},
+    {"name": "Redis", "setting": "REDIS_PASSWORD", "verdict": "NO-GO", "evidence": "Single instance in the stack; no host chosen."},
+    {"name": "TLS certificate", "setting": "TLS_ISSUER, PUBLIC_HOST", "verdict": "NO-GO", "evidence": "No public domain is owned or configured. Only Caddy's local certificate is used."},
+    {"name": "Email", "setting": "Notifications:Mail:Mode", "verdict": "NO-GO", "evidence": "No production mail provider is integrated. Registration, recovery and receipts cannot be delivered, so public sign-up cannot open."},
+    {"name": "Card and wallet payments", "setting": "Payments:*", "verdict": "NO-GO", "evidence": "No merchant account."},
+    {"name": "Malware scanner", "setting": "Media__ClamHost, compose profile scan", "verdict": "NO-GO", "evidence": "Not run in this stack. Uploads stay quarantined without it."},
+    {"name": "Video transcoding", "setting": "--video-worker, Media:CodecDirectory", "verdict": "NO-GO", "evidence": "The release image has no encoder and no video worker service. Uploaded video is not processed."},
+    {"name": "Object storage", "setting": "database", "verdict": "NO-GO", "evidence": "Media is stored in PostgreSQL. Size and cost limits are not set."},
+    {"name": "Extraction and local AI", "setting": "Extraction:*", "verdict": "NO-GO", "evidence": "Operator tool, not part of the release stack."},
+    {"name": "Monitoring and alerts", "setting": "OTEL_ENDPOINT, compose profile observability", "verdict": "NO-GO", "evidence": "No alert receiver and nobody on call."}
+  ]
+}

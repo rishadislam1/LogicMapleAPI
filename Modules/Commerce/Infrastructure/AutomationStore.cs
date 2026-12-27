@@ -53,7 +53,7 @@ public sealed class AutomationStore(CommerceDb db, TimeProvider clock, IToolTuto
     {
         var row = await Latest(admin).SingleOrDefaultAsync(x => x.Slug == slug, ct) ?? throw new KeyNotFoundException();
         if (!admin && row.State == "archived" && (member == null ||
-            !await db.Set<RightRow>().AnyAsync(r => r.Product == row.Id && r.Member == member && r.Active, ct)))
+            !await db.Set<LicenceRow>().AnyAsync(r => r.Tool == row.Id && r.Member == member && r.Paid && r.Hold == "none", ct)))
             throw new KeyNotFoundException();
         var history = await Rows.Where(x => x.Id == row.Id && x.State == "published")
             .OrderByDescending(x => x.Revision).Select(x => new ToolRelease(x.Release!, x.Changes, x.Created)).ToArrayAsync(ct);

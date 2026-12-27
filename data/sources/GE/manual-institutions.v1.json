@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "GE",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "ka-GE",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "institution",
+  "category": "institutions",
+  "fields": [
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "decision-authority",
+      "field": "decision-authority",
+      "kind": "text"
+    },
+    {
+      "column": "decision-type",
+      "field": "decision-type",
+      "kind": "text"
+    },
+    {
+      "column": "programme-id",
+      "field": "programme-id",
+      "kind": "text"
+    },
+    {
+      "column": "decision-number",
+      "field": "decision-number",
+      "kind": "text"
+    },
+    {
+      "column": "decision",
+      "field": "decision",
+      "kind": "text"
+    },
+    {
+      "column": "period-status",
+      "field": "period-status",
+      "kind": "text"
+    },
+    {
+      "column": "period-from",
+      "field": "period-from",
+      "kind": "date"
+    },
+    {
+      "column": "period-until",
+      "field": "period-until",
+      "kind": "date"
+    },
+    {
+      "column": "official-name",
+      "field": "official-name",
+      "kind": "text"
+    },
+    {
+      "column": "aliases",
+      "field": "aliases",
+      "kind": "text"
+    },
+    {
+      "column": "order-number",
+      "field": "order-number",
+      "kind": "text"
+    },
+    {
+      "column": "register-url",
+      "field": "register-url",
+      "kind": "text"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    }
+  ]
+}

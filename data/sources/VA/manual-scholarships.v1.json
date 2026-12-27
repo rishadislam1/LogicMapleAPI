@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "VA",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "it-VA",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "scholarships",
+  "fields": [
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "applicant-scope",
+      "field": "applicant-scope",
+      "kind": "text"
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text"
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text"
+    },
+    {
+      "column": "funding-conditions",
+      "field": "funding-conditions",
+      "kind": "condition"
+    },
+    {
+      "column": "application-url",
+      "field": "application-url",
+      "kind": "text"
+    },
+    {
+      "column": "date-status",
+      "field": "date-status",
+      "kind": "text"
+    },
+    {
+      "column": "cutoff",
+      "field": "cutoff",
+      "kind": "date",
+      "zone": "Europe/Vatican"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    }
+  ]
+}

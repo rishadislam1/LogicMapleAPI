@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "UA",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "uk-UA",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "institution",
+  "category": "institutions",
+  "fields": [
+    {
+      "column": "campus-jurisdiction",
+      "field": "campus-jurisdiction",
+      "kind": "text"
+    },
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "institution-type",
+      "field": "institution-type",
+      "kind": "text"
+    },
+    {
+      "column": "recognition-status",
+      "field": "recognition-status",
+      "kind": "text"
+    },
+    {
+      "column": "official-site",
+      "field": "official-site",
+      "kind": "text"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    }
+  ]
+}

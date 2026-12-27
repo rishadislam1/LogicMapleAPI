@@ -1,0 +1,48 @@
+name: Staging rehearsal
+# Builds the release images and runs the whole release procedure on the runner. It deploys nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      web_ref:
+        description: Website branch, tag or commit to rehearse with
+        default: main
+        type: string
+  push:
+    branches: [main]
+    paths: ['deploy/**', 'Dockerfile', '.dockerignore', 'infra/**']
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: api
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          repository: rishadislam1/LogicMaple
+          ref: ${{ inputs.web_ref || 'main' }}
+          # Needed only while the website repository is private: a token that can read that one repository.
+          token: ${{ secrets.WEB_REPO_TOKEN || github.token }}
+          path: logicMapple
+      - name: Dry run
+        # The result is also written as an annotation, so it can be read without the raw log.
+        run: |
+          log="$RUNNER_TEMP/dryrun.log"
+          code=0
+          bash api/deploy/dryrun.sh >"$log" 2>&1 || code=$?
+          cat "$log"
+          if ((code == 0)); then
+            kind=notice
+            lines=$(grep -E '^(== |ok |brand |SMOKE|DRY|Rolled|Released|Restor|home page|Gates__|daily-|SUCCESS| *[0-9]+ tables|[a-z]+ user=)' "$log")
+          else
+            kind=error
+            lines=$(tail -n 45 "$log")
+          fi
+          body=${lines//'%'/'%25'}
+          echo "::$kind title=Dry run::${body//$'\n'/'%0A'}"
+          exit "$code"

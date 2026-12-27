@@ -18,6 +18,9 @@
   <Project Path="Modules/Publishing/Application/Publishing.Application.csproj" />
   <Project Path="Modules/Publishing/Domain/Publishing.Domain.csproj" />
   <Project Path="Modules/Publishing/Infrastructure/Publishing.Infrastructure.csproj" />
+  <Project Path="Modules/StudioProjects/Domain/StudioProjects.Domain.csproj" />
+  <Project Path="Modules/StudioProjects/Application/StudioProjects.Application.csproj" />
+  <Project Path="Modules/StudioProjects/Infrastructure/StudioProjects.Infrastructure.csproj" />
   <Project Path="tests/Foundation.Tests.csproj" />
   <Project Path="LogicMapleAPI/LogicMapleAPI.csproj" />
   <Project Path="Worker/Worker.csproj" />
@@ -27,4 +30,6 @@
   <Project Path="Modules/Commerce/Application/Commerce.Application.csproj" />
   <Project Path="Modules/Commerce/Domain/Commerce.Domain.csproj" />
   <Project Path="Modules/Commerce/Infrastructure/Commerce.Infrastructure.csproj" />
+  <Project Path="tools/CsvCleanup/CsvCleanup.csproj" />
+  <Project Path="tools/CsvCleanup.Tests/CsvCleanup.Tests.csproj" />
 </Solution>

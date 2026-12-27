@@ -67,8 +67,8 @@ public sealed partial class DirectoryPostgresTests
             var catalogue = services.GetRequiredService<CatalogueStore>();
             var evidence = new DirectoryEvidence("https://catalogue.example.test", new(2025, 1, 1), "Fixture");
             var destination = new DestinationFacts([new("en", "Test destination")], "Test", "Test", "Test", [], [], [], evidence);
-            await catalogue.SaveDestination("AL", new("AL", "Synthetic destination", "AL", destination, 1, "verified"), true, null, default);
-            var institution = (await catalogue.SaveInstitution(null, new("AL", new([new("en", "Quality fixture university")],
+            await catalogue.SaveDestination("AT", new("AT", "Synthetic destination", "AT", destination, 1, "verified"), true, null, default);
+            var institution = (await catalogue.SaveInstitution(null, new("AT", new([new("en", "Quality fixture university")],
                 "Public", [], [], [], [], evidence), 0, "verified"), true, null, default))!.Id;
             var admissions = services.GetRequiredService<ProgrammeCatalogue>();
             var department = (await admissions.AddDepartment(new(institution, "Engineering"), default)).Id;
@@ -92,11 +92,11 @@ public sealed partial class DirectoryPostgresTests
         var transport = new QualityTransport();
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var terms = SourceRuleTests.Terms("api") with { RetainSnapshots = true, Fields = ["name", "stable-id", "tuition"] };
-        var created = await steward.Post("v1/sources", new NewSource("quality-fixture", "Quality source", "Synthetic", "AL", null, terms));
+        var created = await steward.Post("v1/sources", new NewSource("quality-fixture", "Quality source", "Synthetic", "AT", null, terms));
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var source = (await created.Content.ReadFromJsonAsync<Outcome>())!.Id!.Value;
         var sourcePath = "v1/sources/" + source;
-        var connector = new CountryConnector(1, 1, "AL", source, 1, url, "api", "en-GB", "fees", 2026,
+        var connector = new CountryConnector(1, 1, "AT", source, 1, url, "api", "en-GB", "fees", 2026,
             "name", "id", null, null, [new("fee", "tuition", "fee", "EUR", null)], "programme");
         var profile = new RefreshProfile(connector, 1);
 

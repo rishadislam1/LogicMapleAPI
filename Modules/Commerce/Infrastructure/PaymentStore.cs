@@ -116,8 +116,16 @@ public sealed class PaymentStore(CommerceDb db, IPaymentGateway gateway, TimePro
                 foreach (var line in Receipt(order).Totals.Lines)
                     foreach (var grant in line.Grants)
                     {
-                        if (grant.Product.Kind != RetailKind.Course || grant.Right != "course-access") throw new VerificationFailed();
-                        db.Add(new RightRow(id, line.Product.Id, grant.Product.Id, grant.Edition, order.Buyer, true));
+                        if (grant.Product.Kind == RetailKind.Course && grant.Right == "course-access")
+                            db.Add(new RightRow(id, line.Product.Id, grant.Product.Id, grant.Edition, order.Buyer, true));
+                        else if (grant.Product.Kind == RetailKind.ToolLicence && grant.Right == "tool-licence" && grant.Seats > 0)
+                        {
+                            var licence = Guid.NewGuid();
+                            db.Add(new LicenceRow(licence, id, line.Product.Id, grant.Product.Id, grant.Edition, order.Buyer,
+                                grant.Seats, true, LicencePolicy.Open));
+                            db.Add(new LicenceAudit(Guid.NewGuid(), licence, actor, "purchase", order.Invoice, now));
+                        }
+                        else throw new VerificationFailed();
                     }
                 notify = true;
             }
@@ -191,6 +199,15 @@ public sealed class PaymentStore(CommerceDb db, IPaymentGateway gateway, TimePro
             var active = (p.State is "paid" or "partial") && (returned == 0 || returned < line.Total);
             await db.Set<RightRow>().Where(r => r.Order == order.Id && r.Line == line.Product.Id)
                 .ExecuteUpdateAsync(s => s.SetProperty(r => r.Active, active), ct);
+            var licences = await db.Set<LicenceRow>().AsNoTracking()
+                .Where(x => x.Order == order.Id && x.Line == line.Product.Id && x.Paid != active).ToListAsync(ct);
+            foreach (var licence in licences)
+            {
+                await db.Set<LicenceRow>().Where(x => x.Id == licence.Id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.Paid, active), ct);
+                db.Add(new LicenceAudit(Guid.NewGuid(), licence.Id, null, active ? "payment-restored" : p.State is "disputed" ? "suspended-by-dispute" : "refund",
+                    order.Invoice, clock.GetUtcNow()));
+            }
         }
     }
 }

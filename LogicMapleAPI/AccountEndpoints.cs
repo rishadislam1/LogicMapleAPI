@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using LogicMaple.Modules.Accounts.Application;
 using LogicMaple.Modules.Accounts.Infrastructure;
 using Microsoft.AspNetCore.Antiforgery;
@@ -84,6 +85,14 @@ internal static class AccountEndpoints
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = 429;
+            // A ceiling on every state change, on top of the tighter named policies. Video chunks have their own quota.
+            o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(c =>
+                HttpMethods.IsGet(c.Request.Method) || HttpMethods.IsHead(c.Request.Method) || HttpMethods.IsOptions(c.Request.Method) ||
+                c.Request.Path.StartsWithSegments("/v1/media/video")
+                    ? RateLimitPartition.GetNoLimiter("unlimited")
+                    : RateLimitPartition.GetFixedWindowLimiter(
+                        c.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? c.Connection.RemoteIpAddress?.ToString() ?? "local",
+                        _ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
             o.AddPolicy("account", c => RateLimitPartition.GetFixedWindowLimiter(c.Connection.RemoteIpAddress?.ToString() ?? "local",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
             o.AddPolicy("data-report", c => RateLimitPartition.GetFixedWindowLimiter(c.Connection.RemoteIpAddress?.ToString() ?? "local",
@@ -113,16 +122,36 @@ internal static class AccountEndpoints
     private static Guid Sid(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue("sid")!);
     public static void MapAccounts(this WebApplication app)
     {
+        // Behind the reverse proxy the caller's address arrives in X-Forwarded-For. Only the named network is believed.
+        if (app.Configuration["Proxy:Network"] is { Length: > 0 } network)
+        {
+            var forwarded = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor };
+            forwarded.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+            app.UseForwardedHeaders(forwarded);
+        }
         app.UseRouting();
-        app.UseRateLimiter();
         app.UseCookiePolicy(new CookiePolicyOptions { Secure = CookieSecurePolicy.Always });
         app.UseAuthentication();
+        app.UseRateLimiter();   // after authentication, so signed-in limits follow the member
         app.UseAuthorization();
+        app.Use((ctx, next) =>
+        {
+            // Nothing answered to a signed-in member may be kept by a shared cache unless an endpoint says otherwise.
+            if (ctx.User.Identity?.IsAuthenticated == true)
+                ctx.Response.OnStarting(() =>
+                {
+                    if (string.IsNullOrEmpty(ctx.Response.Headers.CacheControl)) ctx.Response.Headers.CacheControl = "private, no-store";
+                    return Task.CompletedTask;
+                });
+            return next(ctx);
+        });
         app.Use(async (ctx, next) =>
         {
             if (!ctx.Request.Path.StartsWithSegments("/v1")) { await next(); return; }
             var csrf = ctx.RequestServices.GetRequiredService<IAntiforgery>();
-            if (ctx.Request.Method is not ("GET" or "HEAD" or "OPTIONS") && !await csrf.IsRequestValidAsync(ctx))
+            // Installed tools prove themselves with a one-time code or device token and never use the browser session.
+            if (ctx.Request.Method is not ("GET" or "HEAD" or "OPTIONS") &&
+                !ctx.Request.Path.StartsWithSegments("/v1/licensing/device") && !await csrf.IsRequestValidAsync(ctx))
             { ctx.Response.StatusCode = 403; return; }
             if (!ctx.Request.Path.StartsWithSegments("/v1/auth")) { await next(); return; }
             ctx.Response.Headers.CacheControl = "no-store";

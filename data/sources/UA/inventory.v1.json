@@ -1,0 +1,81 @@
+{
+  "country": "UA",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "ua-open-register-institutions",
+      "publisher": "Ministry of Education and Science of Ukraine",
+      "language": "uk",
+      "category": "institutions",
+      "url": "https://data.gov.ua/dataset/55069524-985e-4b0f-ae64-75070d28197a",
+      "blocker": "CC BY, but the only file is dated May 2021 and cannot show current campus locations or remote delivery. Awaiting a separate rights and freshness review.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education and Science of Ukraine"
+    },
+    {
+      "id": "ua-study-portal-programmes",
+      "publisher": "Ukrainian State Center for International Education",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyinukraine.gov.ua/",
+      "blocker": "All rights reserved; no reuse licence.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ukrainian State Center for International Education"
+    },
+    {
+      "id": "ua-institution-admissions",
+      "publisher": "Each institution",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://studyinukraine.gov.ua/",
+      "blocker": "No 2027 intake rules or dates were verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "ua-institution-fees",
+      "publisher": "Each institution",
+      "language": "en",
+      "category": "fees",
+      "url": "https://studyinukraine.gov.ua/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "ua-funding",
+      "publisher": "Ministry of Education and Science of Ukraine",
+      "language": "uk",
+      "category": "scholarships",
+      "url": "https://mon.gov.ua/",
+      "blocker": "The host presented a bot challenge and was not read further.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education and Science of Ukraine"
+    },
+    {
+      "id": "ua-residence",
+      "publisher": "State Migration Service of Ukraine",
+      "language": "en",
+      "category": "visa",
+      "url": "https://studyinukraine.gov.ua/",
+      "blocker": "No study residence rule or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "State Migration Service of Ukraine"
+    }
+  ]
+}

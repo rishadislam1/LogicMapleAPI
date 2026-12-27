@@ -1,0 +1,81 @@
+{
+  "country": "GE",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "ge-nceqe-authorization",
+      "publisher": "National Center for Educational Quality Enhancement of Georgia (NCEQE)",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://eqe.ge/en",
+      "blocker": "The host did not answer from this machine, so its terms and robots rules were not read. Authorization decisions permit an institution to operate.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "National Center for Educational Quality Enhancement of Georgia (NCEQE)"
+    },
+    {
+      "id": "ge-nceqe-accreditation",
+      "publisher": "National Center for Educational Quality Enhancement of Georgia (NCEQE)",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://eqe.ge/en/faq/10/show",
+      "blocker": "The host did not answer from this machine, so its terms and robots rules were not read. Programme accreditation is a separate decision.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "National Center for Educational Quality Enhancement of Georgia (NCEQE)"
+    },
+    {
+      "id": "ge-institution-admissions",
+      "publisher": "Each institution",
+      "language": "ka",
+      "category": "admissions",
+      "url": "https://mes.gov.ge/",
+      "blocker": "The host did not answer from this machine, so its terms and robots rules were not read. No 2027 intake rules or dates were verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "ge-institution-fees",
+      "publisher": "Each institution",
+      "language": "ka",
+      "category": "fees",
+      "url": "https://mes.gov.ge/",
+      "blocker": "The host did not answer from this machine, so its terms and robots rules were not read. No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "ge-funding",
+      "publisher": "Ministry of Education of Georgia",
+      "language": "ka",
+      "category": "scholarships",
+      "url": "https://mes.gov.ge/",
+      "blocker": "The host did not answer from this machine, so its terms and robots rules were not read. No scholarship source was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education of Georgia"
+    },
+    {
+      "id": "ge-visa",
+      "publisher": "Consular department of Georgia",
+      "language": "en",
+      "category": "visa",
+      "url": "https://www.geoconsul.gov.ge/",
+      "blocker": "No study visa rule or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Consular department of Georgia"
+    }
+  ]
+}

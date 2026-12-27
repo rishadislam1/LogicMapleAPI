@@ -1,0 +1,117 @@
+{
+  "country": "AD",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "ad-govern-institutions",
+      "publisher": "Govern d'Andorra",
+      "language": "ca",
+      "category": "institutions",
+      "url": "https://www.govern.ad/ca/tematiques/educacio-formacio-investigacio-i-divulgacio-del-coneixement/estudiar-a-andorra/ensenyament-superior-recerca-i-universitats/area-d-ensenyament-superior/ensenyament-superior-a-andorra/legislacio-sobre-ensenyament-superior",
+      "blocker": "The government legal notice grants free viewing and states no reuse licence. Lists creation notices, which do not prove current authorisation or activity.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Govern d'Andorra"
+    },
+    {
+      "id": "ad-govern-programmes",
+      "publisher": "Govern d'Andorra",
+      "language": "ca",
+      "category": "programmes",
+      "url": "https://www.govern.ad/ca/tematiques/educacio-formacio-investigacio-i-divulgacio-del-coneixement/estudiar-a-andorra/ensenyament-superior-recerca-i-universitats/area-d-ensenyament-superior/ensenyament-superior-a-andorra/titulacions-estatals-d-ensenyament-superior",
+      "blocker": "The government legal notice grants free viewing and states no reuse licence. Lists study plans including extinguished ones; not a current intake list.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Govern d'Andorra"
+    },
+    {
+      "id": "ad-uda-programmes",
+      "publisher": "Universitat d'Andorra",
+      "language": "ca",
+      "category": "programmes",
+      "url": "https://www.uda.ad/estudis-reglats/",
+      "blocker": "The university's legal notice reserves all content and grants no reuse without written authorisation. robots.txt allows access, which is not permission to reuse. Catalan page language does not state the teaching language.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Universitat d'Andorra"
+    },
+    {
+      "id": "ad-uda-awards",
+      "publisher": "Universitat d'Andorra",
+      "language": "ca",
+      "category": "programmes",
+      "url": "https://www.uda.ad/estudis-reglats/batxelors/batxelors-virtuals/doble-titulacio/",
+      "blocker": "The university's legal notice reserves all content and grants no reuse without written authorisation. robots.txt allows access, which is not permission to reuse. Each double award with a foreign partner needs both awarding authorities checked.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Universitat d'Andorra"
+    },
+    {
+      "id": "ad-uda-admissions",
+      "publisher": "Universitat d'Andorra",
+      "language": "ca",
+      "category": "admissions",
+      "url": "https://www.uda.ad/tria-luda/requisits-dadmissio/",
+      "blocker": "The university's legal notice reserves all content and grants no reuse without written authorisation. robots.txt allows access, which is not permission to reuse.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Universitat d'Andorra"
+    },
+    {
+      "id": "ad-uda-fees",
+      "publisher": "Universitat d'Andorra",
+      "language": "ca",
+      "category": "fees",
+      "url": "https://www.uda.ad/tria-luda/ajuts-descomptes-preus/",
+      "blocker": "The university's legal notice reserves all content and grants no reuse without written authorisation. robots.txt allows access, which is not permission to reuse. Per-credit prices are set by the government and published in the BOPA; the exact decree was not read.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Universitat d'Andorra"
+    },
+    {
+      "id": "ad-bopa-fees",
+      "publisher": "Govern d'Andorra",
+      "language": "ca",
+      "category": "fees",
+      "url": "https://www.bopa.ad/",
+      "blocker": "Official gazette. No reuse licence reviewed and the 2026-2027 price decree was not located.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Govern d'Andorra"
+    },
+    {
+      "id": "ad-govern-funding",
+      "publisher": "Govern d'Andorra",
+      "language": "ca",
+      "category": "scholarships",
+      "url": "https://www.govern.ad/mobilitat",
+      "blocker": "The government legal notice grants free viewing and states no reuse licence. Calls seen restrict some awards by nationality; read each call.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Govern d'Andorra"
+    },
+    {
+      "id": "ad-govern-immigration",
+      "publisher": "Govern d'Andorra",
+      "language": "ca",
+      "category": "visa",
+      "url": "https://govern.ad/documents/d/guest/t2_g026_2023-09-27_sollicitud_dautoritzacio_dimmigracio_-_per_estudis",
+      "blocker": "The government legal notice grants free viewing and states no reuse licence. A dated 2023 form, not a current rule. Entry through France or Spain is a separate matter.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Govern d'Andorra"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "country": "RS",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "rs-accreditation-institutions",
+      "publisher": "National Entity for Accreditation and Quality Assurance in Higher Education",
+      "language": "sr",
+      "category": "institutions",
+      "url": "https://www.nat.rs/",
+      "blocker": "The site claims copyright and no reuse licence was found.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "National Entity for Accreditation and Quality Assurance in Higher Education"
+    },
+    {
+      "id": "rs-accreditation-programmes",
+      "publisher": "National Entity for Accreditation and Quality Assurance in Higher Education",
+      "language": "sr",
+      "category": "programmes",
+      "url": "https://www.nat.rs/",
+      "blocker": "The site claims copyright and no reuse licence was found. No accredited list was licensed.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "National Entity for Accreditation and Quality Assurance in Higher Education"
+    },
+    {
+      "id": "rs-study-portal-admissions",
+      "publisher": "Study in Serbia",
+      "language": "en",
+      "category": "admissions",
+      "url": "https://studyinserbia.rs/",
+      "blocker": "The host did not answer; ownership, terms and robots rules were not read.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Serbia"
+    },
+    {
+      "id": "rs-institution-fees",
+      "publisher": "Each institution",
+      "language": "sr",
+      "category": "fees",
+      "url": "https://studyinserbia.rs/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "rs-funding",
+      "publisher": "Ministry of Education of the Republic of Serbia",
+      "language": "sr",
+      "category": "scholarships",
+      "url": "https://prosveta.gov.rs/",
+      "blocker": "No scholarship source or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Education of the Republic of Serbia"
+    },
+    {
+      "id": "rs-residence",
+      "publisher": "Ministry of Interior of the Republic of Serbia",
+      "language": "sr",
+      "category": "visa",
+      "url": "https://prosveta.gov.rs/",
+      "blocker": "No study residence rule was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Interior of the Republic of Serbia"
+    }
+  ]
+}

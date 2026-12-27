@@ -1,0 +1,81 @@
+{
+  "country": "VA",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "va-dicastery-institutions",
+      "publisher": "Dicastery for Culture and Education",
+      "language": "it",
+      "category": "institutions",
+      "url": "https://www.dce.va/",
+      "blocker": "The site claims copyright and no reuse licence was found. Its institution list covers the whole world, so campus location must be checked before any row counts as Vatican.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Dicastery for Culture and Education"
+    },
+    {
+      "id": "va-institution-programmes",
+      "publisher": "Each institution",
+      "language": "it",
+      "category": "programmes",
+      "url": "https://www.dce.va/",
+      "blocker": "No programme source with reuse rights was located.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "va-institution-admissions",
+      "publisher": "Each institution",
+      "language": "it",
+      "category": "admissions",
+      "url": "https://www.dce.va/",
+      "blocker": "No 2027 intake rules or dates were verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "va-institution-fees",
+      "publisher": "Each institution",
+      "language": "it",
+      "category": "fees",
+      "url": "https://www.dce.va/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "va-quality-funding",
+      "publisher": "Holy See agency for the evaluation of quality in ecclesiastical universities (AVEPRO)",
+      "language": "it",
+      "category": "scholarships",
+      "url": "https://www.avepro.va/",
+      "blocker": "The site claims copyright and no reuse licence was found. No scholarship source was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Holy See agency for the evaluation of quality in ecclesiastical universities (AVEPRO)"
+    },
+    {
+      "id": "va-residence",
+      "publisher": "Holy See",
+      "language": "it",
+      "category": "visa",
+      "url": "https://www.vatican.va/",
+      "blocker": "No study residence rule was verified. Residence for a campus on Italian territory follows Italian rules.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Holy See"
+    }
+  ]
+}

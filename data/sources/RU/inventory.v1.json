@@ -1,0 +1,81 @@
+{
+  "country": "RU",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "ru-ministry-institutions",
+      "publisher": "Ministry of Science and Higher Education of the Russian Federation",
+      "language": "ru",
+      "category": "institutions",
+      "url": "https://minobrnauki.gov.ru/",
+      "blocker": "No reuse licence was found. A request to cite the source is not permission to reuse.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Science and Higher Education of the Russian Federation"
+    },
+    {
+      "id": "ru-study-portal-programmes",
+      "publisher": "Study in Russia portal",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://studyinrussia.ru/en/",
+      "blocker": "Owner status and reuse licence not verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Study in Russia portal"
+    },
+    {
+      "id": "ru-institution-admissions",
+      "publisher": "Each institution",
+      "language": "ru",
+      "category": "admissions",
+      "url": "https://studyinrussia.ru/en/",
+      "blocker": "No 2027 intake rules or dates were verified; institutions may restrict what they publish.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "ru-institution-fees",
+      "publisher": "Each institution",
+      "language": "ru",
+      "category": "fees",
+      "url": "https://studyinrussia.ru/en/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "ru-funding",
+      "publisher": "Ministry of Science and Higher Education of the Russian Federation",
+      "language": "ru",
+      "category": "scholarships",
+      "url": "https://minobrnauki.gov.ru/",
+      "blocker": "No 2027 quota or scholarship source was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Science and Higher Education of the Russian Federation"
+    },
+    {
+      "id": "ru-residence",
+      "publisher": "Ministry of Internal Affairs of the Russian Federation",
+      "language": "ru",
+      "category": "visa",
+      "url": "https://www.gosuslugi.ru/",
+      "blocker": "The host tried did not answer; no study visa or residence rule was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Ministry of Internal Affairs of the Russian Federation"
+    }
+  ]
+}

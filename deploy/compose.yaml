@@ -1,0 +1,204 @@
+# Release stack. It is separate from the development compose.yaml in the repository root.
+# Every value that differs between hosts comes from the env file written by deploy/env.mjs.
+name: logicmaple-release
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "5"}
+x-health: &health
+  interval: 5s
+  timeout: 4s
+  retries: 30
+x-postgres: &postgres
+  image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+
+services:
+  postgres:
+    <<: *postgres
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_USER: logicmaple_owner
+      POSTGRES_DB: logicmaple
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?run deploy/env.mjs}
+    volumes: [pg:/var/lib/postgresql/data]
+    networks: [data]
+    healthcheck:
+      <<: *health
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, logicmaple_owner, -d, logicmaple]
+
+  # Migration job, run by deploy/release.sh before the new version starts. Schema owner only.
+  bootstrap:
+    <<: *postgres
+    profiles: [migrate]
+    networks: [data]
+    environment: {PGPASSWORD: "${DB_OWNER_PASSWORD:?required}"}
+    volumes: [../infra/001.sql:/sql/001.sql:ro]
+    entrypoint: [psql, -X, -v, ON_ERROR_STOP=1, -h, postgres, -U, logicmaple_owner, -d, logicmaple, -f, /sql/001.sql]
+  migrate:
+    <<: *hardened
+    restart: "no"
+    profiles: [migrate]
+    image: ${REGISTRY:-logicmaple}/api:${RELEASE:?}
+    command: [--migrate-directory]
+    networks: [data]
+    tmpfs: [/tmp]
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Database=logicmaple;Username=logicmaple_owner;Password=${DB_OWNER_PASSWORD:?required}
+  grants:
+    <<: *postgres
+    profiles: [migrate]
+    networks: [data]
+    environment:
+      PGPASSWORD: ${DB_OWNER_PASSWORD:?required}
+      APP_PASSWORD: ${DB_APP_PASSWORD:?required}
+    volumes: [./db/roles.sql:/sql/roles.sql:ro]
+    entrypoint: [psql, -X, -v, ON_ERROR_STOP=1, -h, postgres, -U, logicmaple_owner, -d, logicmaple, -f, /sql/roles.sql]
+
+  redis:
+    <<: *hardened
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    user: redis
+    command: [redis-server, --appendonly, "yes", --requirepass, "${REDIS_PASSWORD:?required}"]
+    volumes: [cache:/data]
+    networks: [data]
+    healthcheck:
+      <<: *health
+      test: [CMD-SHELL, "redis-cli -a '${REDIS_PASSWORD}' --no-auth-warning ping | grep -q PONG"]
+
+  api:
+    <<: *hardened
+    image: ${REGISTRY:-logicmaple}/api:${RELEASE:?}
+    build: ..
+    deploy:
+      replicas: ${API_REPLICAS:-2}
+      resources: {limits: {memory: "${API_MEMORY:-768m}"}}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+    networks: [edge, data]
+    tmpfs: [/tmp]
+    volumes: [keys:/keys]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${APP_ENVIRONMENT:-Production}
+      AllowedHosts: ${PUBLIC_HOST:?};api;localhost;127.0.0.1
+      Logging__Console__FormatterName: json
+      ConnectionStrings__Postgres: Host=postgres;Database=logicmaple;Username=logicmaple_app;Password=${DB_APP_PASSWORD:?required};Timeout=3;Command Timeout=10;Maximum Pool Size=40
+      ConnectionStrings__Redis: redis:6379,password=${REDIS_PASSWORD:?required},abortConnect=false
+      DataProtection__KeyDirectory: /keys
+      Proxy__Network: 172.31.53.0/24
+      Notifications__PublicOrigin: ${PUBLIC_ORIGIN:?}
+      Media__ClamHost: scanner
+      Gates__ToolRelease: ${GATE_TOOL_RELEASE:-false}
+      Gates__InvoicePayment: ${GATE_INVOICE_PAYMENT:-false}
+      Gates__Downloads: ${GATE_DOWNLOADS:-false}
+      Gates__ProjectHandover: ${GATE_PROJECT_HANDOVER:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_ENDPOINT:-}
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -qO-, http://127.0.0.1:8080/ready]
+
+  worker:
+    <<: *hardened
+    image: ${REGISTRY:-logicmaple}/worker:${RELEASE:?}
+    build: {context: .., target: worker}
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [edge, data]
+    tmpfs: [/tmp]
+    stop_grace_period: 20s
+    environment:
+      DOTNET_ENVIRONMENT: ${APP_ENVIRONMENT:-Production}
+      Logging__Console__FormatterName: json
+      Jobs__Parallelism: ${JOB_PARALLELISM:-4}
+      ConnectionStrings__Postgres: Host=postgres;Database=logicmaple;Username=logicmaple_app;Password=${DB_APP_PASSWORD:?required};Timeout=3;Command Timeout=10
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_ENDPOINT:-}
+
+  web:
+    <<: *hardened
+    image: ${REGISTRY:-logicmaple}/web:${RELEASE:?}
+    build: ${WEB_CONTEXT:-../../logicMapple}
+    networks: [edge]
+    tmpfs: ["/tmp", "/app/web/.next/cache:uid=1000,gid=1000"]
+    environment:
+      PROGRAMME_API_ORIGIN: http://api:8080
+      PUBLIC_SITE_ORIGIN: ${PUBLIC_ORIGIN:?}
+    healthcheck:
+      <<: *health
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+
+  proxy:
+    <<: *hardened
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    cap_add: [NET_BIND_SERVICE]
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?}
+      TLS_ISSUER: ${TLS_ISSUER:-internal}
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, certificates:/data, caddy-config:/config]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-443}:443"
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-80}:80"
+    networks: [edge]
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -qO-, http://127.0.0.1:8081/ping]
+
+  # Malware scanner. Uploads stay quarantined until it is running. It needs about 2 GB of memory.
+  scanner:
+    image: clamav/clamav@sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd
+    profiles: [scan]
+    restart: unless-stopped
+    volumes: [signatures:/var/lib/clamav]
+    networks: [edge]
+
+  backup:
+    build: ./backup
+    image: ${REGISTRY:-logicmaple}/backup:17
+    profiles: [ops]
+    networks: [data]
+    environment:
+      PGHOST: postgres
+      PGUSER: logicmaple_owner
+      PGDATABASE: logicmaple
+      PGPASSWORD: ${DB_OWNER_PASSWORD:?required}
+      BACKUP_PASSPHRASE_FILE: /run/secrets/backup_passphrase
+    secrets: [backup_passphrase]
+    volumes:
+      - ../infra:/infra:ro
+      - ./backup:/ops:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+
+  collector:
+    <<: *hardened
+    image: otel/opentelemetry-collector:0.116.1@sha256:6260c3c942f6abcb45f255ac67835600cfd2fc6ce8be65e0ee3af6da2dfb98fb
+    profiles: [observability]
+    volumes: [./observability/collector.yaml:/etc/otelcol/config.yaml:ro]
+    networks: [edge]
+  prometheus:
+    <<: *hardened
+    image: prom/prometheus:v3.1.0@sha256:6559acbd5d770b15bb3c954629ce190ac3cbbdb2b7f1c30f0385c4e05104e218
+    profiles: [observability]
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=30d]
+    volumes: [./observability:/etc/prometheus:ro, metrics:/prometheus]
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    networks: [edge]
+
+secrets:
+  backup_passphrase:
+    file: ${BACKUP_PASSPHRASE_PATH:-./backup.passphrase}
+
+networks:
+  edge:
+    ipam: {config: [{subnet: 172.31.53.0/24}]}
+  data:
+    internal: true
+
+volumes: {pg: {}, cache: {}, keys: {}, certificates: {}, caddy-config: {}, signatures: {}, metrics: {}}

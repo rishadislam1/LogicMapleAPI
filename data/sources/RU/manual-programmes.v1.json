@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "mappingVersion": 1,
+  "country": "RU",
+  "source": "00000000-0000-0000-0000-000000000000",
+  "rightsRevision": 1,
+  "evidenceUrl": "https://unregistered.example.test/replace-after-review",
+  "format": "csv",
+  "locale": "ru-RU",
+  "cycle": 2027,
+  "nameColumn": "name",
+  "idColumn": "external-id",
+  "campusColumn": "campus",
+  "statusColumn": "status",
+  "subjectKind": "programme",
+  "category": "programmes",
+  "fields": [
+    {
+      "column": "authority-id",
+      "field": "authority-id",
+      "kind": "text"
+    },
+    {
+      "column": "programme-id",
+      "field": "programme-id",
+      "kind": "text"
+    },
+    {
+      "column": "admission-route",
+      "field": "admission-route",
+      "kind": "text"
+    },
+    {
+      "column": "application-round",
+      "field": "application-round",
+      "kind": "text"
+    },
+    {
+      "column": "applicant-scope",
+      "field": "applicant-scope",
+      "kind": "text"
+    },
+    {
+      "column": "citizenship-scope",
+      "field": "citizenship-scope",
+      "kind": "text"
+    },
+    {
+      "column": "residency-scope",
+      "field": "residency-scope",
+      "kind": "text"
+    },
+    {
+      "column": "qualification-country",
+      "field": "qualification-country",
+      "kind": "text"
+    },
+    {
+      "column": "prior-level",
+      "field": "prior-level",
+      "kind": "text"
+    },
+    {
+      "column": "degree-level",
+      "field": "degree-level",
+      "kind": "text"
+    },
+    {
+      "column": "programme-language",
+      "field": "programme-language",
+      "kind": "language"
+    },
+    {
+      "column": "international-availability",
+      "field": "international-availability",
+      "kind": "text"
+    },
+    {
+      "column": "availability-url",
+      "field": "availability-url",
+      "kind": "text"
+    },
+    {
+      "column": "availability-checked",
+      "field": "availability-checked",
+      "kind": "date"
+    },
+    {
+      "column": "access-status",
+      "field": "access-status",
+      "kind": "text"
+    },
+    {
+      "column": "publication-status",
+      "field": "publication-status",
+      "kind": "text"
+    },
+    {
+      "column": "official-site",
+      "field": "official-site",
+      "kind": "text"
+    },
+    {
+      "column": "valid-from",
+      "field": "valid-from",
+      "kind": "date"
+    },
+    {
+      "column": "valid-until",
+      "field": "valid-until",
+      "kind": "date"
+    }
+  ]
+}

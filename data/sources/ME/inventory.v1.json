@@ -1,0 +1,81 @@
+{
+  "country": "ME",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "me-agency-institutions",
+      "publisher": "Agency for Control and Quality Assurance of Higher Education of Montenegro",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://akokvo.me/en/higher-education-institutions/",
+      "blocker": "No reuse licence was found.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Agency for Control and Quality Assurance of Higher Education of Montenegro"
+    },
+    {
+      "id": "me-agency-programmes",
+      "publisher": "Agency for Control and Quality Assurance of Higher Education of Montenegro",
+      "language": "en",
+      "category": "programmes",
+      "url": "https://akokvo.me/en/accreditation-decisions/",
+      "blocker": "No reuse licence was found. Accreditation decisions are not an intake list.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Agency for Control and Quality Assurance of Higher Education of Montenegro"
+    },
+    {
+      "id": "me-institution-admissions",
+      "publisher": "Each institution",
+      "language": "sr",
+      "category": "admissions",
+      "url": "https://www.ucg.ac.me/",
+      "blocker": "No reuse licence reviewed and no 2027 intake rules or dates verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "me-institution-fees",
+      "publisher": "Each institution",
+      "language": "sr",
+      "category": "fees",
+      "url": "https://www.ucg.ac.me/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "me-funding",
+      "publisher": "Government of Montenegro",
+      "language": "sr",
+      "category": "scholarships",
+      "url": "https://www.gov.me/",
+      "blocker": "The general terms grant no reuse licence. No scholarship source was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Government of Montenegro"
+    },
+    {
+      "id": "me-residence",
+      "publisher": "Government of Montenegro",
+      "language": "sr",
+      "category": "visa",
+      "url": "https://www.gov.me/",
+      "blocker": "No study residence rule was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Government of Montenegro"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
 *.sh text eol=lf
 *.sql text eol=lf
 Caddyfile text eol=lf
+tools/CsvCleanup/samples/*.csv -text
+*.sha256 text eol=lf

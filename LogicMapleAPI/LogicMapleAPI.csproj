@@ -8,11 +8,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
     <ProjectReference Include="../Modules/Accounts/Infrastructure/Accounts.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Admissions/Infrastructure/Admissions.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Commerce/Infrastructure/Commerce.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Learning/Infrastructure/Learning.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Publishing/Infrastructure/Publishing.Infrastructure.csproj" />
+    <ProjectReference Include="../Modules/StudioProjects/Infrastructure/StudioProjects.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Directory/Infrastructure/Directory.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Media/Infrastructure/Media.Infrastructure.csproj" />
     <ProjectReference Include="../Modules/Ingestion/Infrastructure/Ingestion.Infrastructure.csproj" />

@@ -398,6 +398,9 @@ namespace Publishing.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("Licence")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("Owner")
                         .HasColumnType("uuid");
 
@@ -417,6 +420,8 @@ namespace Publishing.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Licence");
 
                     b.HasIndex("Owner", "Updated");
 

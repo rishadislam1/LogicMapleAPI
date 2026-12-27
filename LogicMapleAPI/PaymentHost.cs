@@ -1,6 +1,7 @@
 using LogicMaple.Modules.Commerce.Application;
 using LogicMaple.Modules.Commerce.Infrastructure;
 using LogicMaple.Modules.Media.Application;
+using LogicMaple.Modules.StudioProjects.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
 namespace LogicMaple.Api;
@@ -74,13 +75,15 @@ internal static class PaymentHost
     public static void MapPaymentCallbacks(this WebApplication app)
     {
         // Unauthenticated provider callbacks never use cookies or accept a browser payment decision.
-        app.MapMethods("/payments/ssl/return/{id:guid}", ["GET", "POST"], (Guid id, HttpContext context) =>
+        app.MapMethods("/payments/ssl/return/{id:guid}", ["GET", "POST"], async (Guid id, HttpContext context, BillingStore studio,
+            CancellationToken ct) =>
         {
-            context.Response.Headers.Location = $"/me/orders/{id}/invoice";
+            context.Response.Headers.Location = await studio.ProjectOf(id, ct) is Guid project
+                ? $"/me/projects/account?id={project}" : $"/me/orders/{id}/invoice";
             return Results.StatusCode(StatusCodes.Status303SeeOther);
         }).ExcludeFromDescription();
         app.MapPost("/payments/ssl/ipn/{id:guid}", async Task<IResult> (Guid id, HttpRequest request,
-            IPaymentGateway gateway, PaymentStore payments, CancellationToken ct) =>
+            IPaymentGateway gateway, PaymentStore payments, BillingStore studio, CancellationToken ct) =>
         {
             if (gateway is not SslSandbox || !request.HasFormContentType) return Results.BadRequest();
             try
@@ -88,7 +91,8 @@ internal static class PaymentHost
                 var form = await request.ReadFormAsync(ct);
                 var validation = form["val_id"].ToString();
                 if (string.IsNullOrWhiteSpace(validation) || validation.Length > 80) return Results.BadRequest();
-                await payments.Apply(id, null, false, new(Guid.NewGuid(), "reconcile", null, null), ct, validation);
+                if (!await studio.Notify(id, validation, ct))
+                    await payments.Apply(id, null, false, new(Guid.NewGuid(), "reconcile", null, null), ct, validation);
                 return Results.Ok();
             }
             catch (VerificationFailed) { return Results.BadRequest(); }

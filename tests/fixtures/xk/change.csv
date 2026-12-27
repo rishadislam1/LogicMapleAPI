@@ -1,0 +1,2 @@
+name,external-id,campus,status,authority-id,country-code,accreditation-authority,accreditation-type,programme-id,decision-number,decision,period-status,period-from,period-until,official-name,aliases,order-number,register-url,valid-from,valid-until
+Test State Institute,institution-01,Test Campus,active,XK-X,XK,test-agency,institutional,none,N-76,positive,confirmed,2026-12-30,2031-12-30,Fictional State University,Fictional University; Test State Institute,N-2493,https://provider.example.test/register,2027-01-01,2027-12-31

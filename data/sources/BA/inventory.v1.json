@@ -1,0 +1,93 @@
+{
+  "country": "BA",
+  "reviewed": "2026-12-26",
+  "nextReview": "2027-01-25",
+  "status": "pending-review",
+  "retainSnapshots": false,
+  "sources": [
+    {
+      "id": "ba-hea-register",
+      "publisher": "Agency for Development of Higher Education and Quality Assurance of Bosnia and Herzegovina (HEA)",
+      "language": "en",
+      "category": "institutions",
+      "url": "https://www.hea.gov.ba/en/s/lista-akreditiranih-vsu",
+      "blocker": "An extract of the state register. The page text could not be read without a script, and no reuse licence was found.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Agency for Development of Higher Education and Quality Assurance of Bosnia and Herzegovina (HEA)"
+    },
+    {
+      "id": "ba-entity-registers",
+      "publisher": "Entity, cantonal and district education authorities",
+      "language": "bs",
+      "category": "institutions",
+      "url": "https://www.hea.gov.ba/en/s/lista-akreditiranih-vsu",
+      "blocker": "Twelve education authorities decide separately. Their registers and terms are unreviewed; the hosts tried did not answer.",
+      "proposedIntervalHours": 720,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Entity, cantonal and district education authorities"
+    },
+    {
+      "id": "ba-institution-programmes",
+      "publisher": "Each institution",
+      "language": "bs",
+      "category": "programmes",
+      "url": "https://www.hea.gov.ba/",
+      "blocker": "No licensed programme list; each institution's terms are unreviewed.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "ba-institution-admissions",
+      "publisher": "Each institution",
+      "language": "bs",
+      "category": "admissions",
+      "url": "https://www.hea.gov.ba/",
+      "blocker": "No 2027 intake rules or dates were verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "ba-institution-fees",
+      "publisher": "Each institution",
+      "language": "bs",
+      "category": "fees",
+      "url": "https://www.hea.gov.ba/",
+      "blocker": "No licensed fee schedule.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Each institution"
+    },
+    {
+      "id": "ba-funding",
+      "publisher": "Entity, cantonal and district authorities",
+      "language": "bs",
+      "category": "scholarships",
+      "url": "https://www.hea.gov.ba/",
+      "blocker": "No official scholarship source was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Entity, cantonal and district authorities"
+    },
+    {
+      "id": "ba-foreigners",
+      "publisher": "Service for Foreigners' Affairs",
+      "language": "bs",
+      "category": "visa",
+      "url": "https://sps.gov.ba/",
+      "blocker": "No study residence rule or reuse licence was verified.",
+      "proposedIntervalHours": 168,
+      "enabled": false,
+      "permittedFields": [],
+      "attribution": "Service for Foreigners' Affairs"
+    }
+  ]
+}
